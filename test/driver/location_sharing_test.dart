@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zcargo_app/core/api/api_client.dart';
 import 'package:zcargo_app/core/location/location_source.dart';
+import 'package:zcargo_app/core/offline/offline_queue.dart';
 import 'package:zcargo_app/features/driver/cubit/location_sharing_cubit.dart';
 
 class _Capture implements HttpClientAdapter {
@@ -42,6 +43,22 @@ class _FakeSource implements LocationSource {
   @override
   Stream<LocationFix> positions() => controller.stream;
 }
+
+class _FailCapture implements HttpClientAdapter {
+  @override
+  Future<ResponseBody> fetch(RequestOptions options, Stream<List<int>>? requestStream, Future<void>? cancelFuture) async {
+    throw DioException.connectionError(requestOptions: options, reason: 'offline');
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
+
+ApiClient _clientFailing(_FailCapture adapter) => ApiClient(
+    baseUrl: 'http://x',
+    tokenProvider: () async => 't',
+    dio: Dio()..httpClientAdapter = adapter,
+    maxAttempts: 1);
 
 ApiClient _client(_Capture adapter) =>
     ApiClient(baseUrl: 'http://x', tokenProvider: () async => 't', dio: Dio()..httpClientAdapter = adapter);
@@ -117,5 +134,42 @@ void main() {
     expect(json.containsKey('speedMps'), isFalse);
     expect(json.containsKey('heading'), isFalse);
     expect(json.containsKey('accuracy'), isFalse);
+  });
+
+  test('a position read while offline is kept on the device', () async {
+    final a = _FailCapture();
+    final queue = OfflineQueue(storage: MemoryQueueStorage());
+    final cubit = LocationSharingCubit(
+      api: _clientFailing(a),
+      source: _FakeSource(LocationPermissionState.granted),
+      queue: queue,
+    );
+    await cubit.start('t1');
+    final kept = await queue.pending();
+    expect(kept.length, 1);
+    expect(kept.first.path, '/v1/trips/t1/positions');
+    expect(kept.first.idempotencyKey, startsWith('pos-t1-'));
+    expect(cubit.queuedPositions, 1);
+    await cubit.close();
+  });
+
+  test('queued positions are flushed when sharing starts again', () async {
+    final queue = OfflineQueue(storage: MemoryQueueStorage());
+    await queue.add(
+      method: 'POST',
+      path: '/v1/trips/t1/positions',
+      body: {'lat': 30.1, 'lng': 31.2, 'recordedAt': '2026-12-03T21:00:00.000Z'},
+      idempotencyKey: 'pos-t1-1',
+    );
+    final a = _Capture();
+    final cubit = LocationSharingCubit(
+      api: _client(a),
+      source: _FakeSource(LocationPermissionState.granted),
+      queue: queue,
+    );
+    await cubit.start('t1');
+    expect(await queue.length, 0);
+    expect(a.requests.any((r) => (r.data as Map?)?['lat'] == 30.1), isTrue);
+    await cubit.close();
   });
 }

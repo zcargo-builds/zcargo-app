@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/api/api_client.dart';
 import '../../../core/api/endpoints.dart';
 import '../../../core/location/location_source.dart';
+import '../../../core/offline/offline_queue.dart';
 
 enum LocationSharingStatus { off, asking, running, denied, deniedForever, serviceDisabled }
 
@@ -24,15 +25,23 @@ class LocationSharingState {
 /// [startInBackground] بتعتمد على تدفق النظام مع خدمة أمامية على أندرويد،
 /// فالمشاركة بتكمل والتطبيق في الخلفية. [start] تفضل للمؤقت الداخلي (20 ثانية).
 class LocationSharingCubit extends Cubit<LocationSharingState> {
-  LocationSharingCubit({required ApiClient api, required LocationSource source})
+  LocationSharingCubit({required ApiClient api, required LocationSource source, OfflineQueue? queue})
       : _api = api,
         _source = source,
+        _queue = queue,
         super(const LocationSharingState.off());
 
   static const Duration interval = Duration(seconds: 20);
 
   final ApiClient _api;
   final LocationSource _source;
+
+  /// مواقع اتقرأت والشبكة مقطوعة — بتتبعت أول ما الشبكة ترجع.
+  final OfflineQueue? _queue;
+  int _queued = 0;
+
+  /// عدد المواقع المتسجلة على الجهاز (للعرض في الشاشة).
+  int get queuedPositions => _queued;
   Timer? _timer;
   StreamSubscription<LocationFix>? _sub;
   String? _tripId;
@@ -62,6 +71,7 @@ class LocationSharingCubit extends Cubit<LocationSharingState> {
     await _sub?.cancel();
     _sub = null;
     emit(LocationSharingState(status: LocationSharingStatus.running, sentCount: _sent));
+    await _flushQueued(tripId);
     await _tick();
     if (background) {
       _sub = _source.positions().listen((fix) async {
@@ -81,8 +91,30 @@ class LocationSharingCubit extends Cubit<LocationSharingState> {
     await _send(tripId, fix);
   }
 
+  /// يبعت المواقع اللي اتسجلت والشبكة مقطوعة، ويسيب اللي لسه فاشل في الطابور.
+  Future<void> _flushQueued(String tripId) async {
+    final queue = _queue;
+    if (queue == null) return;
+    try {
+      final report = await queue.flush((action) async {
+        final r = await _api.postJson(action.path, body: action.body, idempotencyKey: action.idempotencyKey);
+        if (r.isSuccess) return FlushOutcome.sent;
+        final error = r.errorOrNull;
+        if (error == null) return FlushOutcome.sent;
+        return error.code == 'network_unavailable' ? FlushOutcome.retryLater : FlushOutcome.duplicate;
+      });
+      _queued = report.remaining;
+    } catch (_) {
+      // التخزين غير متاح — نكمل بالمؤقت العادي.
+    }
+  }
+
   Future<void> _send(String tripId, LocationFix fix) async {
     final result = await _api.postJson(Endpoints.tripPositions(tripId), body: fix.toJson());
+    if (result.errorOrNull?.code == 'network_unavailable') {
+      await _recordLocally(tripId, fix);
+      return;
+    }
     if (isClosed || _tripId == null) return;
     if (result.isSuccess) {
       _sent += 1;
@@ -91,6 +123,29 @@ class LocationSharingCubit extends Cubit<LocationSharingState> {
         lastSentAt: DateTime.now(),
         sentCount: _sent,
       ));
+    }
+  }
+
+  Future<void> _recordLocally(String tripId, LocationFix fix) async {
+    final queue = _queue;
+    if (queue == null) return;
+    try {
+      await queue.add(
+        method: 'POST',
+        path: Endpoints.tripPositions(tripId),
+        body: fix.toJson(),
+        idempotencyKey: 'pos-$tripId-${fix.recordedAt.toUtc().millisecondsSinceEpoch}',
+      );
+      _queued += 1;
+      if (!isClosed) {
+        emit(LocationSharingState(
+          status: LocationSharingStatus.running,
+          lastSentAt: state.lastSentAt,
+          sentCount: _sent,
+        ));
+      }
+    } catch (_) {
+      // بدون تخزين محلي: القراءة دي تضيع بدل ما نرمي استثناء في تدفق الموقع.
     }
   }
 
