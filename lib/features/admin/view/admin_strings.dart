@@ -4,6 +4,9 @@ class AdminStrings {
   const AdminStrings._();
 
   static const String dashboard = 'لوحة العمليات';
+  static const String accessDenied = 'مكتب العمليات مقصور على أدمن المنصة';
+  static const String accessDeniedHint =
+      'الدور يأتي من الخادم مع التوكين، ولا يوجد تبديل محلي. راجع مالك الحساب لو كان دورك يجب أن يكون أدمن.';
   static const String orders = 'الطلبات';
   static const String fleet = 'الأسطول';
   static const String customers = 'العملاء';

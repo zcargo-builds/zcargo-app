@@ -1,14 +1,14 @@
-import '../../../core/result/result.dart';
-import '../model/admin_account.dart';
-import '../model/admin_order.dart';
-import '../model/admin_summary.dart';
-import '../model/cod_collection.dart';
-import '../model/fleet.dart';
-import 'admin_repository.dart';
+import 'package:zcargo_app/core/result/result.dart';
+import 'package:zcargo_app/features/admin/data/admin_repository.dart';
+import 'package:zcargo_app/features/admin/model/admin_account.dart';
+import 'package:zcargo_app/features/admin/model/admin_order.dart';
+import 'package:zcargo_app/features/admin/model/admin_summary.dart';
+import 'package:zcargo_app/features/admin/model/cod_collection.dart';
+import 'package:zcargo_app/features/admin/model/fleet.dart';
 
-/// بيانات عرض لمكتب العمليات: نفس أرقام العمل الحقيقية في مصر
-/// (لوحات، أوزان، مسافات، فئات شاحنات) لكنها ليست بيانات إنتاج.
-/// تُستخدم في لقطات الشاشة والاختبارات فقط.
+/// بيانات اختبار فقط — ليست في مسار التطبيق ولا تُحمَّل معه.
+/// الشاشات في الإنتاج تقرأ من الـAPI وحده، وفراغ القاعدة يظهر كحالة فارغة مصمَّمة.
+/// وجود هذا الملف تحت `test/` مقصود: لا بيانات وهمية داخل `lib/`.
 class AdminDemoData {
   const AdminDemoData._();
 

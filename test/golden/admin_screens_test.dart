@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:zcargo_app/core/theme/app_theme.dart';
-import 'package:zcargo_app/features/admin/data/admin_demo_data.dart';
+import '../support/admin_demo.dart';
 import 'package:zcargo_app/features/admin/view/admin_customers_page.dart';
 import 'package:zcargo_app/features/admin/view/admin_dashboard_page.dart';
 import 'package:zcargo_app/features/admin/view/admin_fleet_page.dart';

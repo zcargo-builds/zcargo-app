@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zcargo_app/features/admin/cubit/admin_orders_cubit.dart';
-import 'package:zcargo_app/features/admin/data/admin_demo_data.dart';
+import '../support/admin_demo.dart';
 
 void main() {
   test('loads the demo desk orders', () async {

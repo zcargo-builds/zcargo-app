@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 
+import 'package:flutter_bloc/flutter_bloc.dart';
+
 import '../../../core/api/api_client.dart';
+import '../../../core/auth/session_cubit.dart';
+import '../../../core/auth/user_role.dart';
 import '../../../core/di/locator.dart';
 import '../../../core/theme/tokens.dart';
-import '../data/admin_demo_data.dart';
 import '../data/admin_repository.dart';
+import 'admin_access_denied.dart';
 import 'admin_customers_page.dart';
 import 'admin_dashboard_page.dart';
 import 'admin_fleet_page.dart';
@@ -24,8 +28,17 @@ class AdminSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final resolved = repository ?? ApiAdminRepository(locator<ApiClient>());
-    return AdminScope(repository: resolved, child: const AdminShell());
+    return BlocBuilder<SessionCubit, SessionState>(
+      builder: (context, session) {
+        final role = session is SessionActive ? session.effectiveRole : null;
+        // الحارس: الدور من الـAPI فقط. لا مفتاح محلي ولا شاشة تجريبية تفتح السطح.
+        if (role != UserRole.platformAdmin) {
+          return AdminAccessDenied(roleLabel: role?.labelAr);
+        }
+        final resolved = repository ?? ApiAdminRepository(locator<ApiClient>());
+        return AdminScope(repository: resolved, child: const AdminShell());
+      },
+    );
   }
 }
 
@@ -95,6 +108,3 @@ class _AdminShellState extends State<AdminShell> {
     );
   }
 }
-
-/// مستودع عرض لسطح الأدمن (لقطات الشاشة والاختبارات بلا خادم).
-AdminRepository demoAdminRepository() => DemoAdminRepository();

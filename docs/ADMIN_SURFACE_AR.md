@@ -36,11 +36,22 @@
 كل تغيير إداري يرسل `reason` (٣ أحرف على الأقل) لأن الخادم يرفض بدونه ويكتب
 `audit_log` — الواجهة تفرض السبب قبل الإرسال، ولا تعرض زرًا بلا سبب.
 
-## التركيب
+## التركيب والحارس
 
-`AdminSurface` هو نقطة الدخول: يبني `ApiAdminRepository` على `ApiClient`
-المسجَّل في `core/di/locator.dart`، ثم يعرض `AdminShell` بتبويباته الخمسة.
-لا حاجة لتعديل `core/di/locator.dart`.
+`AdminSurface` هو نقطة الدخول: يقرأ الدور من `SessionCubit` (أي من claims التوكين
+القادمة من الـAPI)، فإن لم يكن `platformAdmin` عرض شاشة منع وليس السطح. لا يوجد
+مفتاح محلي ولا شاشة تجريبية تفتح مكتب العمليات. ثم يبني `ApiAdminRepository` على
+`ApiClient` المسجَّل في `core/di/locator.dart` ويعرض `AdminShell` بتبويباته الخمسة.
+لا حاجة لتعديل `core/di/locator.dart`، وعنوان الـAPI يأتي من `Env.apiBaseUrl`
+(`--dart-define=API_BASE_URL=...`) لا من قيمة مكتوبة في الكود.
+
+## لا بيانات وهمية في التطبيق
+
+`lib/` لا يحتوي أي بيانات عرض: كل قائمة وكل رقم يقرأ من الـAPI. البيانات
+التجريبية الوحيدة موجودة في `test/support/admin_demo.dart` لأجل اللقطات
+والاختبارات، ولا تُستورد من كود التطبيق. وقاعدة البيانات فارغة الآن، فما يظهر
+فعليًا هو الحالات الفارغة المصمَّمة (أرقام صفرية وشارة فراغ في اللوحة، وحالة
+فارغة في كل قائمة).
 
 الخطوة الوحيدة الباقية على مالك الغلاف الرئيسي: في
 `lib/features/home/view/home_shell.dart`، حالة `PageIdentity.adminDashboard`
@@ -60,3 +71,4 @@
   `fn_analytics_daily` و`fn_analytics_fleet` و`fn_analytics_drivers`).
 - `test/admin/admin_orders_cubit_test.dart` — التصفية والبحث والترتيب والكثافة.
 - `test/golden/admin_screens_test.dart` — ٦ لقطات ٣٩٠×٨٤٤ بالخط الحقيقي.
+- `test/admin/admin_guard_test.dart` — عميل ومدير شركة لا يصلان للسطح، وأدمن المنصة يصل.
