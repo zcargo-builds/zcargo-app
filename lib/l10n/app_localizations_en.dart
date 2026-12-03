@@ -43,6 +43,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profile => 'Profile';
 
   @override
+  String get refreshLocation => 'Refresh location';
+
+  @override
   String get retry => 'Retry';
 
   @override

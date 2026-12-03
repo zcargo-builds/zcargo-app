@@ -4,10 +4,14 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../../core/di/locator.dart';
+import '../../../core/l10n/status_labels.dart';
 import '../../../core/theme/tokens.dart';
-import '../../../core/widgets/status_badge.dart';
+import '../../../core/widgets/icon_tile.dart';
+import '../../../core/widgets/state_strip.dart';
+import '../../../core/widgets/stat_strip.dart';
 import '../../../l10n/app_localizations.dart';
 import '../cubit/tracking_cubit.dart';
+import '../model/trip_tracking.dart';
 
 class TrackingPage extends StatelessWidget {
   const TrackingPage({required this.tripId, this.showTiles = true, super.key});
@@ -35,47 +39,172 @@ class _TrackingView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        title: Text(l10n.tracking, style: Tokens.h2),
-        leading: Padding(
-          padding: const EdgeInsets.all(6),
-          child: Material(
-            color: Colors.white,
-            shape: const CircleBorder(),
-            child: IconButton(
-              icon: const Icon(Icons.arrow_forward_rounded, size: 20),
-              onPressed: () => Navigator.of(context).maybePop(),
-            ),
-          ),
-        ),
-      ),
+      backgroundColor: Tokens.surfaceMuted,
       body: BlocBuilder<TrackingCubit, TrackingState>(
         builder: (context, state) {
           final last = state.lastPosition;
-          if (state.loading && last == null) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (last == null) {
-            return Center(
-              child: Text(state.error?.message ?? l10n.noPosition, style: Tokens.body),
-            );
-          }
+          final tracking = state.tracking;
+
           return Stack(
             children: [
-              Positioned.fill(child: _map(state)),
+              Positioned.fill(
+                child: last == null
+                    ? const ColoredBox(color: Color(0xFFEDF1F6))
+                    : _mapSurface(state),
+              ),
               Positioned(
-                top: MediaQuery.of(context).padding.top + 68,
+                top: MediaQuery.of(context).padding.top + Tokens.s2,
                 left: Tokens.s4,
                 right: Tokens.s4,
-                child: _statusCard(context, state, l10n),
+                child: Row(
+                  children: [
+                    _GlassButton(
+                      icon: Icons.arrow_forward_rounded,
+                      onTap: () => Navigator.of(context).maybePop(),
+                    ),
+                    const Spacer(),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: Tokens.s3, vertical: 7),
+                      decoration: BoxDecoration(
+                        color: Tokens.surface,
+                        borderRadius: BorderRadius.circular(Tokens.rPill),
+                        border: Border.all(color: Tokens.line),
+                        boxShadow: Tokens.shadowSoft,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 8,
+                            height: 8,
+                            decoration: const BoxDecoration(
+                              color: Tokens.success,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Text(l10n.liveTracking,
+                              style: Tokens.caption.copyWith(fontWeight: FontWeight.w700)),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: Tokens.s2),
+                    _GlassButton(
+                      icon: Icons.refresh_rounded,
+                      tooltip: l10n.refreshLocation,
+                      onTap: () => context.read<TrackingCubit>().refresh(),
+                    ),
+                  ],
+                ),
               ),
               Positioned(
                 left: 0,
                 right: 0,
                 bottom: 0,
-                child: _bottomSheet(context, state, l10n),
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(Tokens.s5, Tokens.s3, Tokens.s5, Tokens.s5),
+                  decoration: const BoxDecoration(
+                    color: Tokens.surface,
+                    borderRadius: BorderRadius.vertical(top: Radius.circular(Tokens.rXl)),
+                    boxShadow: Tokens.shadowLifted,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Center(
+                        child: Container(
+                          width: 42,
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: Tokens.line,
+                            borderRadius: BorderRadius.circular(Tokens.rPill),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: Tokens.s4),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  tracking == null ? l10n.tracking : statusLabelAr(tracking.status),
+                                  style: Tokens.h1,
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  state.updatedAt == null
+                                      ? ''
+                                      : '${l10n.lastUpdate}: ${_time(state.updatedAt!)}',
+                                  style: Tokens.caption.copyWith(color: Tokens.inkSoft),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const ZcIconTile(
+                              icon: Icons.local_shipping_outlined, tone: IconTone.brand, size: 44),
+                        ],
+                      ),
+                      const SizedBox(height: Tokens.s4),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: Tokens.s3, vertical: Tokens.s3),
+                        decoration: BoxDecoration(
+                          color: Tokens.surfaceMuted,
+                          borderRadius: BorderRadius.circular(Tokens.rMd),
+                          border: Border.all(color: Tokens.line),
+                        ),
+                        child: ZcStatStrip(
+                          stats: [
+                            ZcStat(
+                              value: tracking?.distanceToNextStopKm == null
+                                  ? '—'
+                                  : '${tracking!.distanceToNextStopKm!.toStringAsFixed(1)} كم',
+                              label: l10n.distanceToNext,
+                              icon: Icons.route_outlined,
+                            ),
+                            ZcStat(
+                              value: last?.speedMps == null
+                                  ? '—'
+                                  : '${(last!.speedMps! * 3.6).toStringAsFixed(0)} كم/س',
+                              label: 'السرعة',
+                              icon: Icons.speed_outlined,
+                            ),
+                            ZcStat(
+                              value: '${tracking?.stops.length ?? 0}',
+                              label: 'محطات',
+                              icon: Icons.place_outlined,
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (tracking != null && tracking.stops.isNotEmpty) ...[
+                        const SizedBox(height: Tokens.s4),
+                        _StopsRail(stops: tracking.stops),
+                      ],
+                      if (last == null) ...[
+                        const SizedBox(height: Tokens.s4),
+                        ZcStateStrip(
+                          title: l10n.noPosition,
+                          message: 'لم يصل أي موقع من الشاحنة بعد. اضغط تحديث.',
+                          icon: Icons.satellite_alt_outlined,
+                          tone: IconTone.neutral,
+                        ),
+                      ],
+                      const SizedBox(height: Tokens.s3),
+                      Center(
+                        child: Text(
+                          showTiles
+                              ? '© OpenStreetMap contributors'
+                              : 'عرض توضيحي بدون بلاطات الخريطة',
+                          style: Tokens.overline.copyWith(color: Tokens.inkFaint),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ],
           );
@@ -84,17 +213,28 @@ class _TrackingView extends StatelessWidget {
     );
   }
 
-  Widget _map(TrackingState state) {
+  Widget _mapSurface(TrackingState state) {
     final last = state.lastPosition!;
     final trail = state.positions
         .map((p) => LatLng(p.lat, p.lng))
         .where((p) => p.latitude != 0 && p.longitude != 0)
         .toList(growable: false);
+    final stops = state.tracking?.stops ?? const <TripStop>[];
+
+    // الشريط المرئي فوق اللوحة السفلية، حتى لا يقع المسار خلفها.
+    const mapPadding = EdgeInsets.fromLTRB(Tokens.s8, 104, Tokens.s8, 392);
+    final here = LatLng(last.lat, last.lng);
+    final points = trail.isEmpty ? <LatLng>[here] : trail;
+
     return FlutterMap(
       options: MapOptions(
-        initialCenter: LatLng(last.lat, last.lng),
+        initialCenter: here,
         initialZoom: 11,
-        backgroundColor: const Color(0xFFE8EEF4),
+        initialCameraFit: points.length > 1
+            ? CameraFit.coordinates(coordinates: points, padding: mapPadding)
+            : null,
+        backgroundColor: const Color(0xFFEDF1F6),
+        interactionOptions: const InteractionOptions(flags: InteractiveFlag.none),
       ),
       children: [
         if (showTiles)
@@ -102,18 +242,50 @@ class _TrackingView extends StatelessWidget {
             urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
             userAgentPackageName: 'com.zcargo.zcargo_app',
           ),
+        if (!showTiles)
+          PolylineLayer(
+            polylines: [
+              for (var i = 0; i < 14; i++)
+                Polyline(
+                  points: [
+                    LatLng(last.lat - 0.09 + i * 0.013, last.lng - 0.12),
+                    LatLng(last.lat - 0.09 + i * 0.013, last.lng + 0.12),
+                  ],
+                  strokeWidth: 1,
+                  color: const Color(0xFFDCE3EC),
+                ),
+              for (var i = 0; i < 12; i++)
+                Polyline(
+                  points: [
+                    LatLng(last.lat - 0.09, last.lng - 0.10 + i * 0.018),
+                    LatLng(last.lat + 0.10, last.lng - 0.10 + i * 0.018),
+                  ],
+                  strokeWidth: 1,
+                  color: const Color(0xFFDCE3EC),
+                ),
+            ],
+          ),
         if (trail.length > 1)
           PolylineLayer(
             polylines: [
-              Polyline(points: trail, strokeWidth: 5, color: Tokens.brand.withValues(alpha: 0.85)),
+              Polyline(points: trail, strokeWidth: 5, color: Tokens.brand),
             ],
           ),
         MarkerLayer(
           markers: [
+            if (trail.isNotEmpty)
+              Marker(point: trail.first, width: 26, height: 26, child: const _StopDot(done: true)),
+            if (stops.length > 1)
+              Marker(
+                point: trail.length > 1 ? trail.last : LatLng(last.lat, last.lng),
+                width: 26,
+                height: 26,
+                child: const _StopDot(done: false),
+              ),
             Marker(
               point: LatLng(last.lat, last.lng),
-              width: 52,
-              height: 52,
+              width: 54,
+              height: 54,
               child: Container(
                 decoration: BoxDecoration(
                   color: Tokens.brand,
@@ -130,131 +302,109 @@ class _TrackingView extends StatelessWidget {
     );
   }
 
-  Widget _statusCard(BuildContext context, TrackingState state, AppLocalizations l10n) {
+  static String _time(DateTime d) =>
+      '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+}
+
+class _StopDot extends StatelessWidget {
+  const _StopDot({required this.done});
+
+  final bool done;
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: Tokens.s4, vertical: Tokens.s3),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(Tokens.rLg),
-        boxShadow: Tokens.shadowLifted,
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(color: Tokens.successSoft, borderRadius: BorderRadius.circular(Tokens.rMd)),
-            child: const Icon(Icons.sensors_rounded, color: Tokens.success, size: 20),
-          ),
-          const SizedBox(width: Tokens.s3),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(l10n.liveTracking, style: Tokens.h3),
-                Text(
-                  state.updatedAt == null ? '' : '${l10n.lastUpdate}: ${_time(state.updatedAt!)}',
-                  style: Tokens.caption.copyWith(color: Tokens.inkSoft),
-                  textDirection: TextDirection.ltr,
-                ),
-              ],
-            ),
-          ),
-          StatusBadge(status: state.tracking?.status ?? 'unknown'),
-        ],
+        color: done ? Tokens.success : Tokens.surface,
+        shape: BoxShape.circle,
+        border: Border.all(color: done ? Colors.white : Tokens.inkFaint, width: 2),
       ),
     );
   }
+}
 
-  Widget _bottomSheet(BuildContext context, TrackingState state, AppLocalizations l10n) {
-    final last = state.lastPosition!;
-    final distance = state.tracking?.distanceToNextStopKm;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(Tokens.s5, Tokens.s4, Tokens.s5, Tokens.s6),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(Tokens.rXl)),
-        boxShadow: Tokens.shadowLifted,
+class _GlassButton extends StatelessWidget {
+  const _GlassButton({required this.icon, required this.onTap, this.tooltip});
+
+  final IconData icon;
+  final String? tooltip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          color: Tokens.surface,
+          borderRadius: BorderRadius.circular(Tokens.rMd),
+          border: Border.all(color: Tokens.line),
+          boxShadow: Tokens.shadowSoft,
+        ),
+        child: tooltip == null
+            ? Icon(icon, size: 20, color: Tokens.ink)
+            : Tooltip(
+                message: tooltip!,
+                child: Icon(icon, size: 20, color: Tokens.ink),
+              ),
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Center(
-            child: Container(
-              width: 42,
-              height: 4,
-              decoration: BoxDecoration(color: Tokens.line, borderRadius: BorderRadius.circular(Tokens.rPill)),
-            ),
-          ),
-          const SizedBox(height: Tokens.s4),
+    );
+  }
+}
+
+class _StopsRail extends StatelessWidget {
+  const _StopsRail({required this.stops});
+
+  final List<TripStop> stops;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        for (var i = 0; i < stops.length; i++)
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: _metric(
-                  icon: Icons.route_outlined,
-                  label: l10n.distanceToNext,
-                  value: distance == null ? '—' : '${distance.toStringAsFixed(1)} كم',
-                ),
+              Column(
+                children: [
+                  Container(
+                    width: 12,
+                    height: 12,
+                    margin: const EdgeInsets.only(top: 4),
+                    decoration: BoxDecoration(
+                      color: stops[i].arrivedAt != null ? Tokens.success : Tokens.surface,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: stops[i].arrivedAt != null ? Tokens.success : Tokens.inkFaint,
+                        width: 2,
+                      ),
+                    ),
+                  ),
+                  if (i != stops.length - 1)
+                    Container(width: 2, height: 26, color: Tokens.line),
+                ],
               ),
               const SizedBox(width: Tokens.s3),
               Expanded(
-                child: _metric(
-                  icon: Icons.speed_rounded,
-                  label: l10n.speed,
-                  value: last.speedMps == null ? '—' : '${(last.speedMps! * 3.6).toStringAsFixed(0)} كم/س',
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: Tokens.s3),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        stops[i].kind == 'pickup' ? 'الاستلام' : 'التسليم',
+                        style: Tokens.overline.copyWith(color: Tokens.inkSoft),
+                      ),
+                      Text(stops[i].address ?? '—', style: Tokens.h3),
+                    ],
+                  ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: Tokens.s4),
-          Container(
-            padding: const EdgeInsets.all(Tokens.s3),
-            decoration: BoxDecoration(
-              color: Tokens.surfaceMuted,
-              borderRadius: BorderRadius.circular(Tokens.rMd),
-              border: Border.all(color: Tokens.line),
-            ),
-            child: Row(
-              children: [
-                const Icon(Icons.my_location_rounded, size: 16, color: Tokens.inkSoft),
-                const SizedBox(width: Tokens.s2),
-                Text(
-                  '${last.lat.toStringAsFixed(4)}, ${last.lng.toStringAsFixed(4)}',
-                  style: Tokens.caption.copyWith(color: Tokens.inkSoft),
-                  textDirection: TextDirection.ltr,
-                ),
-                const Spacer(),
-                Text(l10n.openStreetMap, style: Tokens.caption.copyWith(color: Tokens.inkFaint)),
-              ],
-            ),
-          ),
-        ],
-      ),
+      ],
     );
   }
-
-  Widget _metric({required IconData icon, required String label, required String value}) {
-    return Container(
-      padding: const EdgeInsets.all(Tokens.s3),
-      decoration: BoxDecoration(
-        color: Tokens.surfaceMuted,
-        borderRadius: BorderRadius.circular(Tokens.rMd),
-        border: Border.all(color: Tokens.line),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, size: 18, color: Tokens.brand),
-          const SizedBox(height: Tokens.s2),
-          Text(label, style: Tokens.overline.copyWith(color: Tokens.inkSoft)),
-          const SizedBox(height: 2),
-          Text(value, style: Tokens.h3),
-        ],
-      ),
-    );
-  }
-
-  String _time(DateTime t) =>
-      '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}:${t.second.toString().padLeft(2, '0')}';
 }

@@ -43,6 +43,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profile => 'حسابي';
 
   @override
+  String get refreshLocation => 'تحديث الموقع';
+
+  @override
   String get retry => 'إعادة المحاولة';
 
   @override

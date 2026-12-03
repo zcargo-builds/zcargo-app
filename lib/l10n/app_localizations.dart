@@ -164,6 +164,12 @@ abstract class AppLocalizations {
   /// **'حسابي'**
   String get profile;
 
+  /// No description provided for @refreshLocation.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث الموقع'**
+  String get refreshLocation;
+
   /// No description provided for @retry.
   ///
   /// In ar, this message translates to:

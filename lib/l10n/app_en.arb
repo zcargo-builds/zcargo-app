@@ -11,6 +11,7 @@
   "tracking": "Tracking",
   "wallet": "Wallet",
   "profile": "Profile",
+  "refreshLocation": "Refresh location",
   "retry": "Retry",
   "noOrders": "No orders yet",
   "status": "Status",
