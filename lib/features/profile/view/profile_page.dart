@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/auth/session_cubit.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../l10n/app_localizations.dart';
+import 'app_guide_page.dart';
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
@@ -81,6 +82,14 @@ class ProfilePage extends StatelessWidget {
             ),
           _tile(icon: Icons.language_outlined, title: l10n.language, subtitle: l10n.arabic),
           _tile(icon: Icons.notifications_none_rounded, title: l10n.notifications, subtitle: l10n.notificationsOn),
+          _tile(
+            icon: Icons.menu_book_outlined,
+            title: 'دليل التطبيق',
+            subtitle: 'كيف يعمل، والصور وتراخيصها',
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const AppGuidePage()),
+            ),
+          ),
           const SizedBox(height: Tokens.s5),
           SizedBox(
             width: double.infinity,
@@ -97,6 +106,20 @@ class ProfilePage extends StatelessWidget {
   }
 
   Widget _tile({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    bool ltr = false,
+    VoidCallback? onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: _tileBody(icon: icon, title: title, subtitle: subtitle, ltr: ltr),
+    );
+  }
+
+  Widget _tileBody({
     required IconData icon,
     required String title,
     required String subtitle,

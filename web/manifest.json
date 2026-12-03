@@ -1,6 +1,6 @@
 {
-    "name": "zcargo_app",
-    "short_name": "zcargo_app",
+    "name": "ZCargo",
+    "short_name": "ZCargo",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

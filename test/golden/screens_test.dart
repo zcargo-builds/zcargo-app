@@ -19,6 +19,7 @@ import 'package:zcargo_app/features/orders/cubit/order_detail_cubit.dart';
 import 'package:zcargo_app/features/orders/cubit/orders_cubit.dart';
 import 'package:zcargo_app/features/orders/view/order_detail_page.dart';
 import 'package:zcargo_app/features/orders/view/orders_page.dart';
+import 'package:zcargo_app/features/profile/view/app_guide_page.dart';
 import 'package:zcargo_app/features/profile/view/profile_page.dart';
 import 'package:zcargo_app/features/trips/cubit/tracking_cubit.dart';
 import 'package:zcargo_app/features/trips/view/tracking_page.dart';
@@ -152,6 +153,23 @@ void main() {
     await tester.pumpAndSettle();
     await _precacheImages(tester);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/05_profile.png'));
+  });
+
+  testWidgets('app guide', (tester) async {
+    _sizePhone(tester);
+    await tester.pumpWidget(_app(const AppGuidePage()));
+    await tester.pumpAndSettle();
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/09_app_guide.png'));
+  });
+
+  testWidgets('app guide licences', (tester) async {
+    _sizePhone(tester);
+    await tester.pumpWidget(_app(const AppGuidePage()));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView), const Offset(0, -1500));
+    await tester.pumpAndSettle();
+    await expectLater(
+        find.byType(MaterialApp), matchesGoldenFile('goldens/10_app_guide_licences.png'));
   });
 
   testWidgets('wallet', (tester) async {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/assets/images.dart';
+import '../../../core/brand/logo_mark.dart';
 import '../../../core/di/locator.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/icon_tile.dart';
@@ -45,7 +46,7 @@ class _LoginViewState extends State<_LoginView> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final size = MediaQuery.sizeOf(context);
-    final heroHeight = (size.height * 0.46).clamp(260.0, 400.0);
+    final heroHeight = (size.height * 0.56).clamp(280.0, 470.0);
 
     return Scaffold(
       backgroundColor: Tokens.canvas,
@@ -86,15 +87,10 @@ class _LoginViewState extends State<_LoginView> {
                             children: [
                               Row(
                                 children: [
-                                  Container(
-                                    width: 44,
-                                    height: 44,
-                                    decoration: BoxDecoration(
-                                      color: Tokens.brand,
-                                      borderRadius: BorderRadius.circular(Tokens.rMd),
-                                    ),
-                                    child: const Icon(Icons.local_shipping_rounded,
-                                        color: Colors.white, size: 22),
+                                  const ZcLogoMark(
+                                    size: 44,
+                                    background: Tokens.brand,
+                                    radiusFactor: Tokens.rMd / 44,
                                   ),
                                   const SizedBox(width: Tokens.s3),
                                   Column(
@@ -247,52 +243,6 @@ class _LoginViewState extends State<_LoginView> {
                   ),
                 ),
 
-                // 3) سطر الثقة + معلومات الإصدار
-                Transform.translate(
-                  offset: const Offset(0, -16),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: Tokens.s5),
-                    child: Row(
-                      children: [
-                        const ZcIconTile(
-                            icon: Icons.shield_outlined,
-                            tone: IconTone.neutral,
-                            size: 34,
-                            iconSize: 17),
-                        const SizedBox(width: Tokens.s3),
-                        Expanded(
-                          child: Text(
-                            l10n.secureLogin,
-                            style: Tokens.caption.copyWith(color: Tokens.inkSoft),
-                          ),
-                        ),
-                        Text('ZCargo · v1.0', style: Tokens.overline.copyWith(color: Tokens.inkFaint)),
-                      ],
-                    ),
-                  ),
-                ),
-                Transform.translate(
-                  offset: const Offset(0, -6),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: Tokens.s5),
-                    child: Row(
-                      children: [
-                        const ZcIconTile(
-                            icon: Icons.support_agent_outlined,
-                            tone: IconTone.neutral,
-                            size: 34,
-                            iconSize: 17),
-                        const SizedBox(width: Tokens.s3),
-                        Expanded(
-                          child: Text(
-                            'حساب جديد أو مشكلة في الدخول؟ فريق ZCargo جاهز على ١٢٣٤٥.',
-                            style: Tokens.caption.copyWith(color: Tokens.inkSoft),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
                 const SizedBox(height: Tokens.s6),
               ],
             ),
