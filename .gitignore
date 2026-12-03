@@ -12,3 +12,6 @@ build/
 *.env
 **/service-account*.json
 **/*firebase-adminsdk*.json
+
+# مخرجات golden الفاشلة مش جزء من المستودع
+test/**/failures/
