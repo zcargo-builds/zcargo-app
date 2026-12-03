@@ -51,7 +51,11 @@ class TrackingCubit extends Cubit<TrackingState> {
     this._repository,
     this._tripId, {
     this.pollInterval = const Duration(seconds: 15),
-  }) : super(const TrackingState());
+    DateTime Function()? clock,
+  })  : _clock = clock ?? DateTime.now,
+        super(const TrackingState());
+
+  final DateTime Function() _clock;
 
   final TrackingRepository _repository;
   final String _tripId;
@@ -75,7 +79,7 @@ class TrackingCubit extends Cubit<TrackingState> {
       tracking: trackingResult.valueOrNull ?? state.tracking,
       positions: positionsResult.valueOrNull ?? state.positions,
       error: error,
-      updatedAt: error == null ? DateTime.now() : state.updatedAt,
+      updatedAt: error == null ? _clock() : state.updatedAt,
     ));
   }
 

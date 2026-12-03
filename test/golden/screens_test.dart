@@ -100,7 +100,11 @@ void main() {
         (id, _) => OrderDetailCubit(DemoOrdersRepository(), id),
       )
       ..registerFactoryParam<TrackingCubit, String, void>(
-        (id, _) => TrackingCubit(DemoTrackingRepository(), id),
+        (id, _) => TrackingCubit(
+          DemoTrackingRepository(),
+          id,
+          clock: () => DateTime(2026, 12, 3, 20, 10),
+        ),
       )
       ..registerFactory<WalletCubit>(() => WalletCubit(DemoWalletRepository()))
       ..registerFactory<CodCubit>(() => CodCubit(DemoCodRepository()))
