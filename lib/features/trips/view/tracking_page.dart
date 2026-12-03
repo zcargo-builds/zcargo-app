@@ -14,26 +14,62 @@ import '../cubit/tracking_cubit.dart';
 import '../model/trip_tracking.dart';
 
 class TrackingPage extends StatelessWidget {
-  const TrackingPage({required this.tripId, this.showTiles = true, super.key});
+  const TrackingPage({
+    required this.tripId,
+    this.showTiles = true,
+    this.navigation = false,
+    super.key,
+  });
 
   final String tripId;
 
   /// إيقاف بلاطات الخريطة عند العرض دون اتصال (اختبارات/صور).
   final bool showTiles;
 
+  /// وضع الملاحة للسواق: الخريطة تلاحق موقع الشاحنة وتقرّب عليه،
+  /// واللوحة السفلية تعرض المتبقي والوصول المتوقع بدل قائمة المحطات.
+  final bool navigation;
+
   @override
   Widget build(BuildContext context) {
     return BlocProvider<TrackingCubit>(
       create: (_) => locator<TrackingCubit>(param1: tripId)..startLive(),
-      child: _TrackingView(showTiles: showTiles),
+      child: _TrackingView(showTiles: showTiles, navigation: navigation),
     );
   }
 }
 
-class _TrackingView extends StatelessWidget {
-  const _TrackingView({required this.showTiles});
+class _TrackingView extends StatefulWidget {
+  const _TrackingView({required this.showTiles, this.navigation = false});
 
   final bool showTiles;
+  final bool navigation;
+
+  @override
+  State<_TrackingView> createState() => _TrackingViewState();
+}
+
+class _TrackingViewState extends State<_TrackingView> {
+  final MapController _map = MapController();
+
+  @override
+  void dispose() {
+    _map.dispose();
+    super.dispose();
+  }
+
+  /// في وضع الملاحة الكاميرا تلاحق آخر موقع. لو الخريطة لسه ما اتبنتش بنتخطى بهدوء.
+  void _follow(LatLng here) {
+    if (!widget.navigation) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      try {
+        _map.move(here, _map.camera.zoom);
+      } catch (_) {
+        // الخريطة لم تُبنَ بعد — المحاولة القادمة مع تحديث الموقع التالي.
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -44,6 +80,7 @@ class _TrackingView extends StatelessWidget {
         builder: (context, state) {
           final last = state.lastPosition;
           final tracking = state.tracking;
+          if (last != null) _follow(LatLng(last.lat, last.lng));
 
           return Stack(
             children: [
@@ -189,7 +226,7 @@ class _TrackingView extends StatelessWidget {
                           ],
                         ),
                       ),
-                      if (tracking != null && tracking.stops.isNotEmpty) ...[
+                      if (!widget.navigation && tracking != null && tracking.stops.isNotEmpty) ...[
                         const SizedBox(height: Tokens.s4),
                         _StopsRail(stops: tracking.stops),
                       ],
@@ -205,7 +242,7 @@ class _TrackingView extends StatelessWidget {
                       const SizedBox(height: Tokens.s3),
                       Center(
                         child: Text(
-                          showTiles
+                          widget.showTiles
                               ? '© OpenStreetMap contributors'
                               : 'عرض توضيحي بدون بلاطات الخريطة',
                           style: Tokens.overline.copyWith(color: Tokens.inkFaint),
@@ -247,22 +284,25 @@ class _TrackingView extends StatelessWidget {
         : (trail.isEmpty ? <LatLng>[here] : trail);
 
     return FlutterMap(
+      mapController: _map,
       options: MapOptions(
         initialCenter: here,
-        initialZoom: 11,
-        initialCameraFit: fitPoints.length > 1
+        initialZoom: widget.navigation ? 16 : 11,
+        initialCameraFit: !widget.navigation && fitPoints.length > 1
             ? CameraFit.coordinates(coordinates: fitPoints, padding: mapPadding)
             : null,
         backgroundColor: const Color(0xFFEDF1F6),
-        interactionOptions: const InteractionOptions(flags: InteractiveFlag.none),
+        interactionOptions: InteractionOptions(
+          flags: widget.navigation ? InteractiveFlag.all & ~InteractiveFlag.rotate : InteractiveFlag.none,
+        ),
       ),
       children: [
-        if (showTiles)
+        if (widget.showTiles)
           TileLayer(
             urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
             userAgentPackageName: 'com.zcargo.zcargo_app',
           ),
-        if (!showTiles)
+        if (!widget.showTiles)
           PolylineLayer(
             polylines: [
               for (var i = 0; i < 14; i++)

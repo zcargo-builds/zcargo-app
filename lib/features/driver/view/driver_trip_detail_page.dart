@@ -21,6 +21,7 @@ import 'driver_sheets.dart';
 import 'location_sharing_card.dart';
 import 'driver_widgets.dart';
 import '../../uploads/view/upload_cards.dart';
+import '../../trips/view/tracking_page.dart';
 
 DriverCodRepository _codRepo() => GetIt.I.isRegistered<DriverCodRepository>()
     ? GetIt.I<DriverCodRepository>()
@@ -124,7 +125,25 @@ class _DriverTripDetailPageState extends State<DriverTripDetailPage> {
               ..._strips(trip),
               _Card(
                 title: 'المسار',
-                child: RouteLine(pickup: trip.pickupAddress ?? '—', dropoff: trip.dropoffAddress ?? '—'),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    RouteLine(pickup: trip.pickupAddress ?? '—', dropoff: trip.dropoffAddress ?? '—'),
+                    const SizedBox(height: Tokens.s3),
+                    SizedBox(
+                      height: 46,
+                      child: OutlinedButton.icon(
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => TrackingPage(tripId: trip.id, navigation: true),
+                          ),
+                        ),
+                        icon: const Icon(Icons.navigation_outlined, size: 18),
+                        label: const Text('ابدأ الملاحة'),
+                      ),
+                    ),
+                  ],
+                ),
               ),
               _Card(
                 title: 'الشاحنة',
