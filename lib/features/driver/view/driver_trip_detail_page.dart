@@ -1,0 +1,327 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
+
+import '../../../core/api/api_exception.dart';
+import '../../../core/assets/images.dart';
+import '../../../core/di/locator.dart';
+import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/icon_tile.dart';
+import '../../../core/widgets/image_slot.dart';
+import '../../../core/widgets/route_line.dart';
+import '../../../core/widgets/stat_strip.dart';
+import '../../../core/widgets/state_strip.dart';
+import '../../../core/api/api_client.dart';
+import '../cubit/driver_trips_cubit.dart';
+import '../data/driver_cod_repository.dart';
+import '../model/driver_stage.dart';
+import '../model/driver_trip.dart';
+import 'driver_sheets.dart';
+import 'driver_widgets.dart';
+
+DriverCodRepository _codRepo() => GetIt.I.isRegistered<DriverCodRepository>()
+    ? GetIt.I<DriverCodRepository>()
+    : ApiDriverCodRepository(locator<ApiClient>());
+
+class DriverTripDetailPage extends StatefulWidget {
+  const DriverTripDetailPage({required this.tripId, super.key});
+
+  final String tripId;
+
+  @override
+  State<DriverTripDetailPage> createState() => _DriverTripDetailPageState();
+}
+
+class _DriverTripDetailPageState extends State<DriverTripDetailPage> {
+  bool _codDone = false;
+  ApiException? _codError;
+  String? _banner;
+
+  String _hero(DriverTrip t) => switch (t.status) {
+        'at_pickup' || 'loaded' => ZcImages.cargoLoading,
+        'in_transit' || 'driver_en_route' => ZcImages.heroHighway,
+        'at_dropoff' || 'delivered' || 'completed' => ZcImages.cityDelivery,
+        _ => ZcImages.truckFleet,
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<DriverTripsCubit, DriverTripsState>(
+      builder: (context, state) {
+        final trip = state.byId(widget.tripId);
+        if (trip == null) {
+          return Scaffold(
+            appBar: AppBar(),
+            body: const Center(child: Text('الرحلة غير موجودة')),
+          );
+        }
+        return Scaffold(
+          backgroundColor: Tokens.surfaceMuted,
+          body: ListView(
+            padding: const EdgeInsets.only(bottom: 140),
+            children: [
+              Stack(
+                children: [
+                  ZcImageSlot(
+                    image: _hero(trip),
+                    height: 230,
+                    radius: 0,
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 44),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(trip.orderReference ?? trip.id,
+                                    style: Tokens.h1.copyWith(color: Colors.white),
+                                    textDirection: TextDirection.ltr),
+                                if (trip.cargo != null)
+                                  Text(trip.cargo!, style: Tokens.body.copyWith(color: Colors.white70)),
+                              ],
+                            ),
+                          ),
+                          DriverStatusChip(status: trip.status),
+                        ],
+                      ),
+                    ),
+                  ),
+                  SafeArea(
+                    child: Padding(
+                      padding: const EdgeInsets.all(Tokens.s2),
+                      child: CircleAvatar(
+                        backgroundColor: Colors.black38,
+                        child: IconButton(
+                          icon: const Icon(Icons.arrow_forward_rounded, color: Colors.white),
+                          onPressed: () => Navigator.of(context).maybePop(),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 192, left: Tokens.s4, right: Tokens.s4),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: Tokens.s4, horizontal: Tokens.s2),
+                      decoration: BoxDecoration(
+                        color: Tokens.surface,
+                        borderRadius: BorderRadius.circular(Tokens.rLg),
+                        boxShadow: Tokens.shadowLifted,
+                      ),
+                      child: ZcStatStrip(stats: tripStats(trip)),
+                    ),
+                  ),
+                  const SizedBox(height: 282, width: double.infinity),
+                ],
+              ),
+              const SizedBox(height: Tokens.s3),
+              ..._strips(trip),
+              _Card(
+                title: 'المسار',
+                child: RouteLine(pickup: trip.pickupAddress ?? '—', dropoff: trip.dropoffAddress ?? '—'),
+              ),
+              _Card(
+                title: 'الشاحنة',
+                child: Row(
+                  children: [
+                    const ZcIconTile(icon: Icons.local_shipping_outlined, tone: IconTone.neutral),
+                    const SizedBox(width: Tokens.s3),
+                    Expanded(
+                      child: Text(trip.truckClass ?? 'غير محدد', style: Tokens.h3),
+                    ),
+                    if (trip.truckPlate != null) PlateChip(plate: trip.truckPlate!),
+                  ],
+                ),
+              ),
+              if (!trip.isException)
+                _Card(title: 'مراحل الرحلة', child: StageStepper(status: trip.status)),
+            ],
+          ),
+          bottomNavigationBar: _ActionBar(
+            trip: trip,
+            busy: state.busy,
+            codDone: _codDone,
+            onAdvance: (to) => _advance(context, trip, to),
+            onFail: () => _fail(context, trip),
+            onCollect: () => _collect(context, trip),
+          ),
+        );
+      },
+    );
+  }
+
+  List<Widget> _strips(DriverTrip trip) {
+    return [
+      if (_banner != null)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(Tokens.s4, 0, Tokens.s4, Tokens.s3),
+          child: ZcStateStrip(
+            title: _banner!, icon: Icons.error_outline, tone: IconTone.danger,
+          ),
+        ),
+      if (trip.isException)
+        const Padding(
+          padding: EdgeInsets.fromLTRB(Tokens.s4, 0, Tokens.s4, Tokens.s3),
+          child: ZcStateStrip(
+            title: 'الرحلة مغلقة',
+            message: 'لا توجد إجراءات متاحة. تواصل مع المشغّل لو في خطأ.',
+            icon: Icons.lock_outline,
+            tone: IconTone.danger,
+          ),
+        ),
+      if (trip.isDone && trip.hasCod && !_codDone)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(Tokens.s4, 0, Tokens.s4, Tokens.s3),
+          child: ZcStateStrip(
+            title: 'حصّل ${fmtMoney(trip.codAmount)} نقداً',
+            message: 'التسليم تم. سجّل المبلغ المستلم لإغلاق التحصيل.',
+            icon: Icons.payments_outlined,
+            tone: IconTone.warning,
+          ),
+        ),
+      if (_codDone)
+        const Padding(
+          padding: EdgeInsets.fromLTRB(Tokens.s4, 0, Tokens.s4, Tokens.s3),
+          child: ZcStateStrip(title: 'تم تسجيل التحصيل', icon: Icons.check_circle_outline, tone: IconTone.success),
+        ),
+      if (_codError != null)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(Tokens.s4, 0, Tokens.s4, Tokens.s3),
+          child: ZcStateStrip(
+            title: _codError!.isForbidden ? 'حسابك غير مفوّض بالتحصيل' : 'تعذّر تسجيل التحصيل',
+            message: _codError!.isForbidden
+                ? 'سلّم المبلغ للمشغّل وسيسجّله. صلاحية التحصيل لم تُفعَّل لحساب السائق بعد.'
+                : _codError!.message,
+            icon: Icons.lock_outline,
+            tone: IconTone.danger,
+          ),
+        ),
+    ];
+  }
+
+  Future<void> _advance(BuildContext context, DriverTrip trip, String to) async {
+    final cubit = context.read<DriverTripsCubit>();
+    String? note;
+    if (to == 'delivered') {
+      note = await showDeliveryProofSheet(context, reference: trip.orderReference);
+      if (note == null) return;
+    }
+    final err = await cubit.advance(trip.id, to, note: note);
+    if (!mounted) return;
+    setState(() => _banner = err == null ? null : _describe(err));
+  }
+
+  Future<void> _fail(BuildContext context, DriverTrip trip) async {
+    final cubit = context.read<DriverTripsCubit>();
+    final reason = await showFailureSheet(context);
+    if (reason == null) return;
+    final err = await cubit.advance(trip.id, 'failed', note: reason);
+    if (!mounted) return;
+    setState(() => _banner = err == null ? null : _describe(err));
+  }
+
+  Future<void> _collect(BuildContext context, DriverTrip trip) async {
+    final amount = await showCodCollectSheet(context, expected: trip.codAmount ?? 0, reference: trip.orderReference);
+    if (amount == null) return;
+    final res = await _codRepo().collect(tripId: trip.id, collected: amount);
+    if (!mounted) return;
+    setState(() {
+      _codError = res.errorOrNull;
+      _codDone = res.isSuccess;
+    });
+  }
+
+  String _describe(ApiException e) {
+    if (e.code.startsWith('invalid_transition')) return 'الانتقال غير مسموح من الحالة الحالية.';
+    if (e.code == 'network_unavailable') return 'لا يوجد اتصال. لم يتغير شيء.';
+    if (e.isForbidden) return 'ليس لديك صلاحية على هذه الرحلة.';
+    return e.message;
+  }
+}
+
+class _Card extends StatelessWidget {
+  const _Card({required this.title, required this.child});
+
+  final String title;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Tokens.s4, 0, Tokens.s4, Tokens.s3),
+      child: Container(
+        width: double.infinity,
+        padding: Tokens.cardPadding,
+        decoration: BoxDecoration(
+          color: Tokens.surface,
+          borderRadius: BorderRadius.circular(Tokens.rLg),
+          border: Border.all(color: Tokens.line),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: Tokens.overline.copyWith(color: Tokens.inkFaint)),
+            const SizedBox(height: Tokens.s3),
+            child,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ActionBar extends StatelessWidget {
+  const _ActionBar({
+    required this.trip,
+    required this.busy,
+    required this.codDone,
+    required this.onAdvance,
+    required this.onFail,
+    required this.onCollect,
+  });
+
+  final DriverTrip trip;
+  final bool busy;
+  final bool codDone;
+  final ValueChanged<String> onAdvance;
+  final VoidCallback onFail;
+  final VoidCallback onCollect;
+
+  @override
+  Widget build(BuildContext context) {
+    final next = DriverStage.next(trip.status);
+    final needsCollect = trip.isDone && trip.hasCod && !codDone;
+    if (next == null && !needsCollect) return const SizedBox.shrink();
+    return Container(
+      padding: const EdgeInsets.fromLTRB(Tokens.s4, Tokens.s3, Tokens.s4, Tokens.s3),
+      decoration: const BoxDecoration(
+        color: Tokens.surface,
+        border: Border(top: BorderSide(color: Tokens.line)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: busy ? null : (needsCollect ? onCollect : () => onAdvance(next!)),
+                child: busy
+                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                    : Text(needsCollect ? 'تسجيل التحصيل ${fmtMoney(trip.codAmount)}' : DriverStage.actionLabel(next!)),
+              ),
+            ),
+            if (DriverStage.canFail(trip.status))
+              TextButton(
+                onPressed: busy ? null : onFail,
+                child: Text('تعذّرت الرحلة', style: Tokens.caption.copyWith(color: Tokens.danger, fontWeight: FontWeight.w700)),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
