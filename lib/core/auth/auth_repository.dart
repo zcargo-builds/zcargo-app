@@ -1,0 +1,140 @@
+import 'package:dio/dio.dart';
+
+import '../api/api_exception.dart';
+import '../config/env.dart';
+import '../result/result.dart';
+import 'jwt.dart';
+import 'token_store.dart';
+import 'user_role.dart';
+
+class AuthSession {
+  const AuthSession({
+    required this.accessToken,
+    required this.refreshToken,
+    required this.profileId,
+    required this.role,
+    this.email,
+    this.companyId,
+    this.expiresAt,
+  });
+
+  final String accessToken;
+  final String refreshToken;
+  final String profileId;
+  final UserRole role;
+  final String? email;
+  final String? companyId;
+  final DateTime? expiresAt;
+}
+
+/// الدخول عبر Supabase Auth (بريد/كلمة سر) باستخدام anon key العام فقط.
+/// لا تُستخدم مفاتيح الخدمة (service_role) في التطبيق إطلاقًا.
+class AuthRepository {
+  AuthRepository({required TokenStore tokens, Dio? dio})
+      : _tokens = tokens,
+        _dio = dio ??
+            Dio(BaseOptions(
+              connectTimeout: const Duration(seconds: 15),
+              validateStatus: (s) => s != null && s < 400,
+            ));
+
+  final TokenStore _tokens;
+  final Dio _dio;
+
+  bool get isConfigured => Env.hasSupabase;
+
+  Future<Result<AuthSession>> signIn({
+    required String email,
+    required String password,
+  }) async {
+    if (!isConfigured) {
+      return const Err(ApiException(
+        code: 'auth_not_configured',
+        message: 'SUPABASE_URL / SUPABASE_ANON_KEY غير مضبوطين',
+      ));
+    }
+    try {
+      final res = await _dio.post<dynamic>(
+        '${Env.supabaseUrl}/auth/v1/token',
+        queryParameters: {'grant_type': 'password'},
+        data: {'email': email, 'password': password},
+        options: Options(headers: {
+          'apikey': Env.supabaseAnonKey,
+          'content-type': 'application/json',
+        }),
+      );
+      return _sessionFrom(res.data);
+    } on DioException catch (e) {
+      return Err(ApiException.fromBody(e.response?.data, e.response?.statusCode));
+    }
+  }
+
+  /// تجديد الجلسة باستخدام refresh_token. ترجع true عند النجاح.
+  Future<bool> refreshSession() async {
+    if (!isConfigured) return false;
+    final refresh = await _tokens.readRefreshToken();
+    if (refresh == null || refresh.isEmpty) return false;
+    try {
+      final res = await _dio.post<dynamic>(
+        '${Env.supabaseUrl}/auth/v1/token',
+        queryParameters: {'grant_type': 'refresh_token'},
+        data: {'refresh_token': refresh},
+        options: Options(headers: {
+          'apikey': Env.supabaseAnonKey,
+          'content-type': 'application/json',
+        }),
+      );
+      final result = _sessionFrom(res.data);
+      return result.isSuccess;
+    } on DioException {
+      return false;
+    }
+  }
+
+  Future<void> signOut() => _tokens.clear();
+
+  Future<AuthSession?> restore() async {
+    final access = await _tokens.readAccessToken();
+    if (access == null || access.isEmpty) return null;
+    final claims = JwtClaims.parse(access);
+    if (claims == null) return null;
+    final expires = claims.expiresAt;
+    if (expires != null && expires.isBefore(DateTime.now().toUtc())) {
+      final refreshed = await refreshSession();
+      if (!refreshed) return null;
+      return restore();
+    }
+    return AuthSession(
+      accessToken: access,
+      refreshToken: await _tokens.readRefreshToken() ?? '',
+      profileId: claims.subject ?? '',
+      role: UserRole.fromApi(claims.apiRole),
+      email: claims.email,
+      companyId: claims.companyId,
+      expiresAt: expires,
+    );
+  }
+
+  Result<AuthSession> _sessionFrom(Object? data) {
+    if (data is! Map) {
+      return const Err(ApiException(code: 'auth_bad_response', message: 'auth_bad_response'));
+    }
+    final map = Map<String, dynamic>.from(data);
+    final access = map['access_token'] as String?;
+    if (access == null) {
+      return Err(ApiException.fromBody(map, 200));
+    }
+    final claims = JwtClaims.parse(access);
+    final refresh = (map['refresh_token'] as String?) ?? '';
+    final session = AuthSession(
+      accessToken: access,
+      refreshToken: refresh,
+      profileId: claims?.subject ?? (map['user'] is Map ? '${(map['user'] as Map)['id']}' : ''),
+      role: UserRole.fromApi(claims?.apiRole),
+      email: claims?.email,
+      companyId: claims?.companyId,
+      expiresAt: claims?.expiresAt,
+    );
+    return Success(session);
+  }
+}

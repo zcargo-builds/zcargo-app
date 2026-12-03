@@ -1,0 +1,52 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../features/auth/view/login_page.dart';
+import '../../features/home/view/home_shell.dart';
+import '../auth/session_cubit.dart';
+
+/// حارس المسارات: مجهول → شاشة الدخول، مسجل → الغلاف الرئيسي.
+/// الشاشات الفرعية (تفاصيل الطلب، التتبع) تُفتح عبر Navigator من داخل الشاشات.
+class AppRouter {
+  const AppRouter._();
+
+  static const String login = '/login';
+  static const String home = '/';
+
+  static Route<dynamic>? onGenerateRoute(RouteSettings settings) {
+    switch (settings.name) {
+      case home:
+        return MaterialPageRoute<void>(
+          builder: (_) => const _SessionGate(),
+          settings: settings,
+        );
+      case login:
+        return MaterialPageRoute<void>(
+          builder: (_) => const LoginPage(),
+          settings: settings,
+        );
+      default:
+        return MaterialPageRoute<void>(
+          builder: (_) => const _SessionGate(),
+          settings: settings,
+        );
+    }
+  }
+}
+
+class _SessionGate extends StatelessWidget {
+  const _SessionGate();
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<SessionCubit, SessionState>(
+      builder: (context, state) {
+        return switch (state) {
+          SessionLoading() => const Scaffold(body: Center(child: CircularProgressIndicator())),
+          SessionSignedOut() => const LoginPage(),
+          SessionActive() => const HomeShell(),
+        };
+      },
+    );
+  }
+}

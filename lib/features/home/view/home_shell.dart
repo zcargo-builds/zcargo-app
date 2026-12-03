@@ -1,0 +1,91 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../core/auth/session_cubit.dart';
+import '../../../core/auth/user_role.dart';
+import '../../../core/navigation/navigation_policy.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../orders/view/orders_page.dart';
+import '../../profile/view/profile_page.dart';
+
+/// الغلاف الرئيسي: التبويبات تتغير حسب دور المستخدم وصلاحياته.
+class HomeShell extends StatefulWidget {
+  const HomeShell({super.key});
+
+  @override
+  State<HomeShell> createState() => _HomeShellState();
+}
+
+class _HomeShellState extends State<HomeShell> {
+  int _index = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final session = context.watch<SessionCubit>().state;
+    final role = session is SessionActive
+        ? session.effectiveRole
+        : UserRoleFallback.role;
+    final tabs = NavigationPolicy.tabsFor(role);
+    final safeIndex = _index.clamp(0, tabs.length - 1);
+    return Scaffold(
+      body: IndexedStack(
+        index: safeIndex,
+        children: tabs.map(_pageFor).toList(growable: false),
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: safeIndex,
+        onDestinationSelected: (i) => setState(() => _index = i),
+        destinations: tabs.map(_destinationFor).toList(growable: false),
+      ),
+    );
+  }
+
+  Widget _pageFor(PageIdentity page) => switch (page) {
+        PageIdentity.orders ||
+        PageIdentity.dispatcherBoard ||
+        PageIdentity.driverTrips ||
+        PageIdentity.adminDashboard =>
+          const OrdersPage(),
+        PageIdentity.profile => const ProfilePage(),
+        PageIdentity.wallet => const _PlaceholderPage(title: 'المحفظة'),
+        PageIdentity.orderDetails || PageIdentity.tracking => const SizedBox.shrink(),
+      };
+
+  NavigationDestination _destinationFor(PageIdentity page) {
+    final l10n = AppLocalizations.of(context);
+    return switch (page) {
+      PageIdentity.orders => NavigationDestination(
+          icon: const Icon(Icons.list_alt_outlined), label: l10n.orders),
+      PageIdentity.wallet => NavigationDestination(
+          icon: const Icon(Icons.account_balance_wallet_outlined), label: l10n.wallet),
+      PageIdentity.profile => NavigationDestination(
+          icon: const Icon(Icons.person_outline), label: l10n.profile),
+      PageIdentity.driverTrips => NavigationDestination(
+          icon: const Icon(Icons.local_shipping_outlined), label: l10n.driverTrips),
+      PageIdentity.dispatcherBoard => NavigationDestination(
+          icon: const Icon(Icons.dashboard_outlined), label: l10n.dispatcherBoard),
+      PageIdentity.adminDashboard => NavigationDestination(
+          icon: const Icon(Icons.insights_outlined), label: l10n.adminDashboard),
+      PageIdentity.orderDetails || PageIdentity.tracking => NavigationDestination(
+          icon: const Icon(Icons.arrow_forward), label: ''),
+    };
+  }
+}
+
+/// الدور الافتراضي قبل تحميل الجلسة (شاشة الدخول تظهر بدلًا منه).
+class UserRoleFallback {
+  const UserRoleFallback._();
+  static const role = UserRole.client;
+}
+
+class _PlaceholderPage extends StatelessWidget {
+  const _PlaceholderPage({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: Text(title)),
+        body: Center(child: Text(title)),
+      );
+}

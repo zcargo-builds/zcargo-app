@@ -1,0 +1,19 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  errors:
+    # Flutter 3.50 أعاد تسمية حزمة material إلى material_ui. نستخدم material.dart
+    # لأنه المسار القياسي في كل إصدارات Flutter، والتحذير معلوماتي فقط.
+    deprecated_member_use: ignore
+  exclude:
+    - lib/l10n/app_localizations*.dart
+    - build/**
+    - android/**
+    - ios/**
+    - web/**
+
+linter:
+  rules:
+    prefer_initializing_formals: false
+    use_null_aware_elements: false
+    unnecessary_underscores: false

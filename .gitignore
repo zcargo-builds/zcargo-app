@@ -1,0 +1,14 @@
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
+*.iml
+.idea/
+.vscode/
+# لا أسرار ولا مفاتيح أبدًا
+.env
+*.env
+**/service-account*.json
+**/*firebase-adminsdk*.json
