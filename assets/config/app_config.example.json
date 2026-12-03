@@ -1,0 +1,5 @@
+{
+  "apiBaseUrl": "https://zcargo-api.onrender.com",
+  "supabaseUrl": "https://<project-ref>.supabase.co",
+  "supabaseAnonKey": "<anon key from Supabase project settings>"
+}

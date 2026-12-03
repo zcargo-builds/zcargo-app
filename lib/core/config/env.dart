@@ -1,18 +1,26 @@
-/// إعدادات الاتصال. كل القيم تُمرَّر وقت البناء عبر --dart-define،
+import 'app_config.dart';
+
+/// إعدادات الاتصال. الأولوية: assets/config/app_config.json ثم --dart-define،
 /// ولا يوجد أي مفتاح سري في الكود أو الريبو.
 class Env {
   const Env._();
 
-  /// عنوان الـAPI الحي (Node/Fastify). القيمة الافتراضية للمحاكي الأندرويدي.
-  static const String apiBaseUrl = String.fromEnvironment(
-    'API_BASE_URL',
-    defaultValue: 'http://10.0.2.2:8080',
-  );
+  static const String _apiFromBuild = String.fromEnvironment('API_BASE_URL');
+  static const String _supabaseUrlFromBuild = String.fromEnvironment('SUPABASE_URL');
+  static const String _supabaseAnonFromBuild = String.fromEnvironment('SUPABASE_ANON_KEY');
+
+  /// عنوان الـAPI. القيمة الافتراضية للمحاكي الأندرويدي.
+  static String get apiBaseUrl => AppConfig.apiBaseUrl.isNotEmpty
+      ? AppConfig.apiBaseUrl
+      : (_apiFromBuild.isNotEmpty ? _apiFromBuild : 'http://10.0.2.2:8080');
 
   /// مشروع Supabase الخاص بـZCargo (وليس مشروع ZSpeed).
-  static const String supabaseUrl = String.fromEnvironment('SUPABASE_URL');
-  static const String supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
+  static String get supabaseUrl =>
+      AppConfig.supabaseUrl.isNotEmpty ? AppConfig.supabaseUrl : _supabaseUrlFromBuild;
 
-  static bool get hasSupabase =>
-      supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
+  static String get supabaseAnonKey => AppConfig.supabaseAnonKey.isNotEmpty
+      ? AppConfig.supabaseAnonKey
+      : _supabaseAnonFromBuild;
+
+  static bool get hasSupabase => supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
 }
