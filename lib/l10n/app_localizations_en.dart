@@ -98,4 +98,70 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noPosition => 'No position yet';
+
+  @override
+  String get cod => 'Cash on delivery';
+
+  @override
+  String get noCollections => 'No collections';
+
+  @override
+  String get expected => 'Expected';
+
+  @override
+  String get collected => 'Collected';
+
+  @override
+  String get shortfall => 'Cash shortfall';
+
+  @override
+  String get settlementPreview => 'Settlement preview';
+
+  @override
+  String get commission => 'Commission';
+
+  @override
+  String get handlingFee => 'Handling fee';
+
+  @override
+  String get netToCompany => 'Net to company';
+
+  @override
+  String get holdDays => 'Hold days';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get collect => 'Record collection';
+
+  @override
+  String get handover => 'Hand over cash';
+
+  @override
+  String get transactions => 'Transactions';
+
+  @override
+  String get noTransactions => 'No transactions';
+
+  @override
+  String get available => 'Available';
+
+  @override
+  String get held => 'Held';
+
+  @override
+  String get creditLimit => 'Credit limit';
+
+  @override
+  String get noAccount => 'No wallet account for this user';
+
+  @override
+  String get noTrips => 'No trips';
+
+  @override
+  String get truck => 'Truck';
+
+  @override
+  String get nextAction => 'Next action';
 }

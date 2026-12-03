@@ -8,7 +8,13 @@ import '../config/env.dart';
 import '../../features/orders/cubit/order_detail_cubit.dart';
 import '../../features/orders/cubit/orders_cubit.dart';
 import '../../features/orders/data/orders_repository.dart';
+import '../../features/cod/cubit/cod_cubit.dart';
+import '../../features/cod/data/cod_repository.dart';
+import '../../features/driver/cubit/driver_trips_cubit.dart';
+import '../../features/driver/data/driver_repository.dart';
 import '../../features/trips/cubit/tracking_cubit.dart';
+import '../../features/wallet/cubit/wallet_cubit.dart';
+import '../../features/wallet/data/wallet_repository.dart';
 import '../../features/trips/data/tracking_repository.dart';
 
 final GetIt locator = GetIt.instance;
@@ -39,7 +45,19 @@ Future<void> setupLocator() async {
         tokens: locator<TokenStore>(),
       ),
     )
+    ..registerLazySingleton<WalletRepository>(
+      () => ApiWalletRepository(locator<ApiClient>()),
+    )
+    ..registerLazySingleton<CodRepository>(
+      () => ApiCodRepository(locator<ApiClient>()),
+    )
+    ..registerLazySingleton<DriverRepository>(
+      () => ApiDriverRepository(locator<ApiClient>()),
+    )
     ..registerFactory<OrdersCubit>(() => OrdersCubit(locator<OrdersRepository>()))
+    ..registerFactory<WalletCubit>(() => WalletCubit(locator<WalletRepository>()))
+    ..registerFactory<CodCubit>(() => CodCubit(locator<CodRepository>()))
+    ..registerFactory<DriverTripsCubit>(() => DriverTripsCubit(locator<DriverRepository>()))
     ..registerFactoryParam<OrderDetailCubit, String, void>(
       (orderId, _) => OrderDetailCubit(locator<OrdersRepository>(), orderId),
     )

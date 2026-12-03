@@ -98,4 +98,70 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noPosition => 'لا يوجد موقع بعد';
+
+  @override
+  String get cod => 'الدفع عند الاستلام';
+
+  @override
+  String get noCollections => 'لا توجد تحصيلات';
+
+  @override
+  String get expected => 'المتوقع';
+
+  @override
+  String get collected => 'المحصّل';
+
+  @override
+  String get shortfall => 'نقص في النقدية';
+
+  @override
+  String get settlementPreview => 'معاينة التسوية';
+
+  @override
+  String get commission => 'العمولة';
+
+  @override
+  String get handlingFee => 'رسوم المناولة';
+
+  @override
+  String get netToCompany => 'صافي الشركة';
+
+  @override
+  String get holdDays => 'أيام الحجز';
+
+  @override
+  String get close => 'إغلاق';
+
+  @override
+  String get collect => 'تسجيل التحصيل';
+
+  @override
+  String get handover => 'تسليم النقدية';
+
+  @override
+  String get transactions => 'الحركات';
+
+  @override
+  String get noTransactions => 'لا توجد حركات';
+
+  @override
+  String get available => 'المتاح';
+
+  @override
+  String get held => 'المحجوز';
+
+  @override
+  String get creditLimit => 'حد الائتمان';
+
+  @override
+  String get noAccount => 'لا يوجد حساب محفظة لهذا المستخدم';
+
+  @override
+  String get noTrips => 'لا توجد رحلات';
+
+  @override
+  String get truck => 'الشاحنة';
+
+  @override
+  String get nextAction => 'الإجراء التالي';
 }

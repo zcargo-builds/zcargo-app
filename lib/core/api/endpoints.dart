@@ -5,6 +5,7 @@ class Endpoints {
   static const String health = '/health';
   static const String mePermissions = '/v1/me/permissions';
 
+  static const String accounts = '/v1/accounts';
   static const String orders = '/v1/orders';
   static String order(String id) => '/v1/orders/$id';
   static String orderQuote(String id) => '/v1/orders/$id/quote';

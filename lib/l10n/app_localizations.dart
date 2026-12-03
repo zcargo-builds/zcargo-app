@@ -277,6 +277,138 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لا يوجد موقع بعد'**
   String get noPosition;
+
+  /// No description provided for @cod.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع عند الاستلام'**
+  String get cod;
+
+  /// No description provided for @noCollections.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد تحصيلات'**
+  String get noCollections;
+
+  /// No description provided for @expected.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتوقع'**
+  String get expected;
+
+  /// No description provided for @collected.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحصّل'**
+  String get collected;
+
+  /// No description provided for @shortfall.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقص في النقدية'**
+  String get shortfall;
+
+  /// No description provided for @settlementPreview.
+  ///
+  /// In ar, this message translates to:
+  /// **'معاينة التسوية'**
+  String get settlementPreview;
+
+  /// No description provided for @commission.
+  ///
+  /// In ar, this message translates to:
+  /// **'العمولة'**
+  String get commission;
+
+  /// No description provided for @handlingFee.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسوم المناولة'**
+  String get handlingFee;
+
+  /// No description provided for @netToCompany.
+  ///
+  /// In ar, this message translates to:
+  /// **'صافي الشركة'**
+  String get netToCompany;
+
+  /// No description provided for @holdDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيام الحجز'**
+  String get holdDays;
+
+  /// No description provided for @close.
+  ///
+  /// In ar, this message translates to:
+  /// **'إغلاق'**
+  String get close;
+
+  /// No description provided for @collect.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل التحصيل'**
+  String get collect;
+
+  /// No description provided for @handover.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسليم النقدية'**
+  String get handover;
+
+  /// No description provided for @transactions.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحركات'**
+  String get transactions;
+
+  /// No description provided for @noTransactions.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد حركات'**
+  String get noTransactions;
+
+  /// No description provided for @available.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتاح'**
+  String get available;
+
+  /// No description provided for @held.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحجوز'**
+  String get held;
+
+  /// No description provided for @creditLimit.
+  ///
+  /// In ar, this message translates to:
+  /// **'حد الائتمان'**
+  String get creditLimit;
+
+  /// No description provided for @noAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد حساب محفظة لهذا المستخدم'**
+  String get noAccount;
+
+  /// No description provided for @noTrips.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد رحلات'**
+  String get noTrips;
+
+  /// No description provided for @truck.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشاحنة'**
+  String get truck;
+
+  /// No description provided for @nextAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجراء التالي'**
+  String get nextAction;
 }
 
 class _AppLocalizationsDelegate

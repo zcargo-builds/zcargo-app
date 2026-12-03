@@ -5,8 +5,11 @@ import '../../../core/auth/session_cubit.dart';
 import '../../../core/auth/user_role.dart';
 import '../../../core/navigation/navigation_policy.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../cod/view/cod_page.dart';
+import '../../driver/view/driver_trips_page.dart';
 import '../../orders/view/orders_page.dart';
 import '../../profile/view/profile_page.dart';
+import '../../wallet/view/wallet_page.dart';
 
 /// الغلاف الرئيسي: التبويبات تتغير حسب دور المستخدم وصلاحياته.
 class HomeShell extends StatefulWidget {
@@ -43,11 +46,12 @@ class _HomeShellState extends State<HomeShell> {
   Widget _pageFor(PageIdentity page) => switch (page) {
         PageIdentity.orders ||
         PageIdentity.dispatcherBoard ||
-        PageIdentity.driverTrips ||
         PageIdentity.adminDashboard =>
           const OrdersPage(),
+        PageIdentity.driverTrips => const DriverTripsPage(),
         PageIdentity.profile => const ProfilePage(),
-        PageIdentity.wallet => const _PlaceholderPage(title: 'المحفظة'),
+        PageIdentity.wallet => const WalletPage(),
+        PageIdentity.cod => const CodPage(),
         PageIdentity.orderDetails || PageIdentity.tracking => const SizedBox.shrink(),
       };
 
@@ -62,6 +66,8 @@ class _HomeShellState extends State<HomeShell> {
           icon: const Icon(Icons.person_outline), label: l10n.profile),
       PageIdentity.driverTrips => NavigationDestination(
           icon: const Icon(Icons.local_shipping_outlined), label: l10n.driverTrips),
+      PageIdentity.cod => NavigationDestination(
+          icon: const Icon(Icons.payments_outlined), label: l10n.cod),
       PageIdentity.dispatcherBoard => NavigationDestination(
           icon: const Icon(Icons.dashboard_outlined), label: l10n.dispatcherBoard),
       PageIdentity.adminDashboard => NavigationDestination(
@@ -76,16 +82,4 @@ class _HomeShellState extends State<HomeShell> {
 class UserRoleFallback {
   const UserRoleFallback._();
   static const role = UserRole.client;
-}
-
-class _PlaceholderPage extends StatelessWidget {
-  const _PlaceholderPage({required this.title});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(title)),
-        body: Center(child: Text(title)),
-      );
 }
