@@ -24,7 +24,7 @@ class NavigationPolicy {
       PageIdentity.wallet,
       PageIdentity.profile,
     ],
-    UserRole.driver: [PageIdentity.driverTrips, PageIdentity.cod, PageIdentity.profile],
+    UserRole.driver: [PageIdentity.driverTrips, PageIdentity.profile],
     UserRole.dispatcher: [
       PageIdentity.dispatcherBoard,
       PageIdentity.orders,

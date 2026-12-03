@@ -42,14 +42,14 @@ void main() {
     expect(r.valueOrNull!.map((e) => e.target), ['at_pickup', 'failed']);
   });
 
-  test('trips sends an empty activeOnly to get history (z.coerce.boolean quirk)', () async {
+  test('trips sends activeOnly=false to get history (backend accepts true/false/1/0 only)', () async {
     final a = _Capture((_) => {
           'trips': [
             {'id': 'a', 'status': 'driver_en_route', 'order_id': 'o', 'started_at': null}
           ]
         });
     final r = await ApiDriverRepository(_client(a)).trips();
-    expect(a.requests.single.queryParameters['activeOnly'], '');
+    expect(a.requests.single.queryParameters['activeOnly'], 'false');
     expect(r.valueOrNull!.single.status, 'driver_en_route');
     expect(r.valueOrNull!.single.isActive, isTrue);
   });

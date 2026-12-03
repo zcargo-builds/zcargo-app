@@ -23,10 +23,9 @@ class ApiDriverRepository implements DriverRepository, NotedDriverRepository {
 
   @override
   Future<Result<List<DriverTrip>>> trips({bool activeOnly = false}) async {
-    // الباكند يقرأ activeOnly بـ z.coerce.boolean: النص "false" يصير true،
-    // لذلك نرسل قيمة فارغة لطلب كل الرحلات (Boolean('') == false).
+    // الباكند (بعد إصلاح fb34861) يقبل فقط true/false/1/0، والقيمة الفارغة ترجع 400.
     final result = await _api.getJson(Endpoints.driverTrips, query: {
-      'activeOnly': activeOnly ? 'true' : '',
+      'activeOnly': activeOnly ? 'true' : 'false',
     });
     return result.fold(
       (json) => Success(asList(json, ['trips'])
