@@ -3,6 +3,7 @@ import 'package:zcargo_app/core/api/api_client.dart';
 import 'package:zcargo_app/core/api/api_exception.dart';
 import 'package:zcargo_app/core/api/endpoints.dart';
 import 'package:zcargo_app/core/offline/offline_queue.dart';
+import 'package:zcargo_app/core/result/result.dart';
 import 'package:zcargo_app/features/driver/data/driver_action_sync.dart';
 
 void main() {
@@ -19,6 +20,72 @@ void main() {
     expect(pending.first.body['note'], 'تم التحميل');
     // نفس مفتاح الإرسال المباشر: الخادم يشوفه تكرار لنفس الإجراء.
     expect(pending.first.idempotencyKey, 'trip-trip-1-in_transit');
+  });
+
+  QueuedAttachment proof() => const QueuedAttachment(
+        kind: 'pickup_photo',
+        contentType: 'image/jpeg',
+        sizeBytes: 1024,
+        localPath: '/tmp/proof.jpg',
+        fileName: 'proof.jpg',
+        tripId: 'trip-1',
+      );
+
+  test('a queued proof uploads before the transition, and only once', () async {
+    final queue = OfflineQueue(storage: MemoryQueueStorage());
+    var uploads = 0;
+    final sync = DriverActionSync(
+      // بورت مقفول: الإرسال بيفشل بشبكة، فالإجراء يفضل في الطابور.
+      ApiClient(baseUrl: 'http://127.0.0.1:1', tokenProvider: () async => null),
+      queue,
+      uploader: (a) async {
+        uploads++;
+        return const Success('file-1');
+      },
+    );
+
+    await sync.enqueueTransition('trip-1', 'delivered', proof: proof());
+    final first = await sync.flush();
+
+    expect(uploads, 1);
+    expect(first.remaining, 1, reason: 'الإرسال فشل بالشبكة فالإجراء لسه مستني');
+    final pending = await queue.pending();
+    expect(pending.single.attachment!.confirmed, isTrue);
+    expect(pending.single.attachment!.uploadId, 'file-1');
+
+    await sync.flush();
+    expect(uploads, 1, reason: 'الصورة ما تترفعش تاني بعد ما اتأكدت');
+  });
+
+  test('without an uploader the proof stays queued instead of being lost', () async {
+    final queue = OfflineQueue(storage: MemoryQueueStorage());
+    final sync = DriverActionSync(
+      ApiClient(baseUrl: 'http://127.0.0.1:1', tokenProvider: () async => null),
+      queue,
+    );
+
+    await sync.enqueueTransition('trip-1', 'delivered', proof: proof());
+    final report = await sync.flush();
+
+    expect(report.remaining, 1);
+    expect((await queue.pending()).single.attachment!.confirmed, isFalse);
+  });
+
+  test('a rejected upload drops the action like any other 4xx', () async {
+    final queue = OfflineQueue(storage: MemoryQueueStorage());
+    final sync = DriverActionSync(
+      ApiClient(baseUrl: 'http://127.0.0.1:1', tokenProvider: () async => null),
+      queue,
+      uploader: (a) async => const Err(
+        ApiException(code: 'file_too_large', message: 'file_too_large', statusCode: 400),
+      ),
+    );
+
+    await sync.enqueueTransition('trip-1', 'delivered', proof: proof());
+    final report = await sync.flush();
+
+    expect(report.remaining, 0);
+    expect(report.duplicates, 1);
   });
 
   test('maps server answers to flush outcomes', () {

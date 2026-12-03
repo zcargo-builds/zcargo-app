@@ -2,6 +2,82 @@
 /// وبيتبعت للخادم بمفتاح idempotency ثابت، فلما الشبكة ترجع مايتكررش.
 library;
 
+/// صورة/فيديو إثبات محفوظ على الجهاز ولسه ما اترفعش.
+/// البايتات بتفضل في ملف محلي؛ [uploadId] بيتسجل بعد أول presign عشان
+/// إعادة المحاولة تكمّل نفس الرفع بدل ما تنشئ ملفاً جديداً.
+class QueuedAttachment {
+  const QueuedAttachment({
+    required this.kind,
+    required this.contentType,
+    required this.sizeBytes,
+    required this.localPath,
+    this.fileName,
+    this.tripId,
+    this.docType,
+    this.uploadId,
+    this.confirmed = false,
+  });
+
+  /// driver_document / truck_document / pickup_photo / pickup_video
+  final String kind;
+  final String contentType;
+  final int sizeBytes;
+
+  /// مسار الملف على الجهاز (مش بيروح للسيرفر).
+  final String localPath;
+  final String? fileName;
+  final String? tripId;
+  final String? docType;
+
+  /// معرّف الرفع بعد presign — يُحفظ فوراً حتى لا يتكرر الرفع.
+  final String? uploadId;
+  final bool confirmed;
+
+  QueuedAttachment copyWith({String? uploadId, bool? confirmed}) => QueuedAttachment(
+        kind: kind,
+        contentType: contentType,
+        sizeBytes: sizeBytes,
+        localPath: localPath,
+        fileName: fileName,
+        tripId: tripId,
+        docType: docType,
+        uploadId: uploadId ?? this.uploadId,
+        confirmed: confirmed ?? this.confirmed,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'kind': kind,
+        'contentType': contentType,
+        'sizeBytes': sizeBytes,
+        'localPath': localPath,
+        if (fileName != null) 'fileName': fileName,
+        if (tripId != null) 'tripId': tripId,
+        if (docType != null) 'docType': docType,
+        if (uploadId != null) 'uploadId': uploadId,
+        'confirmed': confirmed,
+      };
+
+  static QueuedAttachment? fromJson(dynamic raw) {
+    if (raw is! Map) return null;
+    final kind = raw['kind'];
+    final contentType = raw['contentType'];
+    final size = raw['sizeBytes'];
+    final path = raw['localPath'];
+    if (kind is! String || contentType is! String || path is! String || size is! num) return null;
+    return QueuedAttachment(
+      kind: kind,
+      contentType: contentType,
+      sizeBytes: size.toInt(),
+      localPath: path,
+      fileName: raw['fileName'] as String?,
+      tripId: raw['tripId'] as String?,
+      docType: raw['docType'] as String?,
+      uploadId: raw['uploadId'] as String?,
+      confirmed: raw['confirmed'] == true,
+    );
+  }
+}
+
 /// إجراء مستني الإرسال.
 class QueuedAction {
   const QueuedAction({
@@ -11,6 +87,7 @@ class QueuedAction {
     required this.body,
     required this.idempotencyKey,
     required this.createdAt,
+    this.attachment,
   });
 
   final String id;
@@ -22,6 +99,19 @@ class QueuedAction {
   final String idempotencyKey;
   final DateTime createdAt;
 
+  /// إثبات (صورة/فيديو) لازم يترفع قبل ما الإجراء يتبعت.
+  final QueuedAttachment? attachment;
+
+  QueuedAction withAttachment(QueuedAttachment next) => QueuedAction(
+        id: id,
+        method: method,
+        path: path,
+        body: body,
+        idempotencyKey: idempotencyKey,
+        createdAt: createdAt,
+        attachment: next,
+      );
+
   Map<String, dynamic> toJson() => {
         'id': id,
         'method': method,
@@ -29,6 +119,7 @@ class QueuedAction {
         'body': body,
         'idempotencyKey': idempotencyKey,
         'createdAt': createdAt.toIso8601String(),
+        if (attachment != null) 'attachment': attachment!.toJson(),
       };
 
   static QueuedAction? fromJson(Map<String, dynamic> json) {
@@ -48,6 +139,7 @@ class QueuedAction {
       body: body is Map ? Map<String, dynamic>.from(body) : const <String, dynamic>{},
       idempotencyKey: key,
       createdAt: created,
+      attachment: QueuedAttachment.fromJson(json['attachment']),
     );
   }
 }
@@ -128,6 +220,7 @@ class OfflineQueue {
     required String path,
     Map<String, dynamic> body = const <String, dynamic>{},
     String? idempotencyKey,
+    QueuedAttachment? attachment,
   }) async {
     final now = _clock();
     _counter++;
@@ -138,10 +231,20 @@ class OfflineQueue {
       body: body,
       idempotencyKey: idempotencyKey ?? 'zc-${now.microsecondsSinceEpoch}-$_counter',
       createdAt: now,
+      attachment: attachment,
     );
     final items = <Map<String, dynamic>>[...await _storage.read(), action.toJson()];
     await _storage.write(items);
     return action;
+  }
+
+  /// يستبدل إجراء بنسخة محدثة (مثلاً بعد تسجيل uploadId أو تأكيد الرفع).
+  Future<void> replace(QueuedAction action) async {
+    final items = await _storage.read();
+    final next = <Map<String, dynamic>>[
+      for (final item in items) item['id'] == action.id ? action.toJson() : item,
+    ];
+    await _storage.write(next);
   }
 
   Future<void> remove(String id) async {
@@ -162,8 +265,15 @@ class OfflineQueue {
       if (outcome == FlushOutcome.sent) sent++;
       if (outcome == FlushOutcome.duplicate) duplicates++;
     }
-    final remaining = items.sublist(index);
-    await _storage.write(remaining.map((a) => a.toJson()).toList());
-    return FlushReport(sent: sent, duplicates: duplicates, remaining: remaining.length);
+    final done = items.take(index).map((a) => a.id).toSet();
+    final remaining = items.skip(index).length;
+    // بنقرأ الطابور تاني بدل ما نكتب لقطة قديمة: [send] ممكن تكون حدّثت
+    // إجراء (زي ما تسجّل إن الصورة اترفعت) أو ضافت إجراء جديد في النص.
+    final current = await _storage.read();
+    await _storage.write([
+      for (final item in current)
+        if (!done.contains(item['id'])) item,
+    ]);
+    return FlushReport(sent: sent, duplicates: duplicates, remaining: remaining);
   }
 }
