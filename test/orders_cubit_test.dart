@@ -4,6 +4,7 @@ import 'package:zcargo_app/core/result/result.dart';
 import 'package:zcargo_app/features/orders/cubit/orders_cubit.dart';
 import 'package:zcargo_app/features/orders/data/orders_repository.dart';
 import 'package:zcargo_app/features/orders/model/order.dart';
+import 'package:zcargo_app/features/orders/model/quote.dart';
 
 class FakeOrdersRepository implements OrdersRepository {
   FakeOrdersRepository({this.orders = const <Order>[], this.error});
@@ -28,6 +29,28 @@ class FakeOrdersRepository implements OrdersRepository {
     if (err != null) return Err<Order>(err);
     return Success(orders.firstWhere((o) => o.id == id));
   }
+
+  @override
+  Future<Result<OrderQuoteResult>> create({
+    required String pickupAddress,
+    required String dropoffAddress,
+    required double weightKg,
+    required double volumeM3,
+    String? cargoDescription,
+    bool requiresCooling = false,
+    String? truckTypeId,
+    String? clientReference,
+    String scope = 'domestic',
+    String? originCountry,
+    String? destinationCountry,
+    String? incoterm,
+    String? mode,
+  }) async =>
+      throw UnimplementedError('create is not exercised by cubit tests');
+
+  @override
+  Future<Result<Quote>> quote(String orderId, {String? mode}) async =>
+      throw UnimplementedError('quote is not exercised by cubit tests');
 }
 
 void main() {

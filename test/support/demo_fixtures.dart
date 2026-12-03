@@ -6,6 +6,7 @@ import 'package:zcargo_app/features/driver/data/driver_repository.dart';
 import 'package:zcargo_app/features/driver/model/driver_trip.dart';
 import 'package:zcargo_app/features/orders/data/orders_repository.dart';
 import 'package:zcargo_app/features/orders/model/order.dart';
+import 'package:zcargo_app/features/orders/model/quote.dart';
 import 'package:zcargo_app/features/trips/data/tracking_repository.dart';
 import 'package:zcargo_app/features/trips/model/trip_tracking.dart';
 import 'package:zcargo_app/features/wallet/data/wallet_repository.dart';
@@ -189,6 +190,28 @@ class DemoOrdersRepository implements OrdersRepository {
   @override
   Future<Result<Order>> byId(String id) async =>
       Success(DemoData.orders.firstWhere((o) => o.id == id, orElse: () => DemoData.orders.first));
+
+  @override
+  Future<Result<OrderQuoteResult>> create({
+    required String pickupAddress,
+    required String dropoffAddress,
+    required double weightKg,
+    required double volumeM3,
+    String? cargoDescription,
+    bool requiresCooling = false,
+    String? truckTypeId,
+    String? clientReference,
+    String scope = 'domestic',
+    String? originCountry,
+    String? destinationCountry,
+    String? incoterm,
+    String? mode,
+  }) async =>
+      throw UnimplementedError('demo fixtures never create orders');
+
+  @override
+  Future<Result<Quote>> quote(String orderId, {String? mode}) async =>
+      throw UnimplementedError('demo fixtures never quote orders');
 }
 
 class DemoTrackingRepository implements TrackingRepository {

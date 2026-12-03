@@ -75,6 +75,14 @@ class ClientRepository {
     );
   }
 
+  Future<Result<List<TruckTypeOption>>> truckTypes() async {
+    final r = await _api.getJson(Endpoints.truckTypes);
+    return r.fold(
+      (json) => Success(_list(json['truckTypes'], TruckTypeOption.fromJson)),
+      (e) => Err<List<TruckTypeOption>>(e),
+    );
+  }
+
   Future<Result<ClientProfile>> profile() async {
     final r = await _api.getJson(Endpoints.profile);
     return r.fold(

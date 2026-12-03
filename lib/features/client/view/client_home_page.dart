@@ -7,6 +7,7 @@ import '../../../core/widgets/icon_tile.dart';
 import '../../orders/view/orders_page.dart';
 import '../../wallet/view/wallet_page.dart';
 import 'addresses_page.dart';
+import 'create_order_page.dart';
 import 'notifications_page.dart';
 import 'support_page.dart';
 
@@ -42,7 +43,7 @@ class ClientHomePage extends StatelessWidget {
                   title: 'طلب شحن جديد',
                   subtitle: 'تسعير فوري حسب المسار والحمولة',
                   onTap: () => Navigator.of(context)
-                      .push(MaterialPageRoute(builder: (_) => const OrdersPage())),
+                      .push(MaterialPageRoute(builder: (_) => const CreateOrderPage())),
                 ),
                 _ServiceCard(
                   icon: Icons.list_alt_outlined,

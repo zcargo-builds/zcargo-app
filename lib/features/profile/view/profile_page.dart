@@ -4,20 +4,53 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/auth/session_cubit.dart';
 import '../../../core/auth/user_role.dart';
 import '../../uploads/view/upload_cards.dart';
+import '../../../core/di/locator.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../client/data/client_repository.dart';
+import '../../client/model/client_models.dart';
 import 'app_guide_page.dart';
+import 'edit_profile_page.dart';
+import 'settings_page.dart';
 
-class ProfilePage extends StatelessWidget {
+class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
+
+  @override
+  State<ProfilePage> createState() => _ProfilePageState();
+}
+
+class _ProfilePageState extends State<ProfilePage> {
+  ClientProfile? _profile;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    // الملف الشخصي تحسين لا شرط: لو تعذر الجلب (شبكة أو انقطاع) تظل الصفحة تعمل ببيانات الجلسة.
+    try {
+      final r = await locator<ClientRepository>().profile();
+      if (!mounted) return;
+      setState(() => _profile = r.valueOrNull);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _profile = null);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final state = context.watch<SessionCubit>().state;
     final session = state is SessionActive ? state : null;
-    final email = session?.email ?? '';
-    final initials = email.isEmpty ? 'ZC' : email.substring(0, 2).toUpperCase();
+    final email = _profile?.email ?? session?.email ?? '';
+    final displayName = (_profile?.fullName ?? '').trim();
+    final initials = displayName.isNotEmpty
+        ? String.fromCharCodes(displayName.runes.take(2))
+        : (email.isEmpty ? 'ZC' : email.substring(0, 2).toUpperCase());
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.profile)),
@@ -53,12 +86,14 @@ class ProfilePage extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        session?.effectiveRole.labelAr ?? '—',
+                        displayName.isNotEmpty ? displayName : (session?.effectiveRole.labelAr ?? '—'),
                         style: Tokens.h2,
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        email,
+                        displayName.isNotEmpty
+                            ? '${session?.effectiveRole.labelAr ?? ''} · ${_profile?.phone ?? email}'
+                            : email,
                         style: Tokens.caption.copyWith(color: Tokens.inkSoft),
                         textDirection: TextDirection.ltr,
                       ),
@@ -102,6 +137,26 @@ class ProfilePage extends StatelessWidget {
               ),
             ),
           ],
+          _tile(
+            icon: Icons.edit_outlined,
+            title: 'تعديل الملف الشخصي',
+            subtitle: 'الاسم ورقم الهاتف',
+            onTap: () async {
+              await Navigator.of(context)
+                  .push(MaterialPageRoute<void>(builder: (_) => const EditProfilePage()));
+              _load();
+            },
+          ),
+          _tile(
+            icon: Icons.settings_outlined,
+            title: 'الإعدادات',
+            subtitle: 'الحساب، العناوين، الإشعارات، الدعم',
+            onTap: () async {
+              await Navigator.of(context)
+                  .push(MaterialPageRoute<void>(builder: (_) => const SettingsPage()));
+              _load();
+            },
+          ),
           _tile(icon: Icons.language_outlined, title: l10n.language, subtitle: l10n.arabic),
           _tile(icon: Icons.notifications_none_rounded, title: l10n.notifications, subtitle: l10n.notificationsOn),
           _tile(

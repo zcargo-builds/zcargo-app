@@ -62,7 +62,7 @@ void main() {
 
   testWidgets('admin dashboard', (tester) async {
     _sizePhone(tester);
-    await tester.pumpWidget(_app(const AdminDashboardPage()));
+    await tester.pumpWidget(_app(AdminDashboardPage(today: DateTime(2026, 12, 4))));
     await tester.pumpAndSettle();
     await expectLater(
       find.byType(MaterialApp),

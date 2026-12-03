@@ -20,6 +20,7 @@ class AdminDashboardPage extends StatelessWidget {
     this.onOpenFleet,
     this.onOpenMoney,
     this.onOpenCustomers,
+    this.today,
     super.key,
   });
 
@@ -27,6 +28,9 @@ class AdminDashboardPage extends StatelessWidget {
   final VoidCallback? onOpenFleet;
   final VoidCallback? onOpenMoney;
   final VoidCallback? onOpenCustomers;
+
+  /// تاريخ الرأس؛ يُثبَّت في الاختبارات حتى لا تتغير الصورة المرجعية كل يوم.
+  final DateTime? today;
 
   @override
   Widget build(BuildContext context) {
@@ -37,6 +41,7 @@ class AdminDashboardPage extends StatelessWidget {
         onOpenFleet: onOpenFleet,
         onOpenMoney: onOpenMoney,
         onOpenCustomers: onOpenCustomers,
+        today: today,
       ),
     );
   }
@@ -48,12 +53,14 @@ class _DashboardView extends StatelessWidget {
     this.onOpenFleet,
     this.onOpenMoney,
     this.onOpenCustomers,
+    this.today,
   });
 
   final VoidCallback? onOpenOrders;
   final VoidCallback? onOpenFleet;
   final VoidCallback? onOpenMoney;
   final VoidCallback? onOpenCustomers;
+  final DateTime? today;
 
   @override
   Widget build(BuildContext context) {
@@ -77,6 +84,7 @@ class _DashboardView extends StatelessWidget {
                         children: [
                           _Header(
                             onRefresh: () => context.read<AdminDashboardCubit>().refresh(),
+                            today: today,
                           ),
                           const SizedBox(height: Tokens.s4),
                           if (state.loading && summary == null)
@@ -134,9 +142,10 @@ class _DashboardView extends StatelessWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.onRefresh});
+  const _Header({required this.onRefresh, this.today});
 
   final VoidCallback onRefresh;
+  final DateTime? today;
 
   @override
   Widget build(BuildContext context) {
@@ -147,7 +156,7 @@ class _Header extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                AdminFormat.today(DateTime.now()),
+                AdminFormat.today(today ?? DateTime.now()),
                 style: Tokens.caption.copyWith(color: Tokens.inkSoft),
               ),
               const SizedBox(height: 2),

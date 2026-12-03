@@ -110,3 +110,18 @@ class ClientProfile {
 }
 
 double? _d(dynamic v) => v is num ? v.toDouble() : double.tryParse('${v ?? ''}');
+
+/// فئة شاحنة للاختيار عند إنشاء الطلب.
+class TruckTypeOption {
+  const TruckTypeOption({required this.id, required this.code, required this.nameAr});
+
+  final String id;
+  final String code;
+  final String nameAr;
+
+  factory TruckTypeOption.fromJson(Map<String, dynamic> json) => TruckTypeOption(
+        id: '${json['id'] ?? ''}',
+        code: '${json['code'] ?? ''}',
+        nameAr: '${json['name_ar'] ?? json['nameAr'] ?? json['code'] ?? ''}',
+      );
+}

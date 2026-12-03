@@ -2,10 +2,31 @@ import '../../../core/api/api_client.dart';
 import '../../../core/api/endpoints.dart';
 import '../../../core/result/result.dart';
 import '../model/order.dart';
+import '../model/quote.dart';
 
 abstract class OrdersRepository {
   Future<Result<List<Order>>> list({String? status, int? limit});
   Future<Result<Order>> byId(String id);
+
+  /// إنشاء طلب جديد ثم تسعيره فوراً — يرجع التسعير مع الطلب.
+  Future<Result<OrderQuoteResult>> create({
+    required String pickupAddress,
+    required String dropoffAddress,
+    required double weightKg,
+    required double volumeM3,
+    String? cargoDescription,
+    bool requiresCooling = false,
+    String? truckTypeId,
+    String? clientReference,
+    String scope = 'domestic',
+    String? originCountry,
+    String? destinationCountry,
+    String? incoterm,
+    String? mode,
+  });
+
+  /// إعادة تسعير طلب موجود (بعد تعديل الحمولة مثلاً).
+  Future<Result<Quote>> quote(String orderId, {String? mode});
 }
 
 class ApiOrdersRepository implements OrdersRepository {
@@ -38,6 +59,61 @@ class ApiOrdersRepository implements OrdersRepository {
     return result.fold(
       (json) => Success(Order.fromJson(json)),
       (error) => Err<Order>(error),
+    );
+  }
+
+  @override
+  Future<Result<OrderQuoteResult>> create({
+    required String pickupAddress,
+    required String dropoffAddress,
+    required double weightKg,
+    required double volumeM3,
+    String? cargoDescription,
+    bool requiresCooling = false,
+    String? truckTypeId,
+    String? clientReference,
+    String scope = 'domestic',
+    String? originCountry,
+    String? destinationCountry,
+    String? incoterm,
+    String? mode,
+  }) async {
+    final created = await _api.postJson(Endpoints.orders, body: {
+      'pickup': {'address': pickupAddress, 'lat': 0, 'lng': 0},
+      'dropoff': {'address': dropoffAddress, 'lat': 0, 'lng': 0},
+      'weightKg': weightKg,
+      'volumeM3': volumeM3,
+      'requiresCooling': requiresCooling,
+      if (cargoDescription != null && cargoDescription.isNotEmpty) 'cargoDescription': cargoDescription,
+      if (truckTypeId != null) 'truckTypeId': truckTypeId,
+      if (clientReference != null && clientReference.isNotEmpty) 'clientReference': clientReference,
+      'shipmentScope': scope,
+      if (originCountry != null) 'originCountry': originCountry,
+      if (destinationCountry != null) 'destinationCountry': destinationCountry,
+      if (incoterm != null) 'incoterm': incoterm,
+      'source': 'dashboard',
+    });
+    final orderJson = created.valueOrNull;
+    if (orderJson == null) return Err<OrderQuoteResult>(created.errorOrNull!);
+    final order = Order.fromJson(orderJson);
+
+    final quoted = await quote(order.id, mode: mode);
+    // الطلب أُنشئ بالفعل؛ فشل التسعير لا يلغيه، نرجعه مع سبب واضح.
+    return Success(OrderQuoteResult(
+      order: order,
+      quote: quoted.valueOrNull,
+      quoteError: quoted.errorOrNull?.code,
+    ));
+  }
+
+  @override
+  Future<Result<Quote>> quote(String orderId, {String? mode}) async {
+    final result = await _api.postJson(Endpoints.orderQuote(orderId), body: {
+      if (mode != null) 'mode': mode,
+    });
+    return result.fold(
+      (json) => Success(Quote.fromJson(json)),
+      (error) => Err<Quote>(error),
     );
   }
 }
