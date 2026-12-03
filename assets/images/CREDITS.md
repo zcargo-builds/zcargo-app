@@ -1,12 +1,12 @@
 # مصادر الصور
 
-كل الصور من Wikimedia Commons برخص حرة، مستخدمة كصور عرض في واجهة التطبيق.
+كل الصور من Wikimedia Commons برخص حرة، مستخدمة كصور عرض داخل التطبيق. الملفات مصغّرة للعرض فقط.
 
-| الملف | المصدر | الرخصة | المؤلف |
-| --- | --- | --- | --- |
-| hero_highway.jpg | [File:Dust at dusk - 33 - USACE-p15141coll5-1181.jpeg](https://commons.wikimedia.org/wiki/File:Dust_at_dusk_-_33_-_USACE-p15141coll5-1181.jpeg) | Public domain | unknown |
-| port_containers.jpg | [File:Am Kamerunkai, Container crane, WPAhoi, Hamburg (P1080281).jpg](https://commons.wikimedia.org/wiki/File:Am_Kamerunkai,_Container_crane,_WPAhoi,_Hamburg_(P1080281).jpg) | CC BY-SA 4.0 | Matti Blume |
-| warehouse_dock.jpg | [File:Warehouse Loading Dock.JPG](https://commons.wikimedia.org/wiki/File:Warehouse_Loading_Dock.JPG) | Public domain | Jandrinov at English Wikipedia |
-| truck_fleet.jpg | [File:M939 5-ton fuel trucks, 1990.JPEG](https://commons.wikimedia.org/wiki/File:M939_5-ton_fuel_trucks,_1990.JPEG) | Public domain | N. Miller |
-| city_delivery.jpg | [File:Asda home delivery van, Blaenavon - geograph.org.uk - 7493684.jpg](https://commons.wikimedia.org/wiki/File:Asda_home_delivery_van,_Blaenavon_-_geograph.org.uk_-_7493684.jpg) | CC BY-SA 2.0 | Jaggery |
-| cargo_loading.jpg | [File:A forklift truck loads cargo into the hull of a C-130 aircraft at Tan Son Nhut.jpg](https://commons.wikimedia.org/wiki/File:A_forklift_truck_loads_cargo_into_the_hull_of_a_C-130_aircraft_at_Tan_Son_Nhut.jpg) | Public domain | SP4 Robert Hovis |
+| الملف | المصدر | الرخصة |
+| --- | --- | --- |
+| hero_terminal.jpg | [File:Aerial image of the Bremerhaven container terminal (view from the southeast).jpg](https://commons.wikimedia.org/wiki/File:Aerial_image_of_the_Bremerhaven_container_terminal_(view_from_the_southeast).jpg) | CC BY-SA 4.0 |
+| terminal_bay.jpg | [File:Bayport Container Terminal Aerial - Near Houston (43373625235).jpg](https://commons.wikimedia.org/wiki/File:Bayport_Container_Terminal_Aerial_-_Near_Houston_(43373625235).jpg) | CC BY-SA 2.0 |
+| suez_canal.jpg | [File:Container Ship 'Ever Given' stuck in the Suez Canal, Egypt - March 24th, 2021 cropped.jpg](https://commons.wikimedia.org/wiki/File:Container_Ship_%27Ever_Given%27_stuck_in_the_Suez_Canal,_Egypt_-_March_24th,_2021_cropped.jpg) | CC BY 2.0 |
+| warehouse_racks.jpg | [File:Hochregallager.jpg](https://commons.wikimedia.org/wiki/File:Hochregallager.jpg) | CC BY-SA 4.0 |
+| reach_stacker.jpg | [File:A reach stacker - container handling equipment.jpg](https://commons.wikimedia.org/wiki/File:A_reach_stacker_-_container_handling_equipment.jpg) | CC BY-SA 4.0 |
+| distribution_center.jpg | [File:Distribution Center Rhenus Logistics Ekkersrijt.jpg](https://commons.wikimedia.org/wiki/File:Distribution_Center_Rhenus_Logistics_Ekkersrijt.jpg) | CC BY 4.0 |

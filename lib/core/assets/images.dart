@@ -2,10 +2,21 @@
 class ZcImages {
   const ZcImages._();
 
-  static const String heroHighway = 'assets/images/hero_highway.jpg';
-  static const String portContainers = 'assets/images/port_containers.jpg';
-  static const String warehouseDock = 'assets/images/warehouse_dock.jpg';
-  static const String truckFleet = 'assets/images/truck_fleet.jpg';
-  static const String cityDelivery = 'assets/images/city_delivery.jpg';
-  static const String cargoLoading = 'assets/images/cargo_loading.jpg';
+  /// محطة حاويات من الجو — خلفية شاشة الدخول.
+  static const String heroTerminal = 'assets/images/hero_terminal.jpg';
+
+  /// رصيف حاويات من الجو.
+  static const String terminalBay = 'assets/images/terminal_bay.jpg';
+
+  /// سفينة حاويات في قناة السويس.
+  static const String suezCanal = 'assets/images/suez_canal.jpg';
+
+  /// رفوف مخزن داخلي.
+  static const String warehouseRacks = 'assets/images/warehouse_racks.jpg';
+
+  /// رافعة حاويات على الرصيف.
+  static const String reachStacker = 'assets/images/reach_stacker.jpg';
+
+  /// مركز توزيع حديث.
+  static const String distributionCenter = 'assets/images/distribution_center.jpg';
 }

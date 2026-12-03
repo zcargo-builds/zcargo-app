@@ -68,6 +68,18 @@ void _sizePhone(WidgetTester tester) {
   addTearDown(tester.view.reset);
 }
 
+
+/// يفكّ ترميز الصور قبل التصوير؛ بدونها تُرسم الصور بيضاء في golden tests.
+Future<void> _precacheImages(WidgetTester tester) async {
+  await tester.runAsync(() async {
+    for (final element in find.byType(Image).evaluate()) {
+      final widget = element.widget as Image;
+      await precacheImage(widget.image, element);
+    }
+  });
+  await tester.pumpAndSettle();
+}
+
 void main() {
   setUpAll(() async {
     await _loadFonts();
@@ -100,6 +112,7 @@ void main() {
     _sizePhone(tester);
     await tester.pumpWidget(_app(const LoginPage()));
     await tester.pumpAndSettle();
+    await _precacheImages(tester);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/01_login.png'));
   });
 
@@ -107,6 +120,7 @@ void main() {
     _sizePhone(tester);
     await tester.pumpWidget(_app(const OrdersPage()));
     await tester.pumpAndSettle();
+    await _precacheImages(tester);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/02_orders.png'));
   });
 
@@ -114,6 +128,7 @@ void main() {
     _sizePhone(tester);
     await tester.pumpWidget(_app(const OrderDetailPage(orderId: 'ord-1002')));
     await tester.pumpAndSettle();
+    await _precacheImages(tester);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/03_order_detail.png'));
   });
 
@@ -135,6 +150,7 @@ void main() {
       ),
     ));
     await tester.pumpAndSettle();
+    await _precacheImages(tester);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/05_profile.png'));
   });
 
@@ -142,6 +158,7 @@ void main() {
     _sizePhone(tester);
     await tester.pumpWidget(_app(const WalletPage()));
     await tester.pumpAndSettle();
+    await _precacheImages(tester);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/06_wallet.png'));
   });
 
@@ -149,6 +166,7 @@ void main() {
     _sizePhone(tester);
     await tester.pumpWidget(_app(const CodPage()));
     await tester.pumpAndSettle();
+    await _precacheImages(tester);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/07_cod.png'));
   });
 
@@ -156,6 +174,7 @@ void main() {
     _sizePhone(tester);
     await tester.pumpWidget(_app(const DriverTripsPage()));
     await tester.pumpAndSettle();
+    await _precacheImages(tester);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/08_driver_trips.png'));
   });
 }
