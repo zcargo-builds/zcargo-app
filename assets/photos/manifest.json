@@ -1,0 +1,178 @@
+[
+ {
+  "file": "assets/photos/trucks/truck_quarter.jpg",
+  "small": "assets/photos/trucks/truck_quarter_s.jpg",
+  "size": "1280x848",
+  "shows": "White pickup (ربع نقل class) loaded with household goods on an Egyptian highway",
+  "use": "Vehicle class card: ربع نقل",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Soluvo",
+  "source": "https://commons.wikimedia.org/wiki/File:Egypt_2012_n169.jpg"
+ },
+ {
+  "file": "assets/photos/trucks/truck_jumbo.jpg",
+  "small": "assets/photos/trucks/truck_jumbo_s.jpg",
+  "size": "719x1280",
+  "shows": "White light flatbed pickup-type truck on a road",
+  "use": "Vehicle class card: جامبو",
+  "license": "Pexels License (free for commercial use, no attribution required)",
+  "license_url": "https://www.pexels.com/license/",
+  "author": "Oğuzhan Q",
+  "source": "https://www.pexels.com/photo/white-pickup-truck-on-road-in-samsun-turkey-34957315/"
+ },
+ {
+  "file": "assets/photos/trucks/truck_5t.jpg",
+  "small": "assets/photos/trucks/truck_5t_s.jpg",
+  "size": "1280x857",
+  "shows": "White box-body medium truck, Egyptian city street",
+  "use": "Vehicle class card: نقل 5 طن",
+  "license": "CC BY 2.0",
+  "license_url": "https://creativecommons.org/licenses/by/2.0",
+  "author": "Paul Keller",
+  "source": "https://commons.wikimedia.org/wiki/File:THE_KIN_GOF_THE_ROD_(3167196946).jpg"
+ },
+ {
+  "file": "assets/photos/trucks/truck_10t.jpg",
+  "small": "assets/photos/trucks/truck_10t_s.jpg",
+  "size": "1280x722",
+  "shows": "Heavy 6-wheel rigid truck on an Egyptian roadside",
+  "use": "Vehicle class card: نقل 10 طن",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "RachaelJDann",
+  "source": "https://commons.wikimedia.org/wiki/File:Painted_vehicule.jpg"
+ },
+ {
+  "file": "assets/photos/trucks/truck_trailer.jpg",
+  "small": "assets/photos/trucks/truck_trailer_s.jpg",
+  "size": "1280x960",
+  "shows": "Tractor with flatbed trailer on a desert highway (Saudi Arabia)",
+  "use": "Vehicle class card: تريلا",
+  "license": "Pexels License (free for commercial use, no attribution required)",
+  "license_url": "https://www.pexels.com/license/",
+  "author": "see source page",
+  "source": "https://www.pexels.com/photo/truck-traveling-through-desert-in-saudi-arabia-30484147/"
+ },
+ {
+  "file": "assets/photos/trucks/truck_trailer_night.jpg",
+  "small": "assets/photos/trucks/truck_trailer_night_s.jpg",
+  "size": "1280x805",
+  "shows": "Red Mercedes-Benz tractor-trailer at night, Egypt",
+  "use": "Alt hero for تريلا or login/dark header",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Marc Ryckaert",
+  "source": "https://commons.wikimedia.org/wiki/File:Egyptian_Mercedes-Benz_3838_Truck_R01.jpg"
+ },
+ {
+  "file": "assets/photos/trucks/truck_box.jpg",
+  "small": "assets/photos/trucks/truck_box_s.jpg",
+  "size": "1280x853",
+  "shows": "Box delivery truck on a coastal road",
+  "use": "Alt for نقل 5 طن / order card",
+  "license": "Pexels License (free for commercial use, no attribution required)",
+  "license_url": "https://www.pexels.com/license/",
+  "author": "Neil Ni (per Pexels page)",
+  "source": "https://www.pexels.com/photo/side-view-of-a-delivery-truck-on-coastal-road-33897865/"
+ },
+ {
+  "file": "assets/photos/drivers/driver_cab_smile.jpg",
+  "small": "assets/photos/drivers/driver_cab_smile_s.jpg",
+  "size": "1280x853",
+  "shows": "Smiling driver at the wheel in uniform",
+  "use": "Driver card on tracking, driver trips header",
+  "license": "Pexels License (free for commercial use, no attribution required)",
+  "license_url": "https://www.pexels.com/license/",
+  "author": "RDNE Stock project",
+  "source": "https://www.pexels.com/photo/deliveryman-inside-a-vehicle-7363095/"
+ },
+ {
+  "file": "assets/photos/drivers/driver_vest.jpg",
+  "small": "assets/photos/drivers/driver_vest_s.jpg",
+  "size": "1280x853",
+  "shows": "Truck driver in safety vest at the wheel",
+  "use": "Driver profile / assigned-driver card",
+  "license": "Pexels License (free for commercial use, no attribution required)",
+  "license_url": "https://www.pexels.com/license/",
+  "author": "World Sikh Organization of Canada",
+  "source": "https://www.pexels.com/photo/driver-in-truck-14797990/"
+ },
+ {
+  "file": "assets/photos/drivers/driver_cab_ornaments.jpg",
+  "small": "assets/photos/drivers/driver_cab_ornaments_s.jpg",
+  "size": "1280x850",
+  "shows": "View through windscreen from a truck cab with hanging Egyptian ornaments",
+  "use": "Driver-side login hero or empty state",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Tarekwajeh",
+  "source": "https://commons.wikimedia.org/wiki/File:%D8%B3%D8%A7%D8%A6%D9%82_%D9%86%D9%82%D9%84_%D9%8A%D8%B6%D8%B9_%D8%B2%D9%8A%D9%86%D8%A9_%D9%84%D9%88%D8%AD%D8%A9_%D8%AE%D8%B4%D8%A8%D9%8A%D8%A9_%D9%85%D9%83%D8%AA%D9%88%D8%A8_%D8%B9%D9%84%D9%8A%D9%87%D8%A7_%D9%85%D8%AD%D9%85%D8%AF_%D8%B1%D8%B3%D9%88%D9%84_%D8%A7%D9%84%D9%84%D9%87.jpg"
+ },
+ {
+  "file": "assets/photos/cargo/loading_van_handtruck.jpg",
+  "small": "assets/photos/cargo/loading_van_handtruck_s.jpg",
+  "size": "1280x853",
+  "shows": "Two couriers loading boxes into a van with a hand truck",
+  "use": "Order detail 'loading' stage, orders empty state",
+  "license": "Pexels License (free for commercial use, no attribution required)",
+  "license_url": "https://www.pexels.com/license/",
+  "author": "Tima Miroshnichenko",
+  "source": "https://www.pexels.com/photo/a-man-and-a-woman-working-for-a-delivery-company-6169668/"
+ },
+ {
+  "file": "assets/photos/cargo/loading_truck_boxes.jpg",
+  "small": "assets/photos/cargo/loading_truck_boxes_s.jpg",
+  "size": "950x1280",
+  "shows": "Workers loading a painted truck stacked with boxes, aerial view",
+  "use": "Order detail hero, loading/unloading",
+  "license": "Pexels License (free for commercial use, no attribution required)",
+  "license_url": "https://www.pexels.com/license/",
+  "author": "Fawaz Onakoya",
+  "source": "https://www.pexels.com/photo/workers-loading-colorful-truck-in-urban-setting-37620911/"
+ },
+ {
+  "file": "assets/photos/cargo/cargo_boxes_van.jpg",
+  "small": "assets/photos/cargo/cargo_boxes_van_s.jpg",
+  "size": "854x1280",
+  "shows": "Stacked cardboard boxes inside an open van",
+  "use": "Cargo/parcel card, COD header",
+  "license": "Pexels License (free for commercial use, no attribution required)",
+  "license_url": "https://www.pexels.com/license/",
+  "author": "Kampus Production",
+  "source": "https://www.pexels.com/photo/brown-cardboard-boxes-inside-a-delivery-van-7843987/"
+ },
+ {
+  "file": "assets/photos/cargo/cargo_vegetables_aerial.jpg",
+  "small": "assets/photos/cargo/cargo_vegetables_aerial_s.jpg",
+  "size": "1280x847",
+  "shows": "Aerial view of a pickup piled with vegetables on an Egyptian street",
+  "use": "Cargo type card (goods), wallet header",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Summering2018",
+  "source": "https://commons.wikimedia.org/wiki/File:Vegetable_transportation.jpg"
+ },
+ {
+  "file": "assets/photos/routes/route_dawn_road.jpg",
+  "small": "assets/photos/routes/route_dawn_road_s.jpg",
+  "size": "1280x853",
+  "shows": "Empty asphalt road at dawn, Egyptian desert",
+  "use": "Order detail / account header (wide)",
+  "license": "CC BY 2.0",
+  "license_url": "https://creativecommons.org/licenses/by/2.0",
+  "author": "Paul Grach",
+  "source": "https://commons.wikimedia.org/wiki/File:Dawn_on_the_road_from_Aswan.jpg"
+ },
+ {
+  "file": "assets/photos/routes/route_desert_highway.jpg",
+  "small": "assets/photos/routes/route_desert_highway_s.jpg",
+  "size": "1280x960",
+  "shows": "Long desert highway with a gantry, Egypt",
+  "use": "Tracking header, trips header (wide)",
+  "license": "CC BY-SA 3.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "author": "Mujaddara",
+  "source": "https://commons.wikimedia.org/wiki/File:Desert_road_-_panoramio_(2).jpg"
+ }
+]
