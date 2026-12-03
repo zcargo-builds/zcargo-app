@@ -261,7 +261,7 @@ class _CollectionCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'الرحلة ${AdminStatusBadge.label(collection.tripStatus ?? '—')} · ${AdminFormat.time(collection.createdAt)}',
+                      'الرحلة: ${AdminStatusBadge.label(collection.tripStatus ?? '—')} · ${AdminFormat.time(collection.createdAt)}',
                       style: Tokens.caption.copyWith(color: Tokens.inkSoft),
                     ),
                   ],
