@@ -8,6 +8,7 @@ import 'package:zcargo_app/features/admin/view/admin_shell.dart';
 import 'package:zcargo_app/features/admin/view/admin_strings.dart';
 
 import '../support/admin_demo.dart';
+import '../support/demo_fixtures.dart';
 
 Widget _app(SessionCubit session) {
   return BlocProvider<SessionCubit>.value(

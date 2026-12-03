@@ -5,6 +5,7 @@ import '../../../core/auth/session_cubit.dart';
 import '../../../core/auth/user_role.dart';
 import '../../../core/navigation/navigation_policy.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../admin/view/admin_shell.dart';
 import '../../cod/view/cod_page.dart';
 import '../../driver/view/driver_trips_page.dart';
 import '../../orders/view/orders_page.dart';
@@ -44,10 +45,8 @@ class _HomeShellState extends State<HomeShell> {
   }
 
   Widget _pageFor(PageIdentity page) => switch (page) {
-        PageIdentity.orders ||
-        PageIdentity.dispatcherBoard ||
-        PageIdentity.adminDashboard =>
-          const OrdersPage(),
+        PageIdentity.orders || PageIdentity.dispatcherBoard => const OrdersPage(),
+        PageIdentity.adminDashboard => const AdminSurface(),
         PageIdentity.driverTrips => const DriverTripsPage(),
         PageIdentity.profile => const ProfilePage(),
         PageIdentity.wallet => const WalletPage(),
