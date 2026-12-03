@@ -29,6 +29,8 @@ class _HomeShellState extends State<HomeShell> {
     final role = session is SessionActive
         ? session.effectiveRole
         : UserRoleFallback.role;
+    // الأدمن له شريطه الخاص بستة تبويبات (يشمل حسابي)، فلا نكرر الشريط.
+    if (role == UserRole.platformAdmin) return const AdminSurface();
     final tabs = NavigationPolicy.tabsFor(role);
     final safeIndex = _index.clamp(0, tabs.length - 1);
     return Scaffold(

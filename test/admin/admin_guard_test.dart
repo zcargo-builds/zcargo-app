@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zcargo_app/core/auth/session_cubit.dart';
 import 'package:zcargo_app/core/auth/user_role.dart';
 import 'package:zcargo_app/core/theme/app_theme.dart';
+import 'package:zcargo_app/l10n/app_localizations.dart';
 import 'package:zcargo_app/features/admin/view/admin_shell.dart';
 import 'package:zcargo_app/features/admin/view/admin_strings.dart';
 
@@ -15,6 +16,8 @@ Widget _app(SessionCubit session) {
     value: session,
     child: MaterialApp(
       theme: AppTheme.light,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       builder: (context, child) => Directionality(
         textDirection: TextDirection.rtl,
         child: child ?? const SizedBox.shrink(),

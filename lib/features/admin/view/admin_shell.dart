@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../profile/view/profile_page.dart';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -72,6 +73,7 @@ class _AdminShellState extends State<AdminShell> {
           const AdminFleetPage(),
           const AdminCustomersPage(),
           const AdminMoneyPage(),
+          const ProfilePage(),
         ],
       ),
       bottomNavigationBar: NavigationBar(
@@ -102,6 +104,11 @@ class _AdminShellState extends State<AdminShell> {
             icon: Icon(Icons.payments_outlined),
             selectedIcon: Icon(Icons.payments_rounded),
             label: AdminStrings.money,
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline),
+            selectedIcon: Icon(Icons.person),
+            label: 'حسابي',
           ),
         ],
       ),
