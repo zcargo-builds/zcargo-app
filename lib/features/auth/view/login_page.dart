@@ -126,7 +126,6 @@ class _LoginViewState extends State<_LoginView> {
                                 style: Tokens.caption.copyWith(color: Colors.white70),
                               ),
                               const Spacer(),
-                              _HeroFacts(),
                               const SizedBox(height: Tokens.s8 + Tokens.s4),
                             ],
                           ),
@@ -169,7 +168,7 @@ class _LoginViewState extends State<_LoginView> {
                                     ],
                                   ),
                                 ),
-                                const ZcIconTile(icon: Icons.lock_outline, tone: IconTone.brand),
+                                const ZcIconTile(icon: Icons.lock_outline, tone: IconTone.neutral),
                               ],
                             ),
                             const SizedBox(height: Tokens.s5),
@@ -314,51 +313,6 @@ class _FieldLabel extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: Tokens.s2),
       child: Text(text, style: Tokens.overline.copyWith(color: Tokens.inkSoft)),
-    );
-  }
-}
-
-/// ثلاثة أرقام لوجستية فوق الصورة: تُعطي كثافة معلومات بدل فراغ بصري.
-class _HeroFacts extends StatelessWidget {
-  const _HeroFacts();
-
-  @override
-  Widget build(BuildContext context) {
-    const facts = [
-      ('١٢٨', 'شحنة اليوم'),
-      ('٤٢', 'شاحنة'),
-      ('٩٦٪', 'تسليم في الموعد'),
-    ];
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: Tokens.s3, vertical: Tokens.s3),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(Tokens.rMd),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
-      ),
-      child: Row(
-        children: [
-          for (var i = 0; i < facts.length; i++) ...[
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    facts[i].$1,
-                    style: Tokens.h3.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
-                  ),
-                  Text(
-                    facts[i].$2,
-                    style: Tokens.overline.copyWith(color: Colors.white70),
-                  ),
-                ],
-              ),
-            ),
-            if (i != facts.length - 1)
-              Container(width: 1, height: 26, color: Colors.white.withValues(alpha: 0.16)),
-          ],
-        ],
-      ),
     );
   }
 }

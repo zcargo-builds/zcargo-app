@@ -66,6 +66,8 @@ flutter:
   assets:
     - assets/fonts/
     - assets/images/
+    - assets/photos/
+    - assets/maps/
 
   fonts:
     - family: Cairo
