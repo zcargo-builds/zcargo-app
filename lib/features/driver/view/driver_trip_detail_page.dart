@@ -12,6 +12,7 @@ import '../../../core/widgets/stat_strip.dart';
 import '../../../core/widgets/state_strip.dart';
 import '../../../core/api/api_client.dart';
 import '../../../core/format/refs.dart';
+import '../../../core/device/battery_monitor.dart';
 import '../../../core/offline/offline_queue.dart';
 import '../../../core/offline/secure_queue_storage.dart';
 import '../cubit/driver_trips_cubit.dart';
@@ -48,11 +49,21 @@ class _DriverTripDetailPageState extends State<DriverTripDetailPage> {
   late final DriverActionSync _sync = DriverActionSync(locator<ApiClient>(), _queue);
   int _pending = 0;
   bool _syncing = false;
+  String? _battery;
 
   @override
   void initState() {
     super.initState();
     _syncPending();
+    _checkBattery();
+  }
+
+  /// تحذير بطارية منخفضة قبل ما التطبيق يقفل في نص الرحلة.
+  Future<void> _checkBattery() async {
+    final reading = await DeviceBatteryMonitor().read();
+    if (!mounted) return;
+    final warning = batteryWarning(reading);
+    if (warning != null) setState(() => _battery = warning);
   }
 
   /// أي إجراء اتسجل والشبكة مقطوعة بيتبعت هنا. الباقي بيفضل في الطابور.
@@ -239,6 +250,15 @@ class _DriverTripDetailPageState extends State<DriverTripDetailPage> {
 
   List<Widget> _strips(DriverTrip trip) {
     return [
+      if (_battery != null)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(Tokens.s4, 0, Tokens.s4, Tokens.s3),
+          child: ZcStateStrip(
+            title: _battery!,
+            icon: Icons.battery_alert_outlined,
+            tone: IconTone.warning,
+          ),
+        ),
       if (_pending > 0)
         Padding(
           padding: const EdgeInsets.fromLTRB(Tokens.s4, 0, Tokens.s4, Tokens.s3),
