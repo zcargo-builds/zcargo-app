@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 
 import '../../../core/api/api_exception.dart';
-import '../../../core/assets/images.dart';
 import '../../../core/di/locator.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/icon_tile.dart';
@@ -14,6 +13,7 @@ import '../../../core/widgets/state_strip.dart';
 import '../../../core/api/api_client.dart';
 import '../cubit/driver_trips_cubit.dart';
 import '../data/driver_cod_repository.dart';
+import '../model/driver_photos.dart';
 import '../model/driver_stage.dart';
 import '../model/driver_trip.dart';
 import 'driver_sheets.dart';
@@ -38,10 +38,11 @@ class _DriverTripDetailPageState extends State<DriverTripDetailPage> {
   String? _banner;
 
   String _hero(DriverTrip t) => switch (t.status) {
-        'at_pickup' || 'loaded' => ZcImages.cargoLoading,
-        'in_transit' || 'driver_en_route' => ZcImages.heroHighway,
-        'at_dropoff' || 'delivered' || 'completed' => ZcImages.cityDelivery,
-        _ => ZcImages.truckFleet,
+        'at_pickup' || 'loaded' => DriverPhotos.loading,
+        'driver_en_route' || 'in_transit' => DriverPhotos.highway,
+        'at_dropoff' || 'delivered' || 'completed' => DriverPhotos.parcels,
+        'failed' || 'cancelled' => DriverPhotos.cab,
+        _ => DriverPhotos.trailerNight,
       };
 
   @override
@@ -126,7 +127,7 @@ class _DriverTripDetailPageState extends State<DriverTripDetailPage> {
                 title: 'الشاحنة',
                 child: Row(
                   children: [
-                    const ZcIconTile(icon: Icons.local_shipping_outlined, tone: IconTone.neutral),
+                    _TruckThumb(truckClass: trip.truckClass),
                     const SizedBox(width: Tokens.s3),
                     Expanded(
                       child: Text(trip.truckClass ?? 'غير محدد', style: Tokens.h3),
@@ -321,6 +322,30 @@ class _ActionBar extends StatelessWidget {
               ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _TruckThumb extends StatelessWidget {
+  const _TruckThumb({this.truckClass});
+
+  final String? truckClass;
+
+  @override
+  Widget build(BuildContext context) {
+    final asset = DriverPhotos.truckThumb(truckClass);
+    if (asset == null) {
+      return const ZcIconTile(icon: Icons.local_shipping_outlined, tone: IconTone.neutral);
+    }
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(Tokens.rMd),
+      child: Image.asset(
+        asset,
+        width: 64,
+        height: 44,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => const ZcIconTile(icon: Icons.local_shipping_outlined, tone: IconTone.neutral),
       ),
     );
   }

@@ -4,6 +4,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/icon_tile.dart';
 import '../../../core/widgets/route_line.dart';
 import '../../../core/widgets/stat_strip.dart';
+import '../../../core/widgets/status_badge.dart';
 import '../model/driver_stage.dart';
 import '../model/driver_trip.dart';
 
@@ -32,33 +33,14 @@ String fmtWeight(double? kg) {
 
 String fmtKm(double? km) => km == null ? '—' : '${km.toStringAsFixed(0)} كم';
 
-/// شارة الحالة للسائق: تغطي حالات الباكند كلها (منها driver_en_route وfailed وcompleted).
+/// شارة الحالة للسائق: تستخدم StatusBadge المشترك (يغطي كل حالات الرحلة).
 class DriverStatusChip extends StatelessWidget {
   const DriverStatusChip({required this.status, super.key});
 
   final String status;
 
   @override
-  Widget build(BuildContext context) {
-    final (fg, bg) = _colors(status);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(Tokens.rPill)),
-      child: Text(
-        DriverStage.label(status),
-        style: Tokens.caption.copyWith(color: fg, fontWeight: FontWeight.w700, fontSize: 11.5),
-      ),
-    );
-  }
-
-  static (Color, Color) _colors(String s) => switch (s) {
-        'assigned' || 'scheduled' => (Tokens.info, Tokens.infoSoft),
-        'driver_en_route' || 'at_pickup' || 'loaded' || 'in_transit' || 'at_dropoff' =>
-          (Tokens.brandDeep, Tokens.brandSoft),
-        'delivered' || 'completed' || 'closed' => (Tokens.success, Tokens.successSoft),
-        'failed' || 'cancelled' => (Tokens.danger, Tokens.dangerSoft),
-        _ => (Tokens.inkSoft, Tokens.surfaceMuted),
-      };
+  Widget build(BuildContext context) => StatusBadge(status: status);
 }
 
 /// لوحة الشاحنة: نص LTR داخل حبة بحدّ خفيف.

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../core/assets/images.dart';
 import '../../../core/di/locator.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/chip_row.dart';
@@ -10,6 +9,7 @@ import '../../../core/widgets/image_slot.dart';
 import '../../../core/widgets/stat_strip.dart';
 import '../../../core/widgets/state_strip.dart';
 import '../cubit/driver_trips_cubit.dart';
+import '../model/driver_photos.dart';
 import '../model/driver_trip.dart';
 import 'driver_trip_detail_page.dart';
 import 'driver_widgets.dart';
@@ -121,7 +121,7 @@ class _Header extends StatelessWidget {
     return Stack(
       children: [
         ZcImageSlot(
-          image: ZcImages.heroHighway,
+          image: DriverPhotos.highway,
           height: 210,
           radius: 0,
           child: Padding(

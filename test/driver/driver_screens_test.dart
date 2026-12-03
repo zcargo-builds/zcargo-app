@@ -49,6 +49,15 @@ Widget _app(Widget home) {
   );
 }
 
+Future<void> _precacheImages(WidgetTester tester) async {
+  await tester.runAsync(() async {
+    for (final element in find.byType(Image).evaluate()) {
+      await precacheImage((element.widget as Image).image, element);
+    }
+  });
+  await tester.pumpAndSettle();
+}
+
 void _sizePhone(WidgetTester tester, {double h = 844}) {
   tester.view.physicalSize = Size(390, h);
   tester.view.devicePixelRatio = 1.0;
@@ -81,6 +90,7 @@ void main() {
     register(DriverDemoRepository());
     await tester.pumpWidget(_app(const DriverTripsPage()));
     await tester.pumpAndSettle();
+    await _precacheImages(tester);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/d1_trips.png'));
   });
 
@@ -89,6 +99,7 @@ void main() {
     register(DriverDemoRepository(seed: const []));
     await tester.pumpWidget(_app(const DriverTripsPage()));
     await tester.pumpAndSettle();
+    await _precacheImages(tester);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/d2_trips_empty.png'));
   });
 
@@ -97,6 +108,7 @@ void main() {
     register(DriverDemoRepository(failLoad: true));
     await tester.pumpWidget(_app(const DriverTripsPage()));
     await tester.pumpAndSettle();
+    await _precacheImages(tester);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/d3_trips_error.png'));
   });
 
@@ -105,6 +117,7 @@ void main() {
     final c = _cubit();
     await tester.pumpWidget(_detail(c, 'trip-9001'));
     await tester.pumpAndSettle();
+    await _precacheImages(tester);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/d4_detail_in_transit.png'));
   });
 
@@ -113,6 +126,7 @@ void main() {
     final c = _cubit();
     await tester.pumpWidget(_detail(c, 'trip-8975'));
     await tester.pumpAndSettle();
+    await _precacheImages(tester);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/d5_detail_failed.png'));
   });
 
