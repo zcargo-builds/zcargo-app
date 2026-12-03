@@ -4,6 +4,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/api/api_exception.dart';
+import '../../../core/api/sse_client.dart';
 import '../data/tracking_repository.dart';
 import '../model/trip_tracking.dart';
 
@@ -51,8 +52,12 @@ class TrackingCubit extends Cubit<TrackingState> {
     this._repository,
     this._tripId, {
     this.pollInterval = const Duration(seconds: 15),
+    SseClient? sse,
+    Future<String?> Function()? tokenProvider,
     DateTime Function()? clock,
-  })  : _clock = clock ?? DateTime.now,
+  })  : _sse = sse,
+        _tokenProvider = tokenProvider,
+        _clock = clock ?? DateTime.now,
         super(const TrackingState());
 
   final DateTime Function() _clock;
@@ -60,11 +65,63 @@ class TrackingCubit extends Cubit<TrackingState> {
   final TrackingRepository _repository;
   final String _tripId;
   final Duration pollInterval;
+  final SseClient? _sse;
+  final Future<String?> Function()? _tokenProvider;
   Timer? _timer;
+  StreamSubscription<SseEvent>? _sub;
 
   Future<void> start() async {
     await refresh();
     _timer?.cancel();
+    _timer = Timer.periodic(pollInterval, (_) => refresh(silent: true));
+  }
+
+  /// الوضع الحي: بث SSE من الـAPI، ومع أي خطأ نرجع للاستطلاع العادي.
+  Future<void> startLive() async {
+    await refresh();
+    final sse = _sse;
+    final tokenProvider = _tokenProvider;
+    if (sse == null || tokenProvider == null) {
+      return _startPollingFallback();
+    }
+    final token = await tokenProvider();
+    _sub = sse.open('/v1/trips/$_tripId/stream', token: token).listen(
+      _onEvent,
+      onError: (_) => _startPollingFallback(),
+      onDone: () {},
+      cancelOnError: false,
+    );
+  }
+
+  void _onEvent(SseEvent ev) {
+    if (isClosed) return;
+    if (ev.event == 'position') {
+      final pos = TripPosition.fromJson(ev.data);
+      emit(state.copyWith(
+        positions: <TripPosition>[pos, ...state.positions],
+        updatedAt: _clock(),
+      ));
+    } else if (ev.event == 'status') {
+      final current = state.tracking;
+      if (current != null) {
+        emit(state.copyWith(
+          tracking: TripTracking(
+            tripId: current.tripId,
+            status: '${ev.data['status'] ?? current.status}',
+            lastPosition: current.lastPosition,
+            stops: current.stops,
+            distanceToNextStopKm: current.distanceToNextStopKm,
+          ),
+          updatedAt: _clock(),
+        ));
+      }
+    } else if (ev.event == 'done') {
+      unawaited(refresh(silent: true));
+    }
+  }
+
+  void _startPollingFallback() {
+    if (isClosed || _timer != null) return;
     _timer = Timer.periodic(pollInterval, (_) => refresh(silent: true));
   }
 
@@ -86,6 +143,7 @@ class TrackingCubit extends Cubit<TrackingState> {
   @override
   Future<void> close() {
     _timer?.cancel();
+    _sub?.cancel();
     return super.close();
   }
 }

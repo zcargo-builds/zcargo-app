@@ -24,7 +24,7 @@ class TrackingPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider<TrackingCubit>(
-      create: (_) => locator<TrackingCubit>(param1: tripId)..start(),
+      create: (_) => locator<TrackingCubit>(param1: tripId)..startLive(),
       child: _TrackingView(showTiles: showTiles),
     );
   }

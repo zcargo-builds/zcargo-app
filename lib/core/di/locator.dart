@@ -2,6 +2,7 @@ import 'package:get_it/get_it.dart';
 
 import '../api/api_client.dart';
 import '../api/uploads_api.dart';
+import '../api/sse_client.dart';
 import '../auth/auth_repository.dart';
 import '../auth/session_cubit.dart';
 import '../auth/token_store.dart';
@@ -67,7 +68,12 @@ Future<void> setupLocator() async {
       (orderId, _) => OrderDetailCubit(locator<OrdersRepository>(), orderId),
     )
     ..registerFactoryParam<TrackingCubit, String, void>(
-      (tripId, _) => TrackingCubit(locator<TrackingRepository>(), tripId),
+      (tripId, _) => TrackingCubit(
+        locator<TrackingRepository>(),
+        tripId,
+        sse: SseClient(),
+        tokenProvider: () => locator<TokenStore>().readAccessToken(),
+      ),
     );
 
   await locator<SessionCubit>().bootstrap();
