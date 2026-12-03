@@ -12,7 +12,10 @@ import '../../../core/widgets/stat_strip.dart';
 import '../../../core/widgets/state_strip.dart';
 import '../../../core/api/api_client.dart';
 import '../../../core/format/refs.dart';
+import '../../../core/offline/offline_queue.dart';
+import '../../../core/offline/secure_queue_storage.dart';
 import '../cubit/driver_trips_cubit.dart';
+import '../data/driver_action_sync.dart';
 import '../data/driver_cod_repository.dart';
 import '../model/driver_photos.dart';
 import '../model/driver_stage.dart';
@@ -40,6 +43,57 @@ class _DriverTripDetailPageState extends State<DriverTripDetailPage> {
   bool _codDone = false;
   ApiException? _codError;
   String? _banner;
+
+  late final OfflineQueue _queue = OfflineQueue(storage: SecureQueueStorage());
+  late final DriverActionSync _sync = DriverActionSync(locator<ApiClient>(), _queue);
+  int _pending = 0;
+  bool _syncing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _syncPending();
+  }
+
+  /// أي إجراء اتسجل والشبكة مقطوعة بيتبعت هنا. الباقي بيفضل في الطابور.
+  Future<void> _syncPending() async {
+    if (_syncing) return;
+    int waiting;
+    try {
+      waiting = await _queue.length;
+    } catch (_) {
+      return; // التخزين الآمن غير متاح على المنصة دي — نكمل بدون طابور.
+    }
+    if (waiting == 0) {
+      if (mounted) setState(() => _pending = 0);
+      return;
+    }
+    if (!mounted) return;
+    setState(() {
+      _syncing = true;
+      _pending = waiting;
+    });
+    final FlushReport report;
+    try {
+      report = await _sync.flush();
+    } catch (_) {
+      if (mounted) setState(() => _syncing = false);
+      return;
+    }
+    if (!mounted) return;
+    setState(() {
+      _syncing = false;
+      _pending = report.remaining;
+      if (report.sent > 0) _banner = null;
+    });
+    if (report.sent > 0) {
+      await context.read<DriverTripsCubit>().refresh();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('تم تنفيذ ${report.sent} إجراء كان مستني الشبكة')),
+      );
+    }
+  }
 
   String _hero(DriverTrip t) => switch (t.status) {
         'at_pickup' || 'loaded' => DriverPhotos.loading,
@@ -185,6 +239,33 @@ class _DriverTripDetailPageState extends State<DriverTripDetailPage> {
 
   List<Widget> _strips(DriverTrip trip) {
     return [
+      if (_pending > 0)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(Tokens.s4, 0, Tokens.s4, Tokens.s3),
+          child: Container(
+            padding: const EdgeInsets.all(Tokens.s3),
+            decoration: BoxDecoration(
+              color: Tokens.warningSoft,
+              borderRadius: BorderRadius.circular(Tokens.rMd),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.cloud_off_outlined, size: 18, color: Tokens.warning),
+                const SizedBox(width: Tokens.s2),
+                Expanded(
+                  child: Text(
+                    'في $_pending إجراء متسجل على الجهاز مستني الشبكة',
+                    style: Tokens.caption.copyWith(color: Tokens.warning),
+                  ),
+                ),
+                TextButton(
+                  onPressed: _syncing ? null : _syncPending,
+                  child: Text(_syncing ? '...' : 'مزامنة الآن'),
+                ),
+              ],
+            ),
+          ),
+        ),
       if (_banner != null)
         Padding(
           padding: const EdgeInsets.fromLTRB(Tokens.s4, 0, Tokens.s4, Tokens.s3),
@@ -241,7 +322,27 @@ class _DriverTripDetailPageState extends State<DriverTripDetailPage> {
     }
     final err = await cubit.advance(trip.id, to, note: note);
     if (!mounted) return;
+    if (err != null && err.code == 'network_unavailable') {
+      await _queueOffline(trip.id, to, note);
+      return;
+    }
     setState(() => _banner = err == null ? null : _describe(err));
+  }
+
+  /// الشبكة قطعت في نص الإجراء: نسجله على الجهاز بدل ما السواق يضيع الشغل.
+  Future<void> _queueOffline(String tripId, String to, String? note) async {
+    try {
+      await _sync.enqueueTransition(tripId, to, note: note);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _banner = 'الشبكة مقطوعة وتعذر تسجيل الإجراء على الجهاز. جرّب تاني.');
+      return;
+    }
+    if (!mounted) return;
+    setState(() {
+      _pending = _pending + 1;
+      _banner = 'الشبكة مقطوعة. سجّلنا "$to" على الجهاز وهيتنفذ لما الشبكة ترجع.';
+    });
   }
 
   Future<void> _fail(BuildContext context, DriverTrip trip) async {
@@ -250,6 +351,10 @@ class _DriverTripDetailPageState extends State<DriverTripDetailPage> {
     if (reason == null) return;
     final err = await cubit.advance(trip.id, 'failed', note: reason);
     if (!mounted) return;
+    if (err != null && err.code == 'network_unavailable') {
+      await _queueOffline(trip.id, 'failed', reason);
+      return;
+    }
     setState(() => _banner = err == null ? null : _describe(err));
   }
 

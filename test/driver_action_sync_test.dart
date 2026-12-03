@@ -6,17 +6,19 @@ import 'package:zcargo_app/core/offline/offline_queue.dart';
 import 'package:zcargo_app/features/driver/data/driver_action_sync.dart';
 
 void main() {
-  test('an offline action keeps its path, body and a stable key', () async {
+  test('an offline transition keeps its path, body and the same key as the live call', () async {
     final queue = OfflineQueue(storage: MemoryQueueStorage());
     final sync = DriverActionSync(ApiClient(baseUrl: 'http://127.0.0.1:1', tokenProvider: () async => null), queue);
 
-    final queued = await sync.enqueueTripAction('trip-1', 'load');
+    await sync.enqueueTransition('trip-1', 'in_transit', note: 'تم التحميل');
     final pending = await queue.pending();
 
     expect(pending.length, 1);
-    expect(pending.first.path, Endpoints.tripActions('trip-1'));
-    expect(pending.first.body['action'], 'load');
-    expect(pending.first.idempotencyKey, queued.idempotencyKey);
+    expect(pending.first.path, Endpoints.tripTransition('trip-1'));
+    expect(pending.first.body['to'], 'in_transit');
+    expect(pending.first.body['note'], 'تم التحميل');
+    // نفس مفتاح الإرسال المباشر: الخادم يشوفه تكرار لنفس الإجراء.
+    expect(pending.first.idempotencyKey, 'trip-trip-1-in_transit');
   });
 
   test('maps server answers to flush outcomes', () {

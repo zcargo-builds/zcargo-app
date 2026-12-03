@@ -12,11 +12,18 @@ class DriverActionSync {
   final ApiClient _api;
   final OfflineQueue _queue;
 
-  /// يسجّل إجراء رحلة (load / start / arrive_pickup ...) في الطابور.
-  Future<QueuedAction> enqueueTripAction(String tripId, String action) => _queue.add(
+  /// يسجّل انتقال رحلة (loaded / in_transit / delivered ...) في الطابور.
+  /// المفتاح مطابق للمفتاح اللي بيستخدمه [ApiDriverRepository] عشان إعادة
+  /// الإرسال من الطابور ما تنفّذش نفس الانتقال مرتين.
+  Future<QueuedAction> enqueueTransition(String tripId, String to, {String? note}) => _queue.add(
         method: 'POST',
-        path: Endpoints.tripActions(tripId),
-        body: {'action': action},
+        path: Endpoints.tripTransition(tripId),
+        body: {
+          'to': to,
+          if (note != null && note.trim().isNotEmpty)
+            'note': note.trim().length > 500 ? note.trim().substring(0, 500) : note.trim(),
+        },
+        idempotencyKey: 'trip-$tripId-$to',
       );
 
   /// يفرّغ الطابور. يرجع تقريراً بعدد ما تم وعدد المتبقي.
