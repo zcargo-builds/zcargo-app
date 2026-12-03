@@ -1,0 +1,255 @@
+import '../../../core/api/api_client.dart';
+import '../../../core/api/json_util.dart';
+import '../../../core/result/result.dart';
+import '../model/admin_account.dart';
+import '../model/admin_order.dart';
+import '../model/admin_summary.dart';
+import '../model/cod_collection.dart';
+import '../model/fleet.dart';
+import 'admin_endpoints.dart';
+
+/// كل قراءات وكتابات مكتب العمليات. لا منطق مالي هنا: كل رقم يأتي من الـAPI.
+abstract class AdminRepository {
+  Future<Result<AdminSummary>> overview();
+  Future<Result<List<DailyPoint>>> daily({int days = 7});
+  Future<Result<List<AdminOrder>>> orders({String? status, int limit = 100});
+  Future<Result<List<TruckType>>> truckTypes();
+  Future<Result<List<FleetTruck>>> fleet();
+  Future<Result<List<DriverRow>>> drivers();
+  Future<Result<List<AdminAccount>>> accounts();
+  Future<Result<List<CodCollection>>> cod({String? status});
+  Future<Result<void>> assignTrip({
+    required String tripId,
+    required String truckId,
+    required String driverId,
+  });
+  Future<Result<void>> overrideTrip({
+    required String tripId,
+    required String status,
+    required String reason,
+  });
+  Future<Result<void>> setDriverStatus({
+    required String driverId,
+    required String status,
+    required String reason,
+  });
+  Future<Result<void>> setAccountStatus({
+    required String accountId,
+    required String status,
+    required String reason,
+  });
+  Future<Result<void>> settleCod(String collectionId);
+}
+
+class ApiAdminRepository implements AdminRepository {
+  ApiAdminRepository(this._api);
+
+  final ApiClient _api;
+
+  @override
+  Future<Result<AdminSummary>> overview() async {
+    final result = await _api.getJson(AdminEndpoints.financeOverview);
+    return result.fold(
+      (json) => Success(AdminSummary.fromJson(json)),
+      (error) => Err<AdminSummary>(error),
+    );
+  }
+
+  @override
+  Future<Result<List<DailyPoint>>> daily({int days = 7}) async {
+    final now = DateTime.now();
+    final from = DateTime(now.year, now.month, now.day).subtract(Duration(days: days - 1));
+    final to = DateTime(now.year, now.month, now.day).add(const Duration(days: 1));
+    final result = await _api.getJson(AdminEndpoints.analyticsDaily, query: {
+      'from': from.toUtc().toIso8601String(),
+      'to': to.toUtc().toIso8601String(),
+    });
+    return result.fold(
+      (json) => Success(asList(json, ['days'])
+          .map(DailyPoint.fromJson)
+          .whereType<DailyPoint>()
+          .toList(growable: false)),
+      (error) => Err<List<DailyPoint>>(error),
+    );
+  }
+
+  @override
+  Future<Result<List<AdminOrder>>> orders({String? status, int limit = 100}) async {
+    final result = await _api.getJson(AdminEndpoints.adminOrders, query: {'limit': limit});
+    return result.fold(
+      (json) {
+        final rows = asList(json, ['orders']).map(AdminOrder.fromJson);
+        final filtered = status == null || status == 'all'
+            ? rows
+            : rows.where((o) => o.status == status);
+        return Success(filtered.toList(growable: false));
+      },
+      (error) => Err<List<AdminOrder>>(error),
+    );
+  }
+
+  @override
+  Future<Result<List<TruckType>>> truckTypes() async {
+    final result = await _api.getJson(AdminEndpoints.truckTypes);
+    if (!result.isSuccess) return Err<List<TruckType>>(result.errorOrNull!);
+    var types = asList(result.valueOrNull!, ['truckTypes', 'truck_types'])
+        .map(TruckType.fromJson)
+        .toList(growable: false);
+
+    // قواعد التسعير تُدمج في نفس الفئة حتى يحمل الكتالوج السعر لا السعة فقط.
+    final rules = await _api.getJson(AdminEndpoints.pricingRules);
+    final ruleJson = rules.valueOrNull;
+    if (ruleJson != null) {
+      final byCode = <String, Map<String, dynamic>>{};
+      for (final row in asList(ruleJson, ['rules'])) {
+        final code = asString(row, ['truck_type_code', 'truckTypeCode', 'code']);
+        if (code != null) byCode[code] = row;
+      }
+      types = types
+          .map((type) => byCode.containsKey(type.code) ? type.withPricing(byCode[type.code]!) : type)
+          .toList(growable: false);
+    }
+    return Success(types);
+  }
+
+  @override
+  Future<Result<List<FleetTruck>>> fleet() async {
+    final result = await _api.getJson(AdminEndpoints.analyticsFleet);
+    return result.fold(
+      (json) => Success(asList(json, ['trucks'])
+          .map(FleetTruck.fromJson)
+          .toList(growable: false)),
+      (error) => Err<List<FleetTruck>>(error),
+    );
+  }
+
+  @override
+  Future<Result<List<DriverRow>>> drivers() async {
+    final result = await _api.getJson(AdminEndpoints.analyticsDrivers);
+    final json = result.valueOrNull;
+    if (json == null) return Err<List<DriverRow>>(result.errorOrNull!);
+    final rows =
+        asList(json, ['drivers']).map(DriverRow.fromJson).toList(growable: false);
+    // حالة السائق (نشط/موقوف) ليست في التحليلات، فتقرأ من قائمة الأسطول إن أمكن.
+    final statuses = await _driverStatuses();
+    if (statuses.isEmpty) return Success(rows);
+    return Success(
+      rows.map((d) => d.withStatus(statuses[d.id] ?? d.status)).toList(growable: false),
+    );
+  }
+
+  Future<Map<String, String>> _driverStatuses() async {
+    final result = await _api.getJson(AdminEndpoints.fleetDrivers);
+    final json = result.valueOrNull;
+    if (json == null) return const <String, String>{};
+    final map = <String, String>{};
+    for (final row in asList(json, ['drivers'])) {
+      final id = asString(row, ['id', 'driver_id', 'profile_id']);
+      final status = asString(row, ['status']);
+      if (id != null && status != null) map[id] = status;
+    }
+    return map;
+  }
+
+  @override
+  Future<Result<List<AdminAccount>>> accounts() async {
+    final result = await _api.getJson(AdminEndpoints.receivables);
+    return result.fold(
+      (json) => Success(asList(json, ['rows', 'receivables', 'accounts'])
+          .map(AdminAccount.fromJson)
+          .toList(growable: false)),
+      (error) => Err<List<AdminAccount>>(error),
+    );
+  }
+
+  @override
+  Future<Result<List<CodCollection>>> cod({String? status}) async {
+    final result = await _api.getJson(AdminEndpoints.cod, query: {
+      'limit': 100,
+      if (status != null && status != 'all') 'status': status,
+    });
+    return result.fold(
+      (json) => Success(asList(json, ['collections', 'cod'])
+          .map(CodCollection.fromJson)
+          .toList(growable: false)),
+      (error) => Err<List<CodCollection>>(error),
+    );
+  }
+
+  @override
+  Future<Result<void>> assignTrip({
+    required String tripId,
+    required String truckId,
+    required String driverId,
+  }) async {
+    final result = await _api.postJson(
+      AdminEndpoints.tripAssign(tripId),
+      body: {'truckId': truckId, 'driverId': driverId},
+    );
+    return result.fold(
+      (_) => const Success<void>(null),
+      (error) => Err<void>(error),
+    );
+  }
+
+  @override
+  Future<Result<void>> overrideTrip({
+    required String tripId,
+    required String status,
+    required String reason,
+  }) async {
+    final result = await _api.postJson(
+      AdminEndpoints.tripOverride(tripId),
+      body: {'status': status, 'reason': reason},
+    );
+    return result.fold(
+      (_) => const Success<void>(null),
+      (error) => Err<void>(error),
+    );
+  }
+
+  @override
+  Future<Result<void>> setDriverStatus({
+    required String driverId,
+    required String status,
+    required String reason,
+  }) async {
+    final result = await _api.postJson(
+      AdminEndpoints.driverStatus(driverId),
+      body: {'status': status, 'reason': reason},
+    );
+    return result.fold(
+      (_) => const Success<void>(null),
+      (error) => Err<void>(error),
+    );
+  }
+
+  @override
+  Future<Result<void>> setAccountStatus({
+    required String accountId,
+    required String status,
+    required String reason,
+  }) async {
+    final result = await _api.postJson(
+      AdminEndpoints.accountStatus(accountId),
+      body: {'status': status, 'reason': reason},
+    );
+    return result.fold(
+      (_) => const Success<void>(null),
+      (error) => Err<void>(error),
+    );
+  }
+
+  @override
+  Future<Result<void>> settleCod(String collectionId) async {
+    final result = await _api.postJson(
+      AdminEndpoints.codSettle(collectionId),
+      body: const <String, dynamic>{},
+      idempotencyKey: 'cod-settle-$collectionId',
+    );
+    return result.fold(
+      (_) => const Success<void>(null),
+      (error) => Err<void>(error),
+    );
+  }
+}

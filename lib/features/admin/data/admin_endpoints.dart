@@ -1,0 +1,23 @@
+/// مسارات الأدمن. مستقلة عن `core/api/endpoints.dart` حتى لا تتصادم مع
+/// الشاشات الأخرى التي يبنيها غيري في نفس الريبو.
+class AdminEndpoints {
+  const AdminEndpoints._();
+
+  static const String adminOrders = '/v1/admin/orders';
+  static const String analyticsDaily = '/v1/analytics/daily';
+  static const String analyticsFleet = '/v1/analytics/fleet';
+  static const String analyticsDrivers = '/v1/analytics/drivers';
+  static const String financeOverview = '/v1/finance/overview';
+  static const String receivables = '/v1/finance/receivables';
+  static const String truckTypes = '/v1/fleet/truck-types';
+  static const String fleetDrivers = '/v1/fleet/drivers';
+  static const String pricingRules = '/v1/pricing/rules';
+  static const String accounts = '/v1/accounts';
+  static const String cod = '/v1/cod';
+
+  static String tripAssign(String tripId) => '/v1/trips/$tripId/assign';
+  static String tripOverride(String tripId) => '/v1/admin/trips/$tripId/override';
+  static String driverStatus(String driverId) => '/v1/admin/drivers/$driverId/status';
+  static String accountStatus(String accountId) => '/v1/admin/accounts/$accountId/status';
+  static String codSettle(String id) => '/v1/cod/$id/settle';
+}

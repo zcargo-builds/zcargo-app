@@ -1,0 +1,137 @@
+import '../../../core/api/json_util.dart';
+
+/// فئة شاحنة من `GET /v1/fleet/truck-types`: السعة والوزن ونوع التبريد.
+/// هذه هي فئات الأسطول الخمس التي يعمل بها النشاط (ربع نقل، جامبو، ٥ طن، ١٠ طن، تريلا).
+class TruckType {
+  const TruckType({
+    required this.code,
+    required this.nameAr,
+    this.nameEn,
+    this.maxWeightKg,
+    this.maxVolumeM3,
+    this.isRefrigerated = false,
+    this.baseFare,
+    this.perKm,
+    this.perTonOverFirst,
+    this.coolingFee,
+    this.waitingPerHour,
+  });
+
+  final String code;
+  final String nameAr;
+  final String? nameEn;
+  final double? maxWeightKg;
+  final double? maxVolumeM3;
+  final bool isRefrigerated;
+
+  /// قواعد التسعير من `GET /v1/pricing/rules` لنفس فئة الشاحنة.
+  final double? baseFare;
+  final double? perKm;
+  final double? perTonOverFirst;
+  final double? coolingFee;
+  final double? waitingPerHour;
+
+  bool get hasPricing => baseFare != null || perKm != null;
+
+  TruckType withPricing(Map<String, dynamic> rule) => TruckType(
+        code: code,
+        nameAr: nameAr,
+        nameEn: nameEn,
+        maxWeightKg: maxWeightKg,
+        maxVolumeM3: maxVolumeM3,
+        isRefrigerated: isRefrigerated,
+        baseFare: asDouble(rule, ['base_fare', 'baseFare']) ?? baseFare,
+        perKm: asDouble(rule, ['per_km', 'perKm']) ?? perKm,
+        perTonOverFirst:
+            asDouble(rule, ['per_ton_over_first', 'perTonOverFirst']) ?? perTonOverFirst,
+        coolingFee: asDouble(rule, ['cooling_fee', 'coolingFee']) ?? coolingFee,
+        waitingPerHour:
+            asDouble(rule, ['waiting_per_hour', 'waitingPerHour']) ?? waitingPerHour,
+      );
+
+  factory TruckType.fromJson(Map<String, dynamic> json) => TruckType(
+        code: asString(json, ['code', 'truck_type_code']) ?? '—',
+        nameAr: asString(json, ['name_ar', 'nameAr', 'name']) ?? '—',
+        nameEn: asString(json, ['name_en', 'nameEn']),
+        maxWeightKg: asDouble(json, ['max_weight_kg', 'maxWeightKg', 'capacity_weight_kg']),
+        maxVolumeM3: asDouble(json, ['max_volume_m3', 'maxVolumeM3', 'capacity_volume_m3']),
+        isRefrigerated: json['is_refrigerated'] == true || json['has_cooling'] == true,
+      );
+}
+
+/// أداء شاحنة من `GET /v1/analytics/fleet` (عبر كل الشركات، لصلاحية analytics.read).
+class FleetTruck {
+  const FleetTruck({
+    required this.id,
+    required this.plate,
+    this.trips = 0,
+    this.completed = 0,
+    this.utilisationPct,
+    this.revenue = 0,
+  });
+
+  final String id;
+  final String plate;
+  final int trips;
+  final int completed;
+  final double? utilisationPct;
+  final double revenue;
+
+  factory FleetTruck.fromJson(Map<String, dynamic> json) => FleetTruck(
+        id: asString(json, ['truck_id', 'id']) ?? '',
+        plate: asString(json, ['plate_no', 'plate']) ?? '—',
+        trips: (asDouble(json, ['trips', 'trips_count']) ?? 0).round(),
+        completed: (asDouble(json, ['completed', 'completed_trips']) ?? 0).round(),
+        utilisationPct: asDouble(json, ['utilisation_pct', 'utilization_pct']),
+        revenue: asDouble(json, ['revenue', 'earnings']) ?? 0,
+      );
+}
+
+/// أداء سائق من `GET /v1/analytics/drivers`.
+class DriverRow {
+  const DriverRow({
+    required this.id,
+    required this.name,
+    this.trips = 0,
+    this.completed = 0,
+    this.onTimePct,
+    this.earnings = 0,
+    this.rating,
+    this.status,
+  });
+
+  final String id;
+  final String name;
+  final int trips;
+  final int completed;
+  final double? onTimePct;
+  final double earnings;
+  final double? rating;
+
+  /// حالة السائق من `GET /v1/fleet/drivers` إن أمكن قراءتها، وإلا null.
+  final String? status;
+
+  bool get isActive => status == null || status == 'active';
+
+  DriverRow withStatus(String? value) => DriverRow(
+        id: id,
+        name: name,
+        trips: trips,
+        completed: completed,
+        onTimePct: onTimePct,
+        earnings: earnings,
+        rating: rating,
+        status: value,
+      );
+
+  factory DriverRow.fromJson(Map<String, dynamic> json) => DriverRow(
+        id: asString(json, ['driver_id', 'id', 'profile_id']) ?? '',
+        name: asString(json, ['full_name', 'name']) ?? '—',
+        trips: (asDouble(json, ['trips']) ?? 0).round(),
+        completed: (asDouble(json, ['completed', 'completed_trips']) ?? 0).round(),
+        onTimePct: asDouble(json, ['on_time_pct', 'onTimePct']),
+        earnings: asDouble(json, ['earnings', 'revenue']) ?? 0,
+        rating: asDouble(json, ['rating', 'avg_rating']),
+        status: asString(json, ['status']),
+      );
+}
