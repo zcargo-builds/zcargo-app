@@ -91,6 +91,76 @@ class AuthRepository {
     }
   }
 
+  /// يرسل كود استعادة كلمة السر إلى البريد (Supabase recover).
+  Future<Result<void>> requestPasswordReset(String email) async {
+    if (!isConfigured) {
+      return const Err(ApiException(
+        code: 'auth_not_configured',
+        message: 'SUPABASE_URL / SUPABASE_ANON_KEY غير مضبوطين',
+      ));
+    }
+    try {
+      await _dio.post<dynamic>(
+        '${Env.supabaseUrl}/auth/v1/recover',
+        data: {'email': email},
+        options: Options(headers: {
+          'apikey': Env.supabaseAnonKey,
+          'content-type': 'application/json',
+        }),
+      );
+      return const Success(null);
+    } on DioException catch (e) {
+      return Err(ApiException.fromBody(e.response?.data, e.response?.statusCode));
+    }
+  }
+
+  /// يتحقق من كود الاستعادة ويرجع جلسة مؤقتة تسمح بتغيير كلمة السر.
+  Future<Result<AuthSession>> verifyRecovery({required String email, required String token}) async {
+    if (!isConfigured) {
+      return const Err(ApiException(
+        code: 'auth_not_configured',
+        message: 'SUPABASE_URL / SUPABASE_ANON_KEY غير مضبوطين',
+      ));
+    }
+    try {
+      final res = await _dio.post<dynamic>(
+        '${Env.supabaseUrl}/auth/v1/verify',
+        data: {'type': 'recovery', 'email': email, 'token': token},
+        options: Options(headers: {
+          'apikey': Env.supabaseAnonKey,
+          'content-type': 'application/json',
+        }),
+      );
+      return _sessionFrom(res.data);
+    } on DioException catch (e) {
+      return Err(ApiException.fromBody(e.response?.data, e.response?.statusCode));
+    }
+  }
+
+  /// يضع كلمة سر جديدة للجلسة الحالية (بعد التحقق من الكود).
+  Future<Result<void>> updatePassword({required String accessToken, required String password}) async {
+    if (!isConfigured) {
+      return const Err(ApiException(
+        code: 'auth_not_configured',
+        message: 'SUPABASE_URL / SUPABASE_ANON_KEY غير مضبوطين',
+      ));
+    }
+    try {
+      await _dio.put<dynamic>(
+        '${Env.supabaseUrl}/auth/v1/user',
+        data: {'password': password},
+        options: Options(headers: {
+          'apikey': Env.supabaseAnonKey,
+          'authorization': 'Bearer $accessToken',
+          'content-type': 'application/json',
+        }),
+      );
+      return const Success(null);
+    } on DioException catch (e) {
+      return Err(ApiException.fromBody(e.response?.data, e.response?.statusCode));
+    }
+  }
+
   Future<void> signOut() => _tokens.clear();
 
   Future<AuthSession?> restore() async {

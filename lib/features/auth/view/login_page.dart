@@ -9,6 +9,7 @@ import '../../../core/widgets/icon_tile.dart';
 import '../../../core/widgets/state_strip.dart';
 import '../../../l10n/app_localizations.dart';
 import '../cubit/login_cubit.dart';
+import 'forgot_password_page.dart';
 
 class LoginPage extends StatelessWidget {
   const LoginPage({super.key});
@@ -234,6 +235,16 @@ class _LoginViewState extends State<_LoginView> {
                                             strokeWidth: 2, color: Colors.white),
                                       )
                                     : Text(l10n.signIn),
+                              ),
+                            ),
+                            const SizedBox(height: Tokens.s2),
+                            Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: TextButton(
+                                onPressed: () => Navigator.of(context).push(
+                                  MaterialPageRoute<void>(builder: (_) => const ForgotPasswordPage()),
+                                ),
+                                child: const Text('نسيت كلمة السر؟'),
                               ),
                             ),
                           ],
