@@ -6,18 +6,23 @@ import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/icon_tile.dart';
 import '../../../core/widgets/state_strip.dart';
 import '../cubit/admin_rbac_cubit.dart';
+import '../data/admin_repository.dart';
 import '../model/rbac.dart';
 import 'admin_reason_dialog.dart';
 import 'admin_scope.dart';
 
 /// الأدوار والصلاحيات: كل شخص، وأدواره، ومنح أو سحب دور بسبب مكتوب.
 class AdminRbacPage extends StatelessWidget {
-  const AdminRbacPage({super.key});
+  const AdminRbacPage({this.repository, super.key});
+
+  /// يُمرَّر من الشاشة الأم لأن الشاشة تُفتح كمسار جديد فوق الـNavigator،
+  /// والمسار الجديد مش جوه AdminScope.
+  final AdminRepository? repository;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider<AdminRbacCubit>(
-      create: (_) => AdminRbacCubit(AdminScope.of(context))..load(),
+      create: (_) => AdminRbacCubit(repository ?? AdminScope.of(context))..load(),
       child: const _RbacView(),
     );
   }

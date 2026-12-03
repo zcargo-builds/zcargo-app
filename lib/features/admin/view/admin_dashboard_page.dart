@@ -682,7 +682,9 @@ class _QuickTools extends StatelessWidget {
           title: 'الأدوار والصلاحيات',
           subtitle: 'مين عنده أي دور، ومنح أو سحب دور بسبب مكتوب',
           onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => const AdminRbacPage()),
+            MaterialPageRoute<void>(
+              builder: (_) => AdminRbacPage(repository: AdminScope.of(context)),
+            ),
           ),
         ),
       ],
