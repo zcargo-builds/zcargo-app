@@ -13,7 +13,9 @@ import '../../features/orders/data/orders_repository.dart';
 import '../../features/cod/cubit/cod_cubit.dart';
 import '../../features/cod/data/cod_repository.dart';
 import '../../features/driver/cubit/driver_trips_cubit.dart';
+import '../../features/driver/cubit/location_sharing_cubit.dart';
 import '../../features/driver/data/driver_repository.dart';
+import '../location/location_source.dart';
 import '../../features/trips/cubit/tracking_cubit.dart';
 import '../../features/wallet/cubit/wallet_cubit.dart';
 import '../../features/wallet/data/wallet_repository.dart';
@@ -64,6 +66,9 @@ Future<void> setupLocator() async {
     ..registerFactory<WalletCubit>(() => WalletCubit(locator<WalletRepository>()))
     ..registerFactory<CodCubit>(() => CodCubit(locator<CodRepository>()))
     ..registerFactory<DriverTripsCubit>(() => DriverTripsCubit(locator<DriverRepository>()))
+    ..registerFactory<LocationSharingCubit>(
+      () => LocationSharingCubit(api: locator<ApiClient>(), source: const GeolocatorSource()),
+    )
     ..registerFactoryParam<OrderDetailCubit, String, void>(
       (orderId, _) => OrderDetailCubit(locator<OrdersRepository>(), orderId),
     )

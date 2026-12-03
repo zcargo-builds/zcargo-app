@@ -6,8 +6,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 
+import 'package:zcargo_app/core/api/api_client.dart';
+import 'package:zcargo_app/core/location/location_source.dart';
 import 'package:zcargo_app/core/theme/app_theme.dart';
 import 'package:zcargo_app/features/driver/cubit/driver_trips_cubit.dart';
+import 'package:zcargo_app/features/driver/cubit/location_sharing_cubit.dart';
 import 'package:zcargo_app/features/driver/data/driver_access.dart';
 import 'support/fake_driver_repository.dart';
 import 'package:zcargo_app/features/driver/data/driver_cod_repository.dart';
@@ -72,6 +75,16 @@ Widget _detail(DriverTripsCubit c, String id) => _app(
       BlocProvider<DriverTripsCubit>.value(value: c, child: DriverTripDetailPage(tripId: id)),
     );
 
+class _DeniedLocation implements LocationSource {
+  const _DeniedLocation();
+  @override
+  Future<LocationPermissionState> ensurePermission() async => LocationPermissionState.denied;
+  @override
+  Future<LocationFix?> current() async => null;
+  @override
+  Future<void> openSettings() async {}
+}
+
 void main() {
   setUpAll(() async {
     await _loadFonts();
@@ -79,7 +92,13 @@ void main() {
     await getIt.reset();
     getIt
       ..registerSingleton<DriverCodRepository>(FakeDriverRepository())
-      ..registerSingleton<DriverAccessChecker>(FakeDriverAccess('driver'));
+      ..registerSingleton<DriverAccessChecker>(FakeDriverAccess('driver'))
+      ..registerFactory<LocationSharingCubit>(
+        () => LocationSharingCubit(
+          api: ApiClient(baseUrl: 'http://x', tokenProvider: () async => 't'),
+          source: const _DeniedLocation(),
+        ),
+      );
   });
 
   void register(FakeDriverRepository repo) {

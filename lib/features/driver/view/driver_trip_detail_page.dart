@@ -18,6 +18,7 @@ import '../model/driver_photos.dart';
 import '../model/driver_stage.dart';
 import '../model/driver_trip.dart';
 import 'driver_sheets.dart';
+import 'location_sharing_card.dart';
 import 'driver_widgets.dart';
 import '../../uploads/view/upload_cards.dart';
 
@@ -140,6 +141,11 @@ class _DriverTripDetailPageState extends State<DriverTripDetailPage> {
               ),
               if (!trip.isException)
                 _Card(title: 'مراحل الرحلة', child: StageStepper(status: trip.status)),
+              if (!_isTerminal(trip.status))
+                _Card(
+                  title: 'مشاركة الموقع',
+                  child: LocationSharingCard(tripId: trip.id, active: !_isTerminal(trip.status)),
+                ),
               if (!trip.isException)
                 _Card(title: 'إثبات استلام الشحنة', child: PickupProofCard(tripId: trip.id)),
             ],
@@ -267,6 +273,9 @@ class _DriverTripDetailPageState extends State<DriverTripDetailPage> {
     return e.message;
   }
 }
+
+bool _isTerminal(String status) =>
+    const {'delivered', 'completed', 'closed', 'cancelled', 'failed'}.contains(status);
 
 class _Card extends StatelessWidget {
   const _Card({required this.title, required this.child});
