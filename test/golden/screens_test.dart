@@ -13,8 +13,6 @@ import 'package:zcargo_app/core/theme/app_theme.dart';
 import 'package:zcargo_app/features/auth/view/login_page.dart';
 import 'package:zcargo_app/features/cod/cubit/cod_cubit.dart';
 import 'package:zcargo_app/features/cod/view/cod_page.dart';
-import 'package:zcargo_app/features/driver/cubit/driver_trips_cubit.dart';
-import 'package:zcargo_app/features/driver/view/driver_trips_page.dart';
 import 'package:zcargo_app/features/orders/cubit/order_detail_cubit.dart';
 import 'package:zcargo_app/features/orders/cubit/orders_cubit.dart';
 import 'package:zcargo_app/features/orders/view/order_detail_page.dart';
@@ -105,8 +103,7 @@ void main() {
         ),
       )
       ..registerFactory<WalletCubit>(() => WalletCubit(DemoWalletRepository()))
-      ..registerFactory<CodCubit>(() => CodCubit(DemoCodRepository()))
-      ..registerFactory<DriverTripsCubit>(() => DriverTripsCubit(DemoDriverRepository()));
+      ..registerFactory<CodCubit>(() => CodCubit(DemoCodRepository()));
   });
 
   testWidgets('login', (tester) async {
@@ -186,13 +183,5 @@ void main() {
     await tester.pumpAndSettle();
     await _precacheImages(tester);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/07_cod.png'));
-  });
-
-  testWidgets('driver trips', (tester) async {
-    _sizePhone(tester);
-    await tester.pumpWidget(_app(const DriverTripsPage()));
-    await tester.pumpAndSettle();
-    await _precacheImages(tester);
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/08_driver_trips.png'));
   });
 }

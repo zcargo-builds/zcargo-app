@@ -91,20 +91,24 @@ class Tokens {
       case 'assigned':
       case 'loaded':
         return (info, infoSoft);
+      case 'driver_en_route':
       case 'in_transit':
       case 'at_pickup':
       case 'at_dropoff':
         return (brandDeep, brandSoft);
       case 'delivered':
+      case 'completed':
       case 'closed':
       case 'settled':
       case 'collected':
         return (success, successSoft);
+      case 'scheduled':
       case 'pending':
       case 'quoted':
       case 'draft':
         return (warning, warningSoft);
       case 'cancelled':
+      case 'failed':
       case 'refused':
       case 'short':
         return (danger, dangerSoft);

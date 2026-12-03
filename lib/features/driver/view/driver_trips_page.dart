@@ -3,24 +3,28 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/di/locator.dart';
 import '../../../core/theme/tokens.dart';
-import '../../../core/widgets/empty_state.dart';
-import '../../../core/widgets/hero_card.dart';
-import '../../../core/widgets/route_line.dart';
-import '../../../core/widgets/section_header.dart';
-import '../../../core/widgets/status_badge.dart';
-import '../../../l10n/app_localizations.dart';
-import '../../trips/view/tracking_page.dart';
+import '../../../core/widgets/chip_row.dart';
+import '../../../core/widgets/icon_tile.dart';
+import '../../../core/widgets/image_slot.dart';
+import '../../../core/widgets/stat_strip.dart';
+import '../../../core/widgets/state_strip.dart';
 import '../cubit/driver_trips_cubit.dart';
+import '../model/driver_photos.dart';
 import '../model/driver_trip.dart';
+import 'driver_gate.dart';
+import 'driver_trip_detail_page.dart';
+import 'driver_widgets.dart';
 
 class DriverTripsPage extends StatelessWidget {
   const DriverTripsPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<DriverTripsCubit>(
-      create: (_) => locator<DriverTripsCubit>()..load(),
-      child: const _DriverTripsView(),
+    return DriverGate(
+      child: BlocProvider<DriverTripsCubit>(
+        create: (_) => locator<DriverTripsCubit>()..load(),
+        child: const _DriverTripsView(),
+      ),
     );
   }
 }
@@ -30,65 +34,63 @@ class _DriverTripsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.driverTrips)),
+      backgroundColor: Tokens.surfaceMuted,
       body: BlocBuilder<DriverTripsCubit, DriverTripsState>(
         builder: (context, state) {
+          final cubit = context.read<DriverTripsCubit>();
           if (state.loading) return const Center(child: CircularProgressIndicator());
           if (state.error != null && state.trips.isEmpty) {
-            return EmptyState(
-              icon: Icons.cloud_off_rounded,
-              title: l10n.errorGeneric,
-              subtitle: state.error!.message,
-              actionLabel: l10n.retry,
-              onAction: () => context.read<DriverTripsCubit>().load(),
-            );
+            return _FullError(message: state.error!.message, onRetry: cubit.load);
           }
-          if (state.trips.isEmpty) {
-            return EmptyState(icon: Icons.local_shipping_outlined, title: l10n.noTrips);
-          }
-          final active = state.trips.where((t) => t.isActive).length;
+          final visible = state.visible;
           return RefreshIndicator(
             color: Tokens.brand,
-            onRefresh: () => context.read<DriverTripsCubit>().load(),
+            onRefresh: cubit.load,
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(Tokens.s4, Tokens.s2, Tokens.s4, Tokens.s8),
+              padding: const EdgeInsets.only(bottom: Tokens.s8),
               children: [
-                HeroCard(
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(l10n.todayTrips, style: Tokens.caption.copyWith(color: Colors.white70)),
-                            const SizedBox(height: Tokens.s1),
-                            Text(
-                              '$active / ${state.trips.length}',
-                              style: Tokens.display.copyWith(color: Colors.white, fontSize: 30),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Container(
-                        width: 46,
-                        height: 46,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.18),
-                          borderRadius: BorderRadius.circular(Tokens.rMd),
-                        ),
-                        child: const Icon(Icons.local_shipping_rounded, color: Colors.white),
-                      ),
-                    ],
+                _Header(state: state),
+                const SizedBox(height: Tokens.s4),
+                if (state.error != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(Tokens.s4, 0, Tokens.s4, Tokens.s3),
+                    child: ZcStateStrip(
+                      title: 'تعذّر تحديث الرحلات',
+                      message: 'تعرض القائمة آخر بيانات وصلت. اسحب للأسفل أو أعد المحاولة.',
+                      icon: Icons.cloud_off_outlined,
+                      tone: IconTone.warning,
+                      actionLabel: 'إعادة',
+                      onAction: cubit.load,
+                    ),
                   ),
-                ),
-                const SizedBox(height: Tokens.s5),
-                SectionHeader(title: l10n.myTrips),
-                for (final trip in state.trips) ...[
-                  _TripCard(trip: trip),
-                  const SizedBox(height: Tokens.s3),
-                ],
+                _Search(onChanged: cubit.setQuery),
+                const SizedBox(height: Tokens.s3),
+                ZcChipRow(chips: [
+                  _chip('الكل', state.trips.length, TripFilter.all, state, cubit),
+                  _chip('جارية', state.activeCount, TripFilter.active, state, cubit),
+                  _chip('مسلَّمة', state.doneCount, TripFilter.done, state, cubit),
+                  if (state.exceptionCount > 0)
+                    _chip('متعذّرة', state.exceptionCount, TripFilter.exception, state, cubit),
+                ]),
+                _Tools(state: state),
+                if (visible.isEmpty)
+                  _Empty(filtered: state.trips.isNotEmpty, onClear: () {
+                    cubit
+                      ..setFilter(TripFilter.all)
+                      ..setQuery('');
+                  })
+                else
+                  for (final t in visible)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(Tokens.s4, 0, Tokens.s4, Tokens.s3),
+                      child: TripCard(
+                        trip: t,
+                        compact: state.compact,
+                        onOpen: () => _open(context, t),
+                        onAction: t.isActive ? () => _open(context, t) : null,
+                      ),
+                    ),
               ],
             ),
           );
@@ -96,126 +98,215 @@ class _DriverTripsView extends StatelessWidget {
       ),
     );
   }
+
+  ZcChipItem _chip(String label, int n, TripFilter f, DriverTripsState s, DriverTripsCubit c) =>
+      ZcChipItem(label: '$label $n', selected: s.filter == f, onTap: () => c.setFilter(f));
+
+  void _open(BuildContext context, DriverTrip trip) {
+    final cubit = context.read<DriverTripsCubit>();
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => BlocProvider<DriverTripsCubit>.value(
+        value: cubit,
+        child: DriverTripDetailPage(tripId: trip.id),
+      ),
+    ));
+  }
 }
 
-class _TripCard extends StatelessWidget {
-  const _TripCard({required this.trip});
+/// صورة هيرو + بطاقة أرقام تتداخل معها (طبقتان: صورة بتعتيم وسطح أبيض).
+class _Header extends StatelessWidget {
+  const _Header({required this.state});
 
-  final DriverTrip trip;
+  final DriverTripsState state;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Container(
-      padding: Tokens.cardPadding,
-      decoration: BoxDecoration(
-        color: Tokens.surfaceMuted,
-        borderRadius: BorderRadius.circular(Tokens.rLg),
-        border: Border.all(color: Tokens.line),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  trip.orderReference ?? trip.id,
-                  style: Tokens.h3,
-                  textDirection: TextDirection.ltr,
+    return Stack(
+      children: [
+        ZcImageSlot(
+          image: DriverPhotos.highway,
+          height: 210,
+          radius: 0,
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 44),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('رحلاتي', style: Tokens.display.copyWith(color: Colors.white)),
+                const SizedBox(height: 2),
+                Text(
+                  state.activeCount == 0
+                      ? 'لا توجد رحلات جارية الآن'
+                      : '${state.activeCount} رحلة جارية من ${state.trips.length}',
+                  style: Tokens.body.copyWith(color: Colors.white70),
                 ),
-              ),
-              StatusBadge(status: trip.status),
-            ],
-          ),
-          const SizedBox(height: Tokens.s3),
-          RouteLine(
-            pickup: trip.pickupAddress ?? '—',
-            dropoff: trip.dropoffAddress ?? '—',
-            compact: true,
-          ),
-          if (trip.truckPlate != null) ...[
-            const SizedBox(height: Tokens.s3),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: Tokens.s3, vertical: 6),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(Tokens.rPill),
-                border: Border.all(color: Tokens.line),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.local_shipping_outlined, size: 15, color: Tokens.inkSoft),
-                  const SizedBox(width: Tokens.s1),
-                  Text(trip.truckPlate!, style: Tokens.caption.copyWith(color: Tokens.inkSoft)),
-                ],
-              ),
+              ],
             ),
-          ],
-          const SizedBox(height: Tokens.s4),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(builder: (_) => TrackingPage(tripId: trip.id)),
-                  ),
-                  icon: const Icon(Icons.near_me_outlined, size: 18),
-                  label: Text(l10n.tracking),
-                ),
-              ),
-              const SizedBox(width: Tokens.s2),
-              Expanded(
-                child: FilledButton(
-                  onPressed: () => _showActions(context),
-                  child: Text(l10n.nextAction),
-                ),
-              ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: 172, left: Tokens.s4, right: Tokens.s4),
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: Tokens.s4, horizontal: Tokens.s2),
+            decoration: BoxDecoration(
+              color: Tokens.surface,
+              borderRadius: BorderRadius.circular(Tokens.rLg),
+              boxShadow: Tokens.shadowLifted,
+            ),
+            child: ZcStatStrip(stats: [
+              ZcStat(value: '${state.activeCount}', label: 'جارية', icon: Icons.local_shipping_outlined),
+              ZcStat(value: '${state.doneCount}', label: 'مسلَّمة', icon: Icons.check_circle_outline),
+              ZcStat(value: fmtMoney(state.codPending), label: 'تحصيل متوقع', icon: Icons.payments_outlined),
+            ]),
+          ),
+        ),
+        // يحجز ارتفاع البطاقة المتداخلة داخل الـStack.
+        const SizedBox(height: 262, width: double.infinity),
+      ],
+    );
+  }
+}
+
+class _Search extends StatelessWidget {
+  const _Search({required this.onChanged});
+
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Tokens.s4),
+      child: TextField(
+        onChanged: onChanged,
+        decoration: InputDecoration(
+          hintText: 'ابحث بالمرجع أو اللوحة أو المدينة',
+          prefixIcon: const Icon(Icons.search, color: Tokens.inkFaint),
+          filled: true,
+          fillColor: Tokens.surface,
+          contentPadding: const EdgeInsets.symmetric(vertical: Tokens.s3),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(Tokens.rMd),
+            borderSide: const BorderSide(color: Tokens.line),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(Tokens.rMd),
+            borderSide: const BorderSide(color: Tokens.line),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Tools extends StatelessWidget {
+  const _Tools({required this.state});
+
+  final DriverTripsState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.read<DriverTripsCubit>();
+    final sortLabel = switch (state.sort) {
+      TripSort.newest => 'الأحدث',
+      TripSort.fare => 'الأعلى أجرة',
+      TripSort.weight => 'الأثقل',
+    };
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Tokens.s4, Tokens.s2, Tokens.s4, Tokens.s1),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text('${state.visible.length} رحلة', style: Tokens.caption.copyWith(color: Tokens.inkSoft)),
+          ),
+          PopupMenuButton<TripSort>(
+            tooltip: 'ترتيب',
+            onSelected: cubit.setSort,
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: TripSort.newest, child: Text('الأحدث')),
+              PopupMenuItem(value: TripSort.fare, child: Text('الأعلى أجرة')),
+              PopupMenuItem(value: TripSort.weight, child: Text('الأثقل')),
             ],
+            child: Row(
+              children: [
+                const Icon(Icons.swap_vert, size: 18, color: Tokens.inkSoft),
+                const SizedBox(width: Tokens.s1),
+                Text(sortLabel, style: Tokens.caption.copyWith(color: Tokens.ink, fontWeight: FontWeight.w700)),
+              ],
+            ),
+          ),
+          IconButton(
+            tooltip: 'الكثافة',
+            onPressed: cubit.toggleDensity,
+            icon: Icon(state.compact ? Icons.view_agenda_outlined : Icons.view_headline,
+                size: 20, color: Tokens.inkSoft),
           ),
         ],
       ),
     );
   }
+}
 
-  Future<void> _showActions(BuildContext context) async {
-    final cubit = context.read<DriverTripsCubit>();
-    final l10n = AppLocalizations.of(context);
-    final actions = await cubit.actions(trip.id);
-    if (!context.mounted) return;
-    if (actions.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.noActionAvailable)));
-      return;
-    }
-    await showModalBottomSheet<void>(
-      context: context,
-      builder: (sheetContext) => SafeArea(
+class _Empty extends StatelessWidget {
+  const _Empty({required this.filtered, required this.onClear});
+
+  final bool filtered;
+  final VoidCallback onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Tokens.s6, Tokens.s8, Tokens.s6, Tokens.s6),
+      child: Column(
+        children: [
+          ZcIconTile(
+            icon: filtered ? Icons.filter_alt_off_outlined : Icons.local_shipping_outlined,
+            size: 64,
+            iconSize: 30,
+          ),
+          const SizedBox(height: Tokens.s4),
+          Text(filtered ? 'لا رحلات بهذه التصفية' : 'لا توجد رحلات مُسندة لك',
+              style: Tokens.h2, textAlign: TextAlign.center),
+          const SizedBox(height: Tokens.s2),
+          Text(
+            filtered
+                ? 'غيّر الشريحة أو امسح البحث لعرض كل الرحلات.'
+                : 'عند إسناد رحلة لك من المشغّل تظهر هنا مع المسار والحمولة والأجرة.',
+            style: Tokens.body.copyWith(color: Tokens.inkSoft),
+            textAlign: TextAlign.center,
+          ),
+          if (filtered) ...[
+            const SizedBox(height: Tokens.s4),
+            OutlinedButton(onPressed: onClear, child: const Text('عرض الكل')),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _FullError extends StatelessWidget {
+  const _FullError({required this.message, required this.onRetry});
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(Tokens.s6),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const SizedBox(height: Tokens.s3),
-            Container(
-              width: 42,
-              height: 4,
-              decoration: BoxDecoration(color: Tokens.line, borderRadius: BorderRadius.circular(Tokens.rPill)),
-            ),
+            const ZcIconTile(icon: Icons.cloud_off_outlined, tone: IconTone.warning, size: 64, iconSize: 30),
             const SizedBox(height: Tokens.s4),
-            for (final a in actions)
-              ListTile(
-                leading: Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(color: Tokens.brandSoft, borderRadius: BorderRadius.circular(Tokens.rSm)),
-                  child: const Icon(Icons.play_arrow_rounded, color: Tokens.brand, size: 20),
-                ),
-                title: Text(a.label ?? a.action, style: Tokens.h3),
-                onTap: () {
-                  Navigator.of(sheetContext).pop();
-                  cubit.transition(trip.id, a.action);
-                },
-              ),
-            const SizedBox(height: Tokens.s3),
+            Text('تعذّر تحميل رحلاتك', style: Tokens.h2),
+            const SizedBox(height: Tokens.s2),
+            Text(message == 'network_unavailable' ? 'تأكد من الاتصال بالإنترنت ثم أعد المحاولة.' : message,
+                style: Tokens.body.copyWith(color: Tokens.inkSoft), textAlign: TextAlign.center),
+            const SizedBox(height: Tokens.s4),
+            FilledButton(onPressed: onRetry, child: const Text('إعادة المحاولة')),
           ],
         ),
       ),
