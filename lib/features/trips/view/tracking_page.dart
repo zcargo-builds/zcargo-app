@@ -222,7 +222,7 @@ class _TrackingView extends StatelessWidget {
     final stops = state.tracking?.stops ?? const <TripStop>[];
 
     // الشريط المرئي فوق اللوحة السفلية، حتى لا يقع المسار خلفها.
-    const mapPadding = EdgeInsets.fromLTRB(Tokens.s8, 104, Tokens.s8, 392);
+    const mapPadding = EdgeInsets.fromLTRB(64, 104, 64, 392);
     final here = LatLng(last.lat, last.lng);
     final points = trail.isEmpty ? <LatLng>[here] : trail;
 

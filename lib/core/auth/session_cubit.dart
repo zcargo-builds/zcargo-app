@@ -1,7 +1,9 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../api/api_client.dart';
 import '../api/api_exception.dart';
+import '../api/endpoints.dart';
 import 'auth_repository.dart';
 import 'token_store.dart';
 import 'user_role.dart';
@@ -32,6 +34,7 @@ final class SessionActive extends SessionState {
     required this.role,
     this.email,
     this.companyId,
+    this.companyName,
     this.permissions = const <String>{},
   });
 
@@ -39,6 +42,7 @@ final class SessionActive extends SessionState {
   final UserRole role;
   final String? email;
   final String? companyId;
+  final String? companyName;
   final Set<String> permissions;
 
   UserRole get effectiveRole => role.upgradeWith(permissions);
@@ -48,21 +52,43 @@ final class SessionActive extends SessionState {
         role: role,
         email: email,
         companyId: companyId,
+        companyName: companyName,
         permissions: permissions ?? this.permissions,
       );
 
   @override
-  List<Object?> get props => <Object?>[profileId, role, email, companyId, permissions];
+  List<Object?> get props =>
+      <Object?>[profileId, role, email, companyId, companyName, permissions];
 }
 
 class SessionCubit extends Cubit<SessionState> {
-  SessionCubit({required AuthRepository auth, required TokenStore tokens})
-      : _auth = auth,
+  SessionCubit({
+    required AuthRepository auth,
+    required TokenStore tokens,
+    ApiClient? api,
+  })  : _auth = auth,
         _tokens = tokens,
+        _api = api,
         super(const SessionLoading());
 
   final AuthRepository _auth;
   final TokenStore _tokens;
+  final ApiClient? _api;
+
+  /// اسم الشركة من /v1/company — يُعرض بدل معرّف الشركة في الملف الشخصي.
+  Future<String?> _companyName() async {
+    final api = _api;
+    if (api == null) return null;
+    final result = await api.getJson(Endpoints.company);
+    return result.fold((json) {
+      final company = json['company'];
+      if (company is Map) {
+        final name = company['name'];
+        if (name is String && name.isNotEmpty) return name;
+      }
+      return null;
+    }, (_) => null);
+  }
 
   Future<void> bootstrap() async {
     final restored = await _auth.restore();
@@ -75,6 +101,7 @@ class SessionCubit extends Cubit<SessionState> {
       role: restored.role,
       email: restored.email,
       companyId: restored.companyId,
+      companyName: restored.companyId == null ? null : await _companyName(),
     ));
   }
 
@@ -95,6 +122,7 @@ class SessionCubit extends Cubit<SessionState> {
       role: session.role,
       email: session.email,
       companyId: session.companyId,
+      companyName: session.companyId == null ? null : await _companyName(),
     ));
     return null;
   }

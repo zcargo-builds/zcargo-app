@@ -43,6 +43,7 @@ Future<void> setupLocator() async {
       () => SessionCubit(
         auth: locator<AuthRepository>(),
         tokens: locator<TokenStore>(),
+        api: locator<ApiClient>(),
       ),
     )
     ..registerLazySingleton<WalletRepository>(

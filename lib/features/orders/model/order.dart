@@ -11,6 +11,7 @@ class Order {
     this.cargoDescription,
     this.createdAt,
     this.tripId,
+    this.tripStatus,
     this.priceTotal,
     this.currency = 'EGP',
   });
@@ -24,12 +25,14 @@ class Order {
   final String? cargoDescription;
   final DateTime? createdAt;
   final String? tripId;
+  final String? tripStatus;
   final double? priceTotal;
   final String currency;
 
   factory Order.fromJson(Map<String, dynamic> json) {
     final pickup = _asMap(json['pickup']);
     final dropoff = _asMap(json['dropoff']);
+    final trip = _asMap(json['trip']);
     return Order(
       id: _str(json, ['id', 'order_id', 'orderId']) ?? '',
       status: _str(json, ['status', 'order_status']) ?? 'unknown',
@@ -41,7 +44,8 @@ class Order {
       weightKg: _num(json, ['weight_kg', 'weightKg']),
       cargoDescription: _str(json, ['cargo_description', 'cargoDescription']),
       createdAt: _date(json, ['created_at', 'createdAt']),
-      tripId: _str(json, ['trip_id', 'tripId', 'current_trip_id']),
+      tripId: _str(json, ['trip_id', 'tripId', 'current_trip_id']) ?? _str(trip, ['id']),
+      tripStatus: _str(json, ['trip_status', 'tripStatus']) ?? _str(trip, ['status']),
       priceTotal: _num(json, ['price_total', 'priceTotal', 'total', 'total_price']),
       currency: _str(json, ['currency']) ?? 'EGP',
     );

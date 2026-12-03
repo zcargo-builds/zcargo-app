@@ -71,7 +71,7 @@ class ProfilePage extends StatelessWidget {
             _tile(
               icon: Icons.business_outlined,
               title: l10n.company,
-              subtitle: session!.companyId!,
+              subtitle: session!.companyName ?? session.companyId!,
             ),
           if (session != null && session.permissions.isNotEmpty)
             _tile(
