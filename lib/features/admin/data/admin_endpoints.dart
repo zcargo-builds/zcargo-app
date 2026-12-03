@@ -14,10 +14,13 @@ class AdminEndpoints {
   static const String pricingRules = '/v1/pricing/rules';
   static const String accounts = '/v1/accounts';
   static const String cod = '/v1/cod';
+  static const String documents = '/v1/uploads';
 
   static String tripAssign(String tripId) => '/v1/trips/$tripId/assign';
   static String tripOverride(String tripId) => '/v1/admin/trips/$tripId/override';
   static String driverStatus(String driverId) => '/v1/admin/drivers/$driverId/status';
   static String accountStatus(String accountId) => '/v1/admin/accounts/$accountId/status';
   static String codSettle(String id) => '/v1/cod/$id/settle';
+  static String documentReview(String id) => '/v1/uploads/$id/review';
+  static String documentUrl(String id) => '/v1/uploads/$id/url';
 }

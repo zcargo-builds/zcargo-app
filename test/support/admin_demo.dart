@@ -1,9 +1,11 @@
+import 'package:zcargo_app/core/api/api_exception.dart';
 import 'package:zcargo_app/core/result/result.dart';
 import 'package:zcargo_app/features/admin/data/admin_repository.dart';
 import 'package:zcargo_app/features/admin/model/admin_account.dart';
 import 'package:zcargo_app/features/admin/model/admin_order.dart';
 import 'package:zcargo_app/features/admin/model/admin_summary.dart';
 import 'package:zcargo_app/features/admin/model/cod_collection.dart';
+import 'package:zcargo_app/features/admin/model/document.dart';
 import 'package:zcargo_app/features/admin/model/fleet.dart';
 
 /// بيانات اختبار فقط — ليست في مسار التطبيق ولا تُحمَّل معه.
@@ -279,6 +281,60 @@ class DemoAdminRepository implements AdminRepository {
   }) async {
     await _wait();
     return const Success<void>(null);
+  }
+
+  /// مستندان مستنيان قرار + واحد مرفوض، عشان شاشة المراجعة تتعرض في الاختبارات.
+  final List<AdminDocument> documentsSeed = [
+    AdminDocument(
+      id: 'doc-1',
+      kind: 'driver_document',
+      status: 'confirmed',
+      fileName: 'license.png',
+      docType: 'license',
+      createdAt: DateTime(2026, 12, 1, 9),
+    ),
+    AdminDocument(
+      id: 'doc-2',
+      kind: 'truck_document',
+      status: 'confirmed',
+      fileName: 'insurance.pdf',
+      docType: 'insurance',
+      createdAt: DateTime(2026, 12, 2, 10),
+    ),
+    AdminDocument(
+      id: 'doc-3',
+      kind: 'driver_document',
+      status: 'rejected',
+      fileName: 'permit.png',
+      docType: 'permit',
+      reviewNote: 'الصورة غير واضحة',
+      createdAt: DateTime(2026, 11, 28, 8),
+      reviewedAt: DateTime(2026, 11, 29, 8),
+    ),
+  ];
+
+  @override
+  Future<Result<List<AdminDocument>>> documents({String? status}) async {
+    await _wait();
+    final rows = status == null
+        ? documentsSeed
+        : documentsSeed.where((d) => d.status == status).toList(growable: false);
+    return Success(rows);
+  }
+
+  @override
+  Future<Result<void>> reviewDocument(String documentId, {required bool accept, String? note}) async {
+    await _wait();
+    final index = documentsSeed.indexWhere((d) => d.id == documentId);
+    if (index < 0) return Err(ApiException(code: 'file_not_found', message: 'file_not_found', statusCode: 404));
+    documentsSeed[index] = documentsSeed[index].withReview(accept ? 'confirmed' : 'rejected', note: note);
+    return const Success(null);
+  }
+
+  @override
+  Future<Result<String>> documentUrl(String documentId) async {
+    await _wait();
+    return Success('https://files.test/$documentId');
   }
 
   @override

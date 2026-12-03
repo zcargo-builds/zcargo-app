@@ -5,6 +5,7 @@ import '../model/admin_account.dart';
 import '../model/admin_order.dart';
 import '../model/admin_summary.dart';
 import '../model/cod_collection.dart';
+import '../model/document.dart';
 import '../model/fleet.dart';
 import 'admin_endpoints.dart';
 
@@ -39,6 +40,15 @@ abstract class AdminRepository {
     required String reason,
   });
   Future<Result<void>> settleCod(String collectionId);
+
+  /// مستندات السواقين/الشاحنات. [status] يفلتر على حالة الملف في الخادم.
+  Future<Result<List<AdminDocument>>> documents({String? status});
+
+  /// قرار مشغّل على مستند: قبول أو رفض مع سبب.
+  Future<Result<void>> reviewDocument(String documentId, {required bool accept, String? note});
+
+  /// رابط قراءة موقّت لعرض المستند نفسه.
+  Future<Result<String>> documentUrl(String documentId);
 }
 
 class ApiAdminRepository implements AdminRepository {
@@ -238,6 +248,41 @@ class ApiAdminRepository implements AdminRepository {
       (_) => const Success<void>(null),
       (error) => Err<void>(error),
     );
+  }
+
+  @override
+  Future<Result<List<AdminDocument>>> documents({String? status}) async {
+    final result = await _api.getJson(AdminEndpoints.documents, query: {
+      if (status != null) 'status': status,
+    });
+    return result.fold(
+      (json) => Success(asList(json, ['files']).map(AdminDocument.fromJson).toList(growable: false)),
+      (error) => Err<List<AdminDocument>>(error),
+    );
+  }
+
+  @override
+  Future<Result<void>> reviewDocument(String documentId, {required bool accept, String? note}) async {
+    final result = await _api.postJson(
+      AdminEndpoints.documentReview(documentId),
+      body: {
+        'decision': accept ? 'accepted' : 'rejected',
+        if (note != null && note.trim().isNotEmpty) 'note': note.trim(),
+      },
+    );
+    return switch (result) {
+      Success() => const Success(null),
+      Err(error: final e) => Err<void>(e),
+    };
+  }
+
+  @override
+  Future<Result<String>> documentUrl(String documentId) async {
+    final result = await _api.getJson(AdminEndpoints.documentUrl(documentId));
+    return switch (result) {
+      Success(value: final v) => Success('${v['url'] ?? ''}'),
+      Err(error: final e) => Err<String>(e),
+    };
   }
 
   @override

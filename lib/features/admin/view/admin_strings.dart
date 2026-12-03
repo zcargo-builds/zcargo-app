@@ -63,6 +63,7 @@ class AdminStrings {
   static const String trucks = 'الشاحنات';
   static const String drivers = 'السائقون';
   static const String truckClasses = 'فئات الشاحنات';
+  static const String documents = 'المستندات';
   static const String utilisation = 'التشغيل';
   static const String revenue = 'الإيراد';
   static const String onTime = 'الالتزام بالموعد';

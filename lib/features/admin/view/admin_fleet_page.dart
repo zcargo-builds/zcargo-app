@@ -7,6 +7,7 @@ import '../../../core/widgets/icon_tile.dart';
 import '../../../core/widgets/stat_strip.dart';
 import '../../../core/widgets/state_strip.dart';
 import '../cubit/admin_fleet_cubit.dart';
+import '../model/document.dart';
 import '../model/fleet.dart';
 import 'admin_format.dart';
 import 'admin_reason_dialog.dart';
@@ -26,7 +27,7 @@ class AdminFleetPage extends StatelessWidget {
   }
 }
 
-enum _FleetTab { trucks, drivers, types }
+enum _FleetTab { trucks, drivers, types, documents }
 
 class _FleetView extends StatefulWidget {
   const _FleetView();
@@ -107,6 +108,7 @@ class _FleetViewState extends State<_FleetView> {
                         _FleetTab.trucks => _TrucksTab(state: state),
                         _FleetTab.drivers => _DriversTab(state: state),
                         _FleetTab.types => _TypesTab(state: state),
+                        _FleetTab.documents => _DocumentsTab(state: state),
                       },
                     ],
                   ),
@@ -132,6 +134,7 @@ class _Tabs extends StatelessWidget {
       (_FleetTab.trucks, AdminStrings.trucks),
       (_FleetTab.drivers, AdminStrings.drivers),
       (_FleetTab.types, AdminStrings.truckClasses),
+      (_FleetTab.documents, AdminStrings.documents),
     ];
     return Container(
       padding: const EdgeInsets.all(4),
@@ -537,6 +540,111 @@ class _TypeCard extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// المستندات: كل مستند سائق/شاحنة اترفع ولسه محتاج قرار مشغّل.
+class _DocumentsTab extends StatelessWidget {
+  const _DocumentsTab({required this.state});
+
+  final AdminFleetState state;
+
+  Future<void> _decide(BuildContext context, AdminDocument document, {required bool accept}) async {
+    final cubit = context.read<AdminFleetCubit>();
+    String? note;
+    if (!accept) {
+      note = await askAdminReason(
+        context,
+        title: 'رفض ${document.docTypeLabel}',
+        actionLabel: 'رفض المستند',
+      );
+      if (note == null) return;
+    }
+    final error = await cubit.reviewDocument(document, accept: accept, note: note);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(error == null
+          ? (accept ? 'تم قبول المستند' : 'تم رفض المستند')
+          : 'تعذر حفظ القرار (${error.code})'),
+    ));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final awaiting = state.awaitingReview;
+    if (awaiting.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: Tokens.s6),
+        child: EmptyState(
+          icon: Icons.verified_outlined,
+          title: 'مفيش مستندات مستنية مراجعة',
+          subtitle: 'أي مستند جديد يرفعه السواق هيظهر هنا لحد ما تقبله أو ترفضه',
+        ),
+      );
+    }
+    return Column(
+      children: [
+        for (final document in awaiting)
+          Padding(
+            padding: const EdgeInsets.only(bottom: Tokens.s3),
+            child: Container(
+              padding: Tokens.cardPadding,
+              decoration: BoxDecoration(
+                color: Tokens.surface,
+                borderRadius: BorderRadius.circular(Tokens.rLg),
+                border: Border.all(color: Tokens.line),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      ZcIconTile(
+                        icon: document.kind == 'truck_document'
+                            ? Icons.local_shipping_outlined
+                            : Icons.badge_outlined,
+                        tone: IconTone.neutral,
+                      ),
+                      const SizedBox(width: Tokens.s3),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(document.docTypeLabel, style: Tokens.h3),
+                            Text(
+                              '${document.kindLabel} · ${document.fileName ?? '—'}',
+                              style: Tokens.caption.copyWith(color: Tokens.inkSoft),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: Tokens.s3),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: () => _decide(context, document, accept: false),
+                          child: const Text('رفض'),
+                        ),
+                      ),
+                      const SizedBox(width: Tokens.s2),
+                      Expanded(
+                        child: FilledButton(
+                          onPressed: () => _decide(context, document, accept: true),
+                          child: const Text('قبول'),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+      ],
     );
   }
 }
