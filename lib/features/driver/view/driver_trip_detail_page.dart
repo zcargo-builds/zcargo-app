@@ -1,8 +1,12 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 
 import '../../../core/api/api_exception.dart';
+import '../../../core/api/uploads_api.dart';
+import '../../../core/result/result.dart';
 import '../../../core/di/locator.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/icon_tile.dart';
@@ -25,6 +29,7 @@ import 'driver_sheets.dart';
 import 'location_sharing_card.dart';
 import 'driver_widgets.dart';
 import '../../uploads/view/upload_cards.dart';
+import '../../uploads/view/upload_widgets.dart';
 import '../../trips/view/tracking_page.dart';
 
 DriverCodRepository _codRepo() => GetIt.I.isRegistered<DriverCodRepository>()
@@ -46,7 +51,7 @@ class _DriverTripDetailPageState extends State<DriverTripDetailPage> {
   String? _banner;
 
   late final OfflineQueue _queue = OfflineQueue(storage: SecureQueueStorage());
-  late final DriverActionSync _sync = DriverActionSync(locator<ApiClient>(), _queue);
+  late final DriverActionSync _sync = DriverActionSync(locator<ApiClient>(), _queue, uploader: _uploadProof);
   int _pending = 0;
   bool _syncing = false;
   String? _battery;
@@ -56,6 +61,28 @@ class _DriverTripDetailPageState extends State<DriverTripDetailPage> {
     super.initState();
     _syncPending();
     _checkBattery();
+  }
+
+  /// يرفع صورة إثبات محفوظة على الجهاز عبر presign ثم PUT ثم confirm.
+  Future<Result<String>> _uploadProof(QueuedAttachment attachment) async {
+    try {
+      final bytes = await File(attachment.localPath).readAsBytes();
+      if (bytes.isEmpty) {
+        return const Err(ApiException(code: 'file_missing', message: 'file_missing'));
+      }
+      return await locator<UploadsApi>().upload(
+        kind: UploadKind.pickupPhoto,
+        contentType: attachment.contentType,
+        bytes: bytes,
+        fileName: attachment.fileName,
+        tripId: attachment.tripId,
+      );
+    } on FileSystemException {
+      return const Err(ApiException(code: 'file_missing', message: 'file_missing'));
+    } on UnsupportedError {
+      // المنصة دي ما عندهاش ملفات محلية (ويب) — الصورة تفضل مستنية.
+      return const Err(ApiException(code: 'file_missing', message: 'file_missing'));
+    }
   }
 
   /// تحذير بطارية منخفضة قبل ما التطبيق يقفل في نص الرحلة.
@@ -336,9 +363,27 @@ class _DriverTripDetailPageState extends State<DriverTripDetailPage> {
   Future<void> _advance(BuildContext context, DriverTrip trip, String to) async {
     final cubit = context.read<DriverTripsCubit>();
     String? note;
+    QueuedAttachment? proof;
     if (to == 'delivered') {
-      note = await showDeliveryProofSheet(context, reference: trip.orderReference);
-      if (note == null) return;
+      final result = await showDeliveryProofSheet(context, reference: trip.orderReference);
+      if (result == null) return;
+      note = result.note;
+      final path = result.photoPath;
+      if (path != null) {
+        proof = QueuedAttachment(
+          kind: 'pickup_photo',
+          contentType: mimeForFileName(result.photoName ?? path),
+          sizeBytes: result.photoBytes,
+          localPath: path,
+          fileName: result.photoName,
+          tripId: trip.id,
+        );
+      }
+    }
+    if (proof != null) {
+      // الصورة لازم تترفع قبل الانتقال، فالطابور هو المسار الوحيد اللي يضمن الترتيب.
+      await _queueOffline(trip.id, to, note, proof: proof);
+      return;
     }
     final err = await cubit.advance(trip.id, to, note: note);
     if (!mounted) return;
@@ -350,9 +395,9 @@ class _DriverTripDetailPageState extends State<DriverTripDetailPage> {
   }
 
   /// الشبكة قطعت في نص الإجراء: نسجله على الجهاز بدل ما السواق يضيع الشغل.
-  Future<void> _queueOffline(String tripId, String to, String? note) async {
+  Future<void> _queueOffline(String tripId, String to, String? note, {QueuedAttachment? proof}) async {
     try {
-      await _sync.enqueueTransition(tripId, to, note: note);
+      await _sync.enqueueTransition(tripId, to, note: note, proof: proof);
     } catch (_) {
       if (!mounted) return;
       setState(() => _banner = 'الشبكة مقطوعة وتعذر تسجيل الإجراء على الجهاز. جرّب تاني.');
@@ -361,8 +406,12 @@ class _DriverTripDetailPageState extends State<DriverTripDetailPage> {
     if (!mounted) return;
     setState(() {
       _pending = _pending + 1;
-      _banner = 'الشبكة مقطوعة. سجّلنا "$to" على الجهاز وهيتنفذ لما الشبكة ترجع.';
+      _banner = proof == null
+          ? 'الشبكة مقطوعة. سجّلنا "$to" على الجهاز وهيتنفذ لما الشبكة ترجع.'
+          : 'الشبكة مقطوعة. سجّلنا "$to" وصورة التسليم على الجهاز وهتتنفذ لما الشبكة ترجع.';
     });
+    // نحاول الإرسال على طول: لو الشبكة رجعت خلاص، الصورة تترفع والانتقال يتم.
+    await _syncPending();
   }
 
   Future<void> _fail(BuildContext context, DriverTrip trip) async {

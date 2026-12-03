@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/icon_tile.dart';
@@ -32,10 +33,20 @@ class _Grip extends StatelessWidget {
       );
 }
 
-/// إثبات التسليم: اسم المستلم وملاحظة. يرجع نصاً يُرسل كملاحظة للانتقال إلى delivered.
-/// الصورة غير مربوطة بعد: الباكند ما عنده مسار رفع صور (انظر تقرير الفروقات).
-Future<String?> showDeliveryProofSheet(BuildContext context, {String? reference}) =>
-    _sheet<String>(context, DeliveryProofSheet(reference: reference));
+/// نتيجة شيت إثبات التسليم: نص الملاحظة، وصورة التسليم لو اتالتقطت
+/// (بتفضل على الجهاز لحد ما تترفع).
+class DeliveryProof {
+  const DeliveryProof({required this.note, this.photoPath, this.photoName, this.photoBytes = 0});
+
+  final String note;
+  final String? photoPath;
+  final String? photoName;
+  final int photoBytes;
+}
+
+/// إثبات التسليم: اسم المستلم، ملاحظة، وصورة من كاميرا الجهاز.
+Future<DeliveryProof?> showDeliveryProofSheet(BuildContext context, {String? reference}) =>
+    _sheet<DeliveryProof>(context, DeliveryProofSheet(reference: reference));
 
 class DeliveryProofSheet extends StatefulWidget {
   const DeliveryProofSheet({this.reference, super.key});
@@ -49,6 +60,41 @@ class DeliveryProofSheet extends StatefulWidget {
 class _DeliveryProofSheetState extends State<DeliveryProofSheet> {
   final _name = TextEditingController();
   final _note = TextEditingController();
+  XFile? _photo;
+  bool _picking = false;
+
+  Future<void> _pickPhoto() async {
+    setState(() => _picking = true);
+    XFile? file;
+    try {
+      file = await ImagePicker().pickImage(source: ImageSource.camera, imageQuality: 85, maxWidth: 2048);
+    } catch (_) {
+      file = null;
+    }
+    if (!mounted) return;
+    setState(() {
+      _picking = false;
+      if (file != null) _photo = file;
+    });
+  }
+
+  Future<void> _confirm() async {
+    final extra = _note.text.trim();
+    final note = 'تسليم لـ ${_name.text.trim()}${extra.isEmpty ? '' : ' - $extra'}';
+    final photo = _photo;
+    if (photo == null) {
+      Navigator.of(context).pop(DeliveryProof(note: note));
+      return;
+    }
+    var size = 0;
+    try {
+      size = await photo.length();
+    } catch (_) {
+      size = 0;
+    }
+    if (!mounted) return;
+    Navigator.of(context).pop(DeliveryProof(note: note, photoPath: photo.path, photoName: photo.name, photoBytes: size));
+  }
 
   @override
   void dispose() {
@@ -97,22 +143,37 @@ class _DeliveryProofSheetState extends State<DeliveryProofSheet> {
             decoration: const InputDecoration(labelText: 'ملاحظة (اختياري)', prefixIcon: Icon(Icons.notes_outlined)),
           ),
           const SizedBox(height: Tokens.s3),
-          const ZcStateStrip(
-            title: 'صورة التسليم',
-            message: 'رفع الصور غير متاح بعد في الخادم. يُسجَّل اسم المستلم والملاحظة مع الرحلة.',
-            icon: Icons.photo_camera_outlined,
-            tone: IconTone.neutral,
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: _picking ? null : _pickPhoto,
+                  icon: Icon(_photo == null ? Icons.photo_camera_outlined : Icons.check_circle_outline, size: 18),
+                  label: Text(
+                    _picking
+                        ? 'بنفتح الكاميرا...'
+                        : _photo == null
+                            ? 'التقط صورة التسليم'
+                            : 'صورة اتالتقطت — غيّرها',
+                  ),
+                ),
+              ),
+            ],
           ),
+          if (_photo != null) ...[
+            const SizedBox(height: Tokens.s2),
+            Text(
+              _photo!.name,
+              style: Tokens.caption.copyWith(color: Tokens.inkSoft),
+              textDirection: TextDirection.ltr,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
           const SizedBox(height: Tokens.s4),
           SizedBox(
             width: double.infinity,
             child: FilledButton(
-              onPressed: ready
-                  ? () {
-                      final extra = _note.text.trim();
-                      Navigator.of(context).pop('تسليم لـ ${_name.text.trim()}${extra.isEmpty ? '' : ' - $extra'}');
-                    }
-                  : null,
+              onPressed: ready ? _confirm : null,
               child: const Text('تأكيد التسليم'),
             ),
           ),
