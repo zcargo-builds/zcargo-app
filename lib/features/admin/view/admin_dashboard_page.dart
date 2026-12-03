@@ -10,6 +10,7 @@ import '../../../core/widgets/state_strip.dart';
 import '../cubit/admin_dashboard_cubit.dart';
 import '../model/admin_summary.dart';
 import 'admin_format.dart';
+import 'admin_rbac_page.dart';
 import 'admin_scope.dart';
 import 'admin_strings.dart';
 
@@ -673,6 +674,16 @@ class _QuickTools extends StatelessWidget {
           title: AdminStrings.money,
           subtitle: 'تحصيلات COD، النقص، والتسوية',
           onTap: onOpenMoney,
+        ),
+        const SizedBox(height: Tokens.s2),
+        _row(
+          icon: Icons.shield_outlined,
+          tone: IconTone.neutral,
+          title: 'الأدوار والصلاحيات',
+          subtitle: 'مين عنده أي دور، ومنح أو سحب دور بسبب مكتوب',
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const AdminRbacPage()),
+          ),
         ),
       ],
     );

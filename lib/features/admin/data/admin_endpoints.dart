@@ -15,6 +15,10 @@ class AdminEndpoints {
   static const String accounts = '/v1/accounts';
   static const String cod = '/v1/cod';
   static const String documents = '/v1/uploads';
+  static const String rbacRoles = '/v1/rbac/roles';
+  static const String rbacProfiles = '/v1/rbac/profiles';
+  static const String rbacGrants = '/v1/rbac/grants';
+  static const String rbacRevoke = '/v1/rbac/grants/revoke';
 
   static String tripAssign(String tripId) => '/v1/trips/$tripId/assign';
   static String tripOverride(String tripId) => '/v1/admin/trips/$tripId/override';
@@ -23,4 +27,5 @@ class AdminEndpoints {
   static String codSettle(String id) => '/v1/cod/$id/settle';
   static String documentReview(String id) => '/v1/uploads/$id/review';
   static String documentUrl(String id) => '/v1/uploads/$id/url';
+  static String rbacGrantsOf(String profileId) => '/v1/rbac/grants/$profileId';
 }

@@ -6,6 +6,7 @@ import '../model/admin_order.dart';
 import '../model/admin_summary.dart';
 import '../model/cod_collection.dart';
 import '../model/document.dart';
+import '../model/rbac.dart';
 import '../model/fleet.dart';
 import 'admin_endpoints.dart';
 
@@ -49,6 +50,30 @@ abstract class AdminRepository {
 
   /// رابط قراءة موقّت لعرض المستند نفسه.
   Future<Result<String>> documentUrl(String documentId);
+
+  /// كتالوج الأدوار.
+  Future<Result<List<RbacRole>>> rbacRoles();
+
+  /// الأشخاص اللي ممكن ياخدوا دوراً.
+  Future<Result<List<RbacProfile>>> rbacProfiles();
+
+  /// الأدوار الممنوحة لشخص.
+  Future<Result<List<RbacGrant>>> rbacGrants(String profileId);
+
+  /// منح دور لشخص بسبب إداري (الخادم يرفض بلا سبب).
+  Future<Result<void>> grantRole({
+    required String profileId,
+    required String roleCode,
+    String? companyId,
+    required String reason,
+  });
+
+  Future<Result<void>> revokeRole({
+    required String profileId,
+    required String roleCode,
+    String? companyId,
+    required String reason,
+  });
 }
 
 class ApiAdminRepository implements AdminRepository {
@@ -282,6 +307,71 @@ class ApiAdminRepository implements AdminRepository {
     return switch (result) {
       Success(value: final v) => Success('${v['url'] ?? ''}'),
       Err(error: final e) => Err<String>(e),
+    };
+  }
+
+  @override
+  Future<Result<List<RbacRole>>> rbacRoles() async {
+    final result = await _api.getJson(AdminEndpoints.rbacRoles);
+    return result.fold(
+      (json) => Success(asList(json, ['roles']).map(RbacRole.fromJson).toList(growable: false)),
+      (error) => Err<List<RbacRole>>(error),
+    );
+  }
+
+  @override
+  Future<Result<List<RbacProfile>>> rbacProfiles() async {
+    final result = await _api.getJson(AdminEndpoints.rbacProfiles);
+    return result.fold(
+      (json) => Success(asList(json, ['profiles']).map(RbacProfile.fromJson).toList(growable: false)),
+      (error) => Err<List<RbacProfile>>(error),
+    );
+  }
+
+  @override
+  Future<Result<List<RbacGrant>>> rbacGrants(String profileId) async {
+    final result = await _api.getJson(AdminEndpoints.rbacGrantsOf(profileId));
+    return result.fold(
+      (json) => Success(asList(json, ['grants']).map(RbacGrant.fromJson).toList(growable: false)),
+      (error) => Err<List<RbacGrant>>(error),
+    );
+  }
+
+  @override
+  Future<Result<void>> grantRole({
+    required String profileId,
+    required String roleCode,
+    String? companyId,
+    required String reason,
+  }) async {
+    final result = await _api.postJson(AdminEndpoints.rbacGrants, body: {
+      'profileId': profileId,
+      'roleCode': roleCode,
+      if (companyId != null) 'companyId': companyId,
+      'reason': reason,
+    });
+    return switch (result) {
+      Success() => const Success(null),
+      Err(error: final e) => Err<void>(e),
+    };
+  }
+
+  @override
+  Future<Result<void>> revokeRole({
+    required String profileId,
+    required String roleCode,
+    String? companyId,
+    required String reason,
+  }) async {
+    final result = await _api.postJson(AdminEndpoints.rbacRevoke, body: {
+      'profileId': profileId,
+      'roleCode': roleCode,
+      if (companyId != null) 'companyId': companyId,
+      'reason': reason,
+    });
+    return switch (result) {
+      Success() => const Success(null),
+      Err(error: final e) => Err<void>(e),
     };
   }
 

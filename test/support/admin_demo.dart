@@ -6,6 +6,7 @@ import 'package:zcargo_app/features/admin/model/admin_order.dart';
 import 'package:zcargo_app/features/admin/model/admin_summary.dart';
 import 'package:zcargo_app/features/admin/model/cod_collection.dart';
 import 'package:zcargo_app/features/admin/model/document.dart';
+import 'package:zcargo_app/features/admin/model/rbac.dart';
 import 'package:zcargo_app/features/admin/model/fleet.dart';
 
 /// بيانات اختبار فقط — ليست في مسار التطبيق ولا تُحمَّل معه.
@@ -335,6 +336,59 @@ class DemoAdminRepository implements AdminRepository {
   Future<Result<String>> documentUrl(String documentId) async {
     await _wait();
     return Success('https://files.test/$documentId');
+  }
+
+  final List<RbacGrant> grantsSeed = [
+    RbacGrant(id: 'g1', roleCode: 'company_admin', companyId: 'c1'),
+  ];
+
+  @override
+  Future<Result<List<RbacRole>>> rbacRoles() async {
+    await _wait();
+    return const Success([
+      RbacRole(code: 'company_admin', nameAr: 'مدير شركة', scope: 'company'),
+      RbacRole(code: 'dispatcher', nameAr: 'موزّع', scope: 'company'),
+      RbacRole(code: 'finance_manager', nameAr: 'مدير مالي', scope: 'platform'),
+    ]);
+  }
+
+  @override
+  Future<Result<List<RbacProfile>>> rbacProfiles() async {
+    await _wait();
+    return const Success([
+      RbacProfile(id: 'p1', role: 'client', fullName: 'أحمد سمير', companyName: 'شركة النيل', companyId: 'c1'),
+      RbacProfile(id: 'p2', role: 'driver', fullName: 'محمود عبد الله', companyName: 'شركة النيل', companyId: 'c1'),
+    ]);
+  }
+
+  @override
+  Future<Result<List<RbacGrant>>> rbacGrants(String profileId) async {
+    await _wait();
+    return Success(profileId == 'p1' ? grantsSeed : const <RbacGrant>[]);
+  }
+
+  @override
+  Future<Result<void>> grantRole({
+    required String profileId,
+    required String roleCode,
+    String? companyId,
+    required String reason,
+  }) async {
+    await _wait();
+    grantsSeed.add(RbacGrant(id: 'g-${grantsSeed.length + 1}', roleCode: roleCode, companyId: companyId));
+    return const Success(null);
+  }
+
+  @override
+  Future<Result<void>> revokeRole({
+    required String profileId,
+    required String roleCode,
+    String? companyId,
+    required String reason,
+  }) async {
+    await _wait();
+    grantsSeed.removeWhere((g) => g.roleCode == roleCode);
+    return const Success(null);
   }
 
   @override
