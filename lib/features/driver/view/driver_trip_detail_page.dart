@@ -11,6 +11,7 @@ import '../../../core/widgets/route_line.dart';
 import '../../../core/widgets/stat_strip.dart';
 import '../../../core/widgets/state_strip.dart';
 import '../../../core/api/api_client.dart';
+import '../../../core/format/refs.dart';
 import '../cubit/driver_trips_cubit.dart';
 import '../data/driver_cod_repository.dart';
 import '../model/driver_photos.dart';
@@ -78,7 +79,7 @@ class _DriverTripDetailPageState extends State<DriverTripDetailPage> {
                               mainAxisSize: MainAxisSize.min,
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(trip.orderReference ?? trip.id,
+                                Text(trip.orderReference ?? shortRef(trip.id),
                                     style: Tokens.h1.copyWith(color: Colors.white),
                                     textDirection: TextDirection.ltr),
                                 if (trip.cargo != null)

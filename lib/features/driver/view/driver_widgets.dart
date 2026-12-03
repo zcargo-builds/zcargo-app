@@ -5,6 +5,7 @@ import '../../../core/widgets/icon_tile.dart';
 import '../../../core/widgets/route_line.dart';
 import '../../../core/widgets/stat_strip.dart';
 import '../../../core/widgets/status_badge.dart';
+import '../../../core/format/refs.dart';
 import '../model/driver_stage.dart';
 import '../model/driver_trip.dart';
 
@@ -115,7 +116,7 @@ class TripCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          trip.orderReference ?? trip.id,
+                          trip.orderReference ?? shortRef(trip.id),
                           style: Tokens.h3,
                           textDirection: TextDirection.ltr,
                           maxLines: 1,

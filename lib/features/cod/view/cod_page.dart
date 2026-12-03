@@ -9,6 +9,7 @@ import '../../../core/widgets/icon_tile.dart';
 import '../../../core/widgets/money_text.dart';
 import '../../../core/widgets/state_strip.dart';
 import '../../../core/widgets/status_badge.dart';
+import '../../../core/format/refs.dart';
 import '../../../l10n/app_localizations.dart';
 import '../cubit/cod_cubit.dart';
 import '../model/cod.dart';
@@ -297,7 +298,7 @@ class _CodCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  collection.orderReference ?? collection.id,
+                  collection.orderReference ?? shortRef(collection.id),
                   style: Tokens.h3,
                   textDirection: TextDirection.ltr,
                 ),

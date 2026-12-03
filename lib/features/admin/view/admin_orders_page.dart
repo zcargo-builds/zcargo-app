@@ -10,6 +10,7 @@ import 'admin_status_badge.dart';
 import '../cubit/admin_orders_cubit.dart';
 import '../model/admin_order.dart';
 import 'admin_format.dart';
+import '../../../core/format/refs.dart';
 import 'admin_order_sheet.dart';
 import 'admin_scope.dart';
 import 'admin_strings.dart';
@@ -367,7 +368,7 @@ class _OrderCard extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      order.reference ?? order.id,
+                      order.reference ?? shortRef(order.id),
                       textDirection: TextDirection.ltr,
                       style: Tokens.h3,
                     ),
@@ -473,7 +474,7 @@ class _CompactOrderCard extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Text(order.reference ?? order.id, textDirection: TextDirection.ltr, style: Tokens.h3),
+              Text(order.reference ?? shortRef(order.id), textDirection: TextDirection.ltr, style: Tokens.h3),
               const SizedBox(width: Tokens.s2),
               AdminStatusBadge(status: order.status),
               const SizedBox(width: Tokens.s2),

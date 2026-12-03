@@ -10,6 +10,7 @@ import 'admin_status_badge.dart';
 import '../cubit/admin_cod_cubit.dart';
 import '../model/cod_collection.dart';
 import 'admin_format.dart';
+import '../../../core/format/refs.dart';
 import 'admin_scope.dart';
 import 'admin_strings.dart';
 
@@ -255,7 +256,7 @@ class _CollectionCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      collection.tripId ?? collection.id,
+                      collection.tripId != null ? shortRef(collection.tripId!) : shortRef(collection.id),
                       textDirection: TextDirection.ltr,
                       style: Tokens.h3,
                     ),

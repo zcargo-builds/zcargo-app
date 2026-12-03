@@ -10,6 +10,7 @@ import '../data/admin_repository.dart';
 import '../model/admin_order.dart';
 import '../model/fleet.dart';
 import 'admin_format.dart';
+import '../../../core/format/refs.dart';
 import 'admin_scope.dart';
 import 'admin_strings.dart';
 
@@ -118,7 +119,7 @@ class _AdminOrderSheetState extends State<_AdminOrderSheet> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        order.reference ?? order.id,
+                        order.reference ?? shortRef(order.id),
                         textDirection: TextDirection.ltr,
                         style: Tokens.h1,
                       ),
