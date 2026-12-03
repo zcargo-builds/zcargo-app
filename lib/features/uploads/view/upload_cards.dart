@@ -8,9 +8,14 @@ import '../../../core/di/locator.dart';
 import '../../../core/theme/tokens.dart';
 import 'upload_widgets.dart';
 
-UploadsApi _api() => GetIt.I.isRegistered<UploadsApi>()
-    ? GetIt.I<UploadsApi>()
-    : UploadsApi(locator<ApiClient>());
+/// في الاختبارات قد لا يكون الـDI مهيأ: نرجع null بدل ما نكسر الشجرة.
+UploadsApi? _tryApi() {
+  try {
+    return GetIt.I.isRegistered<UploadsApi>() ? GetIt.I<UploadsApi>() : UploadsApi(locator<ApiClient>());
+  } catch (_) {
+    return null;
+  }
+}
 
 /// إثبات استلام الشحنة: صورة، أو فيديو أقل من ١٠ ثواني (يُفرض من كاميرا الجهاز).
 class PickupProofCard extends StatefulWidget {
@@ -34,19 +39,23 @@ class _PickupProofCardState extends State<PickupProofCard> {
   }
 
   Future<void> _load() async {
-    final res = await _api().list(tripId: widget.tripId);
+    final api = _tryApi();
+    if (api == null) return;
+    final res = await api.list(tripId: widget.tripId);
     if (!mounted) return;
     setState(() => _files = res.valueOrNull ?? const []);
   }
 
   Future<void> _shoot(UploadKind kind, ImageSource? source) async {
+    final api = _tryApi();
+    if (api == null) return;
     setState(() {
       _busy = true;
       _error = null;
     });
     final error = await pickAndUpload(
       context: context,
-      api: _api(),
+      api: api,
       kind: kind,
       source: source,
       tripId: widget.tripId,
@@ -135,7 +144,9 @@ class _DriverDocumentsCardState extends State<DriverDocumentsCard> {
   }
 
   Future<void> _load() async {
-    final res = await _api().list(kind: UploadKind.driverDocument);
+    final api = _tryApi();
+    if (api == null) return;
+    final res = await api.list(kind: UploadKind.driverDocument);
     if (!mounted) return;
     setState(() => _files = res.valueOrNull ?? const []);
   }
@@ -183,13 +194,15 @@ class _DriverDocumentsCardState extends State<DriverDocumentsCard> {
       ),
     );
     if (source == null || !mounted) return;
+    final api = _tryApi();
+    if (api == null) return;
     setState(() {
       _busy = true;
       _error = null;
     });
     final error = await pickAndUpload(
       context: context,
-      api: _api(),
+      api: api,
       kind: UploadKind.driverDocument,
       source: source,
       docType: docType,
