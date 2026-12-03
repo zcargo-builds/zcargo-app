@@ -80,7 +80,15 @@ class _OrdersViewState extends State<_OrdersView> {
         builder: (context, state) {
           final orders = state.orders;
           final active = orders.where((o) => o.status != 'delivered' && o.status != 'closed').length;
-          final inTransit = orders.where((o) => o.status == 'in_transit').length;
+          const onRoad = {
+            'assigned',
+            'at_pickup',
+            'loaded',
+            'in_transit',
+            'in_progress',
+            'at_dropoff',
+          };
+          final inTransit = orders.where((o) => onRoad.contains(o.status)).length;
           final done = orders.where((o) => o.status == 'delivered').length;
           final revenue = orders.fold<double>(0, (sum, o) => sum + (o.priceTotal ?? 0));
           final visible = _visible(orders);

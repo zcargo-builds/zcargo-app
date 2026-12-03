@@ -80,18 +80,23 @@ class SessionCubit extends Cubit<SessionState> {
 
   Future<ApiException?> signIn({required String email, required String password}) async {
     final result = await _auth.signIn(email: email, password: password);
-    return result.fold(
-      (session) {
-        emit(SessionActive(
-          profileId: session.profileId,
-          role: session.role,
-          email: session.email,
-          companyId: session.companyId,
-        ));
-        return null;
-      },
-      (error) => error,
+    final error = result.errorOrNull;
+    if (error != null) return error;
+    final session = result.valueOrNull;
+    if (session == null) return null;
+    // التوكينات تُحفظ قبل أي طلب API، وإلا صار كل طلب unauthorized.
+    await _tokens.save(
+      accessToken: session.accessToken,
+      refreshToken: session.refreshToken,
     );
+    if (isClosed) return null;
+    emit(SessionActive(
+      profileId: session.profileId,
+      role: session.role,
+      email: session.email,
+      companyId: session.companyId,
+    ));
+    return null;
   }
 
   Future<bool> refresh() async {
