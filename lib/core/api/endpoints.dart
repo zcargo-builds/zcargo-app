@@ -20,6 +20,7 @@ class Endpoints {
   static String tripAssign(String id) => '/v1/trips/$id/assign';
   static String tripTransition(String id) => '/v1/trips/$id/transition';
   static String tripTracking(String id) => '/v1/trips/$id/tracking';
+  static String tripRoute(String id) => '/v1/trips/$id/route';
   static String tripPositions(String id) => '/v1/trips/$id/positions';
   static String tripSettlementPreview(String id) => '/v1/trips/$id/settlement-preview';
   static String tripSettle(String id) => '/v1/trips/$id/settle';

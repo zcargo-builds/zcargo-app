@@ -45,5 +45,10 @@ void main() {
       expect(order.id, '');
       expect(order.status, 'unknown');
     });
+
+    test('parses price_amount, the column the backend actually sends', () {
+      final o = Order.fromJson({'id': 'o1', 'status': 'confirmed', 'price_amount': 12500});
+      expect(o.priceTotal, 12500);
+    });
   });
 }

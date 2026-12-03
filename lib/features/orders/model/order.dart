@@ -46,7 +46,7 @@ class Order {
       createdAt: _date(json, ['created_at', 'createdAt']),
       tripId: _str(json, ['trip_id', 'tripId', 'current_trip_id']) ?? _str(trip, ['id']),
       tripStatus: _str(json, ['trip_status', 'tripStatus']) ?? _str(trip, ['status']),
-      priceTotal: _num(json, ['price_total', 'priceTotal', 'total', 'total_price']),
+      priceTotal: _num(json, ['price_amount', 'priceAmount', 'price_total', 'priceTotal', 'total', 'total_price']),
       currency: _str(json, ['currency']) ?? 'EGP',
     );
   }

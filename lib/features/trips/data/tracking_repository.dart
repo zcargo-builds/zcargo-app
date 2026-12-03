@@ -6,6 +6,7 @@ import '../model/trip_tracking.dart';
 abstract class TrackingRepository {
   Future<Result<TripTracking>> tracking(String tripId);
   Future<Result<List<TripPosition>>> positions(String tripId, {int limit = 200});
+  Future<Result<TripRoute>> route(String tripId);
 }
 
 class ApiTrackingRepository implements TrackingRepository {
@@ -19,6 +20,15 @@ class ApiTrackingRepository implements TrackingRepository {
     return result.fold(
       (json) => Success(TripTracking.fromJson(json)),
       (error) => Err<TripTracking>(error),
+    );
+  }
+
+  @override
+  Future<Result<TripRoute>> route(String tripId) async {
+    final result = await _api.getJson(Endpoints.tripRoute(tripId));
+    return result.fold(
+      (json) => Success(TripRoute.fromJson(json)),
+      (error) => Err<TripRoute>(error),
     );
   }
 

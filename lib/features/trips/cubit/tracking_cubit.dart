@@ -13,6 +13,7 @@ class TrackingState extends Equatable {
     this.loading = true,
     this.tracking,
     this.positions = const <TripPosition>[],
+    this.route,
     this.error,
     this.updatedAt,
   });
@@ -20,6 +21,7 @@ class TrackingState extends Equatable {
   final bool loading;
   final TripTracking? tracking;
   final List<TripPosition> positions;
+  final TripRoute? route;
   final ApiException? error;
   final DateTime? updatedAt;
 
@@ -30,6 +32,7 @@ class TrackingState extends Equatable {
     bool? loading,
     TripTracking? tracking,
     List<TripPosition>? positions,
+    TripRoute? route,
     ApiException? error,
     bool clearError = false,
     DateTime? updatedAt,
@@ -38,12 +41,13 @@ class TrackingState extends Equatable {
         loading: loading ?? this.loading,
         tracking: tracking ?? this.tracking,
         positions: positions ?? this.positions,
+        route: route ?? this.route,
         error: clearError ? null : (error ?? this.error),
         updatedAt: updatedAt ?? this.updatedAt,
       );
 
   @override
-  List<Object?> get props => <Object?>[loading, tracking, positions, error, updatedAt];
+  List<Object?> get props => <Object?>[loading, tracking, positions, route, error, updatedAt];
 }
 
 /// يستطلع موقع الرحلة كل [pollInterval] ما دامت الشاشة مفتوحة فقط.
@@ -129,12 +133,14 @@ class TrackingCubit extends Cubit<TrackingState> {
     if (!silent) emit(state.copyWith(loading: true, clearError: true));
     final trackingResult = await _repository.tracking(_tripId);
     final positionsResult = await _repository.positions(_tripId);
+    final routeResult = await _repository.route(_tripId);
     if (isClosed) return;
     final error = trackingResult.errorOrNull ?? positionsResult.errorOrNull;
     emit(TrackingState(
       loading: false,
       tracking: trackingResult.valueOrNull ?? state.tracking,
       positions: positionsResult.valueOrNull ?? state.positions,
+      route: routeResult.valueOrNull ?? state.route,
       error: error,
       updatedAt: error == null ? _clock() : state.updatedAt,
     ));

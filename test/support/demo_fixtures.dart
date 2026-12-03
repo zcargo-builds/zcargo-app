@@ -66,6 +66,34 @@ class DemoData {
     const TripPosition(lat: 30.910, lng: 30.890, speedMps: 24),
   ];
 
+  static final TripRoute route = TripRoute(
+    planned: const RouteLeg(
+      points: [
+        TripPosition(lat: 30.760, lng: 30.680),
+        TripPosition(lat: 30.800, lng: 30.720),
+        TripPosition(lat: 30.850, lng: 30.800),
+        TripPosition(lat: 30.910, lng: 30.890),
+        TripPosition(lat: 30.960, lng: 30.950),
+      ],
+      distanceKm: 42.5,
+      durationMin: 55,
+    ),
+    remaining: const RouteLeg(
+      points: [
+        TripPosition(lat: 30.910, lng: 30.890),
+        TripPosition(lat: 30.935, lng: 30.920),
+        TripPosition(lat: 30.960, lng: 30.950),
+      ],
+      distanceKm: 9.8,
+      durationMin: 14,
+    ),
+    trail: const [
+      TripPosition(lat: 30.760, lng: 30.680),
+      TripPosition(lat: 30.820, lng: 30.760),
+      TripPosition(lat: 30.910, lng: 30.890),
+    ],
+  );
+
   static final TripTracking tracking = TripTracking(
     tripId: 'trip-9001',
     status: 'in_transit',
@@ -170,6 +198,9 @@ class DemoTrackingRepository implements TrackingRepository {
   @override
   Future<Result<List<TripPosition>>> positions(String tripId, {int limit = 200}) async =>
       Success(DemoData.positions);
+
+  @override
+  Future<Result<TripRoute>> route(String tripId) async => Success(DemoData.route);
 }
 
 class DemoWalletRepository implements WalletRepository {

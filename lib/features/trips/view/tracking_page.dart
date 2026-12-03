@@ -159,10 +159,12 @@ class _TrackingView extends StatelessWidget {
                         child: ZcStatStrip(
                           stats: [
                             ZcStat(
-                              value: tracking?.distanceToNextStopKm == null
-                                  ? '—'
-                                  : '${tracking!.distanceToNextStopKm!.toStringAsFixed(1)} كم',
-                              label: l10n.distanceToNext,
+                              value: state.route?.remaining != null
+                                  ? '${state.route!.remaining!.distanceKm.toStringAsFixed(1)} كم'
+                                  : tracking?.distanceToNextStopKm == null
+                                      ? '—'
+                                      : '${tracking!.distanceToNextStopKm!.toStringAsFixed(1)} كم',
+                              label: state.route?.remaining != null ? 'المتبقي على الطريق' : l10n.distanceToNext,
                               icon: Icons.route_outlined,
                             ),
                             ZcStat(
@@ -172,11 +174,18 @@ class _TrackingView extends StatelessWidget {
                               label: 'السرعة',
                               icon: Icons.speed_outlined,
                             ),
-                            ZcStat(
-                              value: '${tracking?.stops.length ?? 0}',
-                              label: 'محطات',
-                              icon: Icons.place_outlined,
-                            ),
+                            if (state.route?.remaining != null)
+                              ZcStat(
+                                value: _eta(state.route!.remaining!.durationMin),
+                                label: 'الوصول المتوقع',
+                                icon: Icons.schedule_outlined,
+                              )
+                            else
+                              ZcStat(
+                                value: '${tracking?.stops.length ?? 0}',
+                                label: 'محطات',
+                                icon: Icons.place_outlined,
+                              ),
                           ],
                         ),
                       ),
@@ -215,7 +224,16 @@ class _TrackingView extends StatelessWidget {
 
   Widget _mapSurface(TrackingState state) {
     final last = state.lastPosition!;
-    final trail = state.positions
+    final route = state.route;
+    final trail = (route?.trail.isNotEmpty == true ? route!.trail : state.positions)
+        .map((p) => LatLng(p.lat, p.lng))
+        .where((p) => p.latitude != 0 && p.longitude != 0)
+        .toList(growable: false);
+    final planned = (route?.planned?.points ?? const <TripPosition>[])
+        .map((p) => LatLng(p.lat, p.lng))
+        .where((p) => p.latitude != 0 && p.longitude != 0)
+        .toList(growable: false);
+    final remaining = (route?.remaining?.points ?? const <TripPosition>[])
         .map((p) => LatLng(p.lat, p.lng))
         .where((p) => p.latitude != 0 && p.longitude != 0)
         .toList(growable: false);
@@ -224,14 +242,16 @@ class _TrackingView extends StatelessWidget {
     // الشريط المرئي فوق اللوحة السفلية، حتى لا يقع المسار خلفها.
     const mapPadding = EdgeInsets.fromLTRB(64, 104, 64, 392);
     final here = LatLng(last.lat, last.lng);
-    final points = trail.isEmpty ? <LatLng>[here] : trail;
+    final fitPoints = planned.isNotEmpty
+        ? planned
+        : (trail.isEmpty ? <LatLng>[here] : trail);
 
     return FlutterMap(
       options: MapOptions(
         initialCenter: here,
         initialZoom: 11,
-        initialCameraFit: points.length > 1
-            ? CameraFit.coordinates(coordinates: points, padding: mapPadding)
+        initialCameraFit: fitPoints.length > 1
+            ? CameraFit.coordinates(coordinates: fitPoints, padding: mapPadding)
             : null,
         backgroundColor: const Color(0xFFEDF1F6),
         interactionOptions: const InteractionOptions(flags: InteractiveFlag.none),
@@ -265,10 +285,22 @@ class _TrackingView extends StatelessWidget {
                 ),
             ],
           ),
+        if (planned.length > 1)
+          PolylineLayer(
+            polylines: [
+              Polyline(points: planned, strokeWidth: 4, color: Tokens.inkFaint.withValues(alpha: 0.55)),
+            ],
+          ),
         if (trail.length > 1)
           PolylineLayer(
             polylines: [
-              Polyline(points: trail, strokeWidth: 5, color: Tokens.brand),
+              Polyline(points: trail, strokeWidth: 5, color: Tokens.success),
+            ],
+          ),
+        if (remaining.length > 1)
+          PolylineLayer(
+            polylines: [
+              Polyline(points: remaining, strokeWidth: 5, color: Tokens.brand),
             ],
           ),
         MarkerLayer(
@@ -304,6 +336,12 @@ class _TrackingView extends StatelessWidget {
 
   static String _time(DateTime d) =>
       '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+
+  static String _eta(double durationMin) {
+    final m = durationMin.round();
+    if (m < 60) return '~$m د';
+    return '~${m ~/ 60} س ${m % 60} د';
+  }
 }
 
 class _StopDot extends StatelessWidget {
