@@ -8,6 +8,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../admin/view/admin_shell.dart';
 import '../../cod/view/cod_page.dart';
 import '../../driver/view/driver_trips_page.dart';
+import '../../client/view/client_home_page.dart';
 import '../../orders/view/orders_page.dart';
 import '../../profile/view/profile_page.dart';
 import '../../wallet/view/wallet_page.dart';
@@ -47,6 +48,7 @@ class _HomeShellState extends State<HomeShell> {
   }
 
   Widget _pageFor(PageIdentity page) => switch (page) {
+        PageIdentity.home => const ClientHomePage(),
         PageIdentity.orders || PageIdentity.dispatcherBoard => const OrdersPage(),
         PageIdentity.adminDashboard => const AdminSurface(),
         PageIdentity.driverTrips => const DriverTripsPage(),
@@ -59,6 +61,8 @@ class _HomeShellState extends State<HomeShell> {
   NavigationDestination _destinationFor(PageIdentity page) {
     final l10n = AppLocalizations.of(context);
     return switch (page) {
+      PageIdentity.home => const NavigationDestination(
+          icon: Icon(Icons.home_outlined), label: 'الرئيسية'),
       PageIdentity.orders => NavigationDestination(
           icon: const Icon(Icons.list_alt_outlined), label: l10n.orders),
       PageIdentity.wallet => NavigationDestination(

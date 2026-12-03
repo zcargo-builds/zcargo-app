@@ -1,0 +1,106 @@
+import '../../../core/api/api_client.dart';
+import '../../../core/api/endpoints.dart';
+import '../../../core/result/result.dart';
+import '../model/client_models.dart';
+
+/// كل نداءات سطح العميل الجديدة: العناوين، الإشعارات، الدعم، والملف.
+class ClientRepository {
+  ClientRepository(this._api);
+
+  final ApiClient _api;
+
+  Future<Result<List<SavedAddress>>> addresses() async {
+    final r = await _api.getJson(Endpoints.addresses);
+    return r.fold(
+      (json) => Success(_list(json['addresses'], SavedAddress.fromJson)),
+      (e) => Err<List<SavedAddress>>(e),
+    );
+  }
+
+  Future<Result<SavedAddress>> addAddress({
+    required String label,
+    required String address,
+    double? lat,
+    double? lng,
+    String? contactName,
+    String? contactPhone,
+    bool isDefault = false,
+  }) async {
+    final r = await _api.postJson(Endpoints.addresses, body: {
+      'label': label,
+      'address': address,
+      if (lat != null) 'lat': lat,
+      if (lng != null) 'lng': lng,
+      if (contactName != null) 'contactName': contactName,
+      if (contactPhone != null) 'contactPhone': contactPhone,
+      'isDefault': isDefault,
+    });
+    return r.fold(
+      (json) => Success(SavedAddress.fromJson(json)),
+      (e) => Err<SavedAddress>(e),
+    );
+  }
+
+  Future<Result<void>> deleteAddress(String id) async {
+    final r = await _api.deleteJson(Endpoints.address(id));
+    return r.fold((_) => const Success(null), (e) => Err<void>(e));
+  }
+
+  Future<Result<List<AppNotification>>> notifications() async {
+    final r = await _api.getJson(Endpoints.notifications);
+    return r.fold(
+      (json) => Success(_list(json['notifications'], AppNotification.fromJson)),
+      (e) => Err<List<AppNotification>>(e),
+    );
+  }
+
+  Future<Result<void>> markNotificationRead(String id) async {
+    final r = await _api.postJson(Endpoints.notificationRead(id), body: const {});
+    return r.fold((_) => const Success(null), (e) => Err<void>(e));
+  }
+
+  Future<Result<List<SupportTicket>>> tickets() async {
+    final r = await _api.getJson(Endpoints.supportTickets);
+    return r.fold(
+      (json) => Success(_list(json['tickets'], SupportTicket.fromJson)),
+      (e) => Err<List<SupportTicket>>(e),
+    );
+  }
+
+  Future<Result<SupportTicket>> createTicket({required String subject, required String body}) async {
+    final r = await _api.postJson(Endpoints.supportTickets, body: {'subject': subject, 'body': body});
+    return r.fold(
+      (json) => Success(SupportTicket.fromJson(json)),
+      (e) => Err<SupportTicket>(e),
+    );
+  }
+
+  Future<Result<ClientProfile>> profile() async {
+    final r = await _api.getJson(Endpoints.profile);
+    return r.fold(
+      (json) => Success(ClientProfile.fromJson(Map<String, dynamic>.from(json['profile'] as Map? ?? const {}))),
+      (e) => Err<ClientProfile>(e),
+    );
+  }
+
+  Future<Result<ClientProfile>> updateProfile({
+    String? fullName,
+    String? phone,
+    String? language,
+  }) async {
+    final r = await _api.putJson(Endpoints.profile, body: {
+      if (fullName != null) 'fullName': fullName,
+      if (phone != null) 'phone': phone,
+      if (language != null) 'language': language,
+    });
+    return r.fold(
+      (json) => Success(ClientProfile.fromJson(Map<String, dynamic>.from(json['profile'] as Map? ?? const {}))),
+      (e) => Err<ClientProfile>(e),
+    );
+  }
+
+  static List<T> _list<T>(dynamic raw, T Function(Map<String, dynamic>) parse) {
+    final list = raw is List ? raw : const <dynamic>[];
+    return list.whereType<Map>().map((e) => parse(Map<String, dynamic>.from(e))).toList(growable: false);
+  }
+}

@@ -2,6 +2,7 @@ import '../auth/user_role.dart';
 
 /// هويات الصفحات في التطبيق.
 enum PageIdentity {
+  home,
   orders,
   orderDetails,
   tracking,
@@ -18,7 +19,7 @@ class NavigationPolicy {
   const NavigationPolicy._();
 
   static const Map<UserRole, List<PageIdentity>> _tabs = {
-    UserRole.client: [PageIdentity.orders, PageIdentity.wallet, PageIdentity.profile],
+    UserRole.client: [PageIdentity.home, PageIdentity.orders, PageIdentity.wallet, PageIdentity.profile],
     UserRole.companyAdmin: [
       PageIdentity.orders,
       PageIdentity.wallet,
@@ -38,6 +39,7 @@ class NavigationPolicy {
   };
 
   static const Map<PageIdentity, Set<UserRole>> _allowed = {
+    PageIdentity.home: {UserRole.client},
     PageIdentity.orders: {
       UserRole.client,
       UserRole.companyAdmin,

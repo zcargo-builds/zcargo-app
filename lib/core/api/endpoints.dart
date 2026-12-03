@@ -52,7 +52,13 @@ class Endpoints {
   static String codSettle(String id) => '/v1/cod/$id/settle';
 
   static const String pricingQuote = '/v1/pricing/quote';
+  static const String addresses = '/v1/addresses';
+  static String address(String id) => '/v1/addresses/$id';
+  static const String notifications = '/v1/notifications';
+  static String notificationRead(String id) => '/v1/notifications/$id/read';
+  static const String supportTickets = '/v1/support/tickets';
+  static const String profile = '/v1/profile';
+
   static const String analyticsSummary = '/v1/analytics/summary';
-  static const String analyticsDaily = '/v1/analytics/daily';
   static const String financeOverview = '/v1/finance/overview';
 }

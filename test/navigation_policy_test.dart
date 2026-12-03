@@ -4,8 +4,9 @@ import 'package:zcargo_app/core/navigation/navigation_policy.dart';
 
 void main() {
   group('NavigationPolicy', () {
-    test('client lands on orders and cannot see admin pages', () {
-      expect(NavigationPolicy.homeFor(UserRole.client), PageIdentity.orders);
+    test('client lands on the home page and cannot see admin pages', () {
+      expect(NavigationPolicy.homeFor(UserRole.client), PageIdentity.home);
+      expect(NavigationPolicy.canAccess(UserRole.client, PageIdentity.home), isTrue);
       expect(NavigationPolicy.canAccess(UserRole.client, PageIdentity.orders), isTrue);
       expect(NavigationPolicy.canAccess(UserRole.client, PageIdentity.adminDashboard), isFalse);
     });

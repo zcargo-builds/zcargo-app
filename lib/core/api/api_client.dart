@@ -57,6 +57,16 @@ class ApiClient {
   }) =>
       _send(() => _dio.patch<dynamic>(path, data: body, options: _options(idempotencyKey)));
 
+  Future<Result<Map<String, dynamic>>> putJson(
+    String path, {
+    Object? body,
+    String? idempotencyKey,
+  }) =>
+      _send(() => _dio.put<dynamic>(path, data: body, options: _options(idempotencyKey)));
+
+  Future<Result<Map<String, dynamic>>> deleteJson(String path) =>
+      _send(() => _dio.delete<dynamic>(path));
+
   Options _options(String? idempotencyKey) => Options(
         headers: {
           if (idempotencyKey != null) 'Idempotency-Key': idempotencyKey,
