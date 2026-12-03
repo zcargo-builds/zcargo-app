@@ -1,6 +1,7 @@
 import 'package:get_it/get_it.dart';
 
 import '../api/api_client.dart';
+import '../api/uploads_api.dart';
 import '../auth/auth_repository.dart';
 import '../auth/session_cubit.dart';
 import '../auth/token_store.dart';
@@ -32,6 +33,9 @@ Future<void> setupLocator() async {
         tokenProvider: () => locator<TokenStore>().readAccessToken(),
         onUnauthorized: () => locator<AuthRepository>().refreshSession(),
       ),
+    )
+    ..registerLazySingleton<UploadsApi>(
+      () => UploadsApi(locator<ApiClient>()),
     )
     ..registerLazySingleton<OrdersRepository>(
       () => ApiOrdersRepository(locator<ApiClient>()),

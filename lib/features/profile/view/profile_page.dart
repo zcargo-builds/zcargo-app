@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/auth/session_cubit.dart';
+import '../../../core/auth/user_role.dart';
+import '../../uploads/view/upload_cards.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import 'app_guide_page.dart';
@@ -80,6 +82,26 @@ class ProfilePage extends StatelessWidget {
               subtitle: session.permissions.join(' · '),
               ltr: true,
             ),
+          if (session?.effectiveRole == UserRole.driver) ...[
+            const SizedBox(height: Tokens.s2),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(Tokens.s4),
+              decoration: BoxDecoration(
+                color: Tokens.surfaceMuted,
+                borderRadius: BorderRadius.circular(Tokens.rLg),
+                border: Border.all(color: Tokens.line),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('مستنداتي', style: Tokens.h3),
+                  const SizedBox(height: Tokens.s3),
+                  const DriverDocumentsCard(),
+                ],
+              ),
+            ),
+          ],
           _tile(icon: Icons.language_outlined, title: l10n.language, subtitle: l10n.arabic),
           _tile(icon: Icons.notifications_none_rounded, title: l10n.notifications, subtitle: l10n.notificationsOn),
           _tile(

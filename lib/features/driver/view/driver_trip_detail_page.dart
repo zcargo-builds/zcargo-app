@@ -18,6 +18,7 @@ import '../model/driver_stage.dart';
 import '../model/driver_trip.dart';
 import 'driver_sheets.dart';
 import 'driver_widgets.dart';
+import '../../uploads/view/upload_cards.dart';
 
 DriverCodRepository _codRepo() => GetIt.I.isRegistered<DriverCodRepository>()
     ? GetIt.I<DriverCodRepository>()
@@ -138,6 +139,8 @@ class _DriverTripDetailPageState extends State<DriverTripDetailPage> {
               ),
               if (!trip.isException)
                 _Card(title: 'مراحل الرحلة', child: StageStepper(status: trip.status)),
+              if (!trip.isException)
+                _Card(title: 'إثبات استلام الشحنة', child: PickupProofCard(tripId: trip.id)),
             ],
           ),
           bottomNavigationBar: _ActionBar(
