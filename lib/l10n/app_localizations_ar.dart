@@ -257,4 +257,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get confirm => 'تأكيد';
+
+  @override
+  String get details => 'التفاصيل';
 }

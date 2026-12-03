@@ -89,8 +89,6 @@ class _WalletView extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.account_balance_wallet_outlined, size: 18, color: Colors.white70),
-              const SizedBox(width: Tokens.s2),
               Text(l10n.available, style: Tokens.caption.copyWith(color: Colors.white70)),
               const Spacer(),
               Container(
@@ -107,6 +105,7 @@ class _WalletView extends StatelessWidget {
           MoneyText(
             amount: wallet.available,
             currency: wallet.currency,
+            color: Colors.white,
             style: Tokens.display.copyWith(color: Colors.white, fontSize: 32),
           ),
           const SizedBox(height: Tokens.s4),

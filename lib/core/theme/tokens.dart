@@ -55,7 +55,7 @@ class Tokens {
     BoxShadow(color: Color(0x0F1A202C), blurRadius: 16, offset: Offset(0, 4)),
   ];
   static const List<BoxShadow> shadowLifted = [
-    BoxShadow(color: Color(0x1A1A202C), blurRadius: 24, offset: Offset(0, 8)),
+    BoxShadow(color: Color(0x141A202C), blurRadius: 18, spreadRadius: -2, offset: Offset(0, 6)),
   ];
 
   static const String fontFamily = 'Cairo';

@@ -173,6 +173,7 @@ class OrderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Material(
       color: Tokens.surfaceMuted,
       borderRadius: BorderRadius.circular(Tokens.rLg),
@@ -223,8 +224,11 @@ class OrderCard extends StatelessWidget {
                   const Spacer(),
                   if (order.priceTotal != null)
                     MoneyText(amount: order.priceTotal!, style: Tokens.h3, color: Tokens.brandDeep),
-                  const SizedBox(width: Tokens.s1),
-                  const Icon(Icons.chevron_left, size: 18, color: Tokens.inkFaint),
+                  const SizedBox(width: Tokens.s2),
+                  Text(
+                    l10n.details,
+                    style: Tokens.caption.copyWith(color: Tokens.brand, fontWeight: FontWeight.w700),
+                  ),
                 ],
               ),
             ],

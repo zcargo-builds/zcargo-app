@@ -26,7 +26,7 @@ class MoneyText extends StatelessWidget {
     return Text(
       text,
       textDirection: TextDirection.ltr,
-      style: (style ?? Tokens.h3).copyWith(color: color ?? Tokens.ink),
+      style: (style ?? Tokens.h3).copyWith(color: color ?? (style?.color ?? Tokens.ink)),
     );
   }
 }

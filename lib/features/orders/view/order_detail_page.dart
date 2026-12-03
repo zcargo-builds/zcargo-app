@@ -96,6 +96,7 @@ class _OrderDetailView extends StatelessWidget {
                       MoneyText(
                         amount: order.priceTotal!,
                         currency: order.currency,
+                        color: Colors.white,
                         style: Tokens.display.copyWith(color: Colors.white, fontSize: 30),
                       )
                     else

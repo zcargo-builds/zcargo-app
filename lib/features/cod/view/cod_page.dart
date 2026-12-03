@@ -68,6 +68,7 @@ class _CodView extends StatelessWidget {
                       const SizedBox(height: Tokens.s1),
                       MoneyText(
                         amount: total,
+                        color: Colors.white,
                         style: Tokens.display.copyWith(color: Colors.white, fontSize: 30),
                       ),
                       const SizedBox(height: Tokens.s2),
