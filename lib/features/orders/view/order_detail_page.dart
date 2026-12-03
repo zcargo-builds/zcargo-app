@@ -2,8 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/di/locator.dart';
-import '../../../core/widgets/async_view.dart';
 import '../../../core/l10n/status_labels.dart';
+import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/hero_card.dart';
+import '../../../core/widgets/info_row.dart';
+import '../../../core/widgets/money_text.dart';
+import '../../../core/widgets/route_line.dart';
+import '../../../core/widgets/section_header.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../trips/view/tracking_page.dart';
 import '../cubit/order_detail_cubit.dart';
@@ -31,59 +37,130 @@ class _OrderDetailView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.orderDetails)),
+      appBar: AppBar(
+        title: Text(l10n.orderDetails),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_forward_rounded),
+          onPressed: () => Navigator.of(context).maybePop(),
+        ),
+      ),
       body: BlocBuilder<OrderDetailCubit, OrderDetailState>(
         builder: (context, state) {
-          return AsyncView(
-            loading: state.loading,
-            error: state.error,
-            onRetry: () => context.read<OrderDetailCubit>().load(),
-            child: state.order == null
-                ? const SizedBox.shrink()
-                : _body(context, state.order!, l10n),
+          if (state.loading && state.order == null) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (state.error != null && state.order == null) {
+            return EmptyState(
+              icon: Icons.cloud_off_rounded,
+              title: l10n.errorGeneric,
+              subtitle: state.error!.message,
+              actionLabel: l10n.retry,
+              onAction: () => context.read<OrderDetailCubit>().load(),
+            );
+          }
+          final order = state.order;
+          if (order == null) return const SizedBox.shrink();
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(Tokens.s4, Tokens.s2, Tokens.s4, Tokens.s8),
+            children: [
+              HeroCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            order.clientReference ?? order.id,
+                            style: Tokens.h2.copyWith(color: Colors.white),
+                            textDirection: TextDirection.ltr,
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.2),
+                            borderRadius: BorderRadius.circular(Tokens.rPill),
+                          ),
+                          child: Text(
+                            statusLabelAr(order.status),
+                            style: Tokens.caption.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: Tokens.s4),
+                    Text(l10n.orderValue, style: Tokens.caption.copyWith(color: Colors.white70)),
+                    const SizedBox(height: 2),
+                    if (order.priceTotal != null)
+                      MoneyText(
+                        amount: order.priceTotal!,
+                        currency: order.currency,
+                        style: Tokens.display.copyWith(color: Colors.white, fontSize: 30),
+                      )
+                    else
+                      Text(l10n.priceOnQuote, style: Tokens.h2.copyWith(color: Colors.white)),
+                  ],
+                ),
+              ),
+              const SizedBox(height: Tokens.s5),
+              SectionHeader(title: l10n.route),
+              Container(
+                padding: Tokens.cardPadding,
+                decoration: BoxDecoration(
+                  color: Tokens.surfaceMuted,
+                  borderRadius: BorderRadius.circular(Tokens.rLg),
+                  border: Border.all(color: Tokens.line),
+                ),
+                child: RouteLine(
+                  pickup: order.pickupAddress ?? '—',
+                  dropoff: order.dropoffAddress ?? '—',
+                ),
+              ),
+              const SizedBox(height: Tokens.s5),
+              SectionHeader(title: l10n.shipmentDetails),
+              Container(
+                padding: Tokens.cardPadding,
+                decoration: BoxDecoration(
+                  color: Tokens.surfaceMuted,
+                  borderRadius: BorderRadius.circular(Tokens.rLg),
+                  border: Border.all(color: Tokens.line),
+                ),
+                child: Column(
+                  children: [
+                    InfoRow(
+                      icon: Icons.scale_outlined,
+                      label: l10n.weight,
+                      value: order.weightKg == null ? '—' : '${order.weightKg!.toStringAsFixed(0)} كجم',
+                    ),
+                    const Divider(height: 20),
+                    InfoRow(
+                      icon: Icons.inventory_2_outlined,
+                      label: l10n.cargo,
+                      value: order.cargoDescription ?? '—',
+                    ),
+                    const Divider(height: 20),
+                    InfoRow(
+                      icon: Icons.confirmation_number_outlined,
+                      label: l10n.reference,
+                      value: order.clientReference ?? order.id,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: Tokens.s6),
+              if (order.tripId != null)
+                FilledButton.icon(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => TrackingPage(tripId: order.tripId!)),
+                  ),
+                  icon: const Icon(Icons.near_me_outlined, size: 20),
+                  label: Text(l10n.tracking),
+                ),
+            ],
           );
         },
       ),
     );
   }
-
-  Widget _body(BuildContext context, Order order, AppLocalizations l10n) {
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        Text(order.clientReference ?? order.id,
-            style: Theme.of(context).textTheme.titleLarge),
-        const SizedBox(height: 12),
-        _row(l10n.status, statusLabelAr(order.status)),
-        if (order.pickupAddress != null) _row(l10n.pickup, order.pickupAddress!),
-        if (order.dropoffAddress != null) _row(l10n.dropoff, order.dropoffAddress!),
-        if (order.weightKg != null) _row(l10n.weight, order.weightKg!.toStringAsFixed(0)),
-        if (order.cargoDescription != null) _row(l10n.cargo, order.cargoDescription!),
-        if (order.priceTotal != null)
-          _row(l10n.price, '${order.priceTotal!.toStringAsFixed(2)} ${order.currency}'),
-        const SizedBox(height: 20),
-        if (order.tripId != null)
-          FilledButton.icon(
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => TrackingPage(tripId: order.tripId!),
-              ),
-            ),
-            icon: const Icon(Icons.local_shipping_outlined),
-            label: Text(l10n.tracking),
-          ),
-      ],
-    );
-  }
-
-  Widget _row(String label, String value) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(width: 110, child: Text(label, style: const TextStyle(fontWeight: FontWeight.w600))),
-            Expanded(child: Text(value)),
-          ],
-        ),
-      );
 }

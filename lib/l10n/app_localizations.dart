@@ -421,6 +421,180 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'السعر'**
   String get price;
+
+  /// No description provided for @loginSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل دخولك لمتابعة شحناتك ومحفظتك'**
+  String get loginSubtitle;
+
+  /// No description provided for @invalidEmail.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل بريدًا صحيحًا'**
+  String get invalidEmail;
+
+  /// No description provided for @invalidPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة السر 6 أحرف على الأقل'**
+  String get invalidPassword;
+
+  /// No description provided for @secureLogin.
+  ///
+  /// In ar, this message translates to:
+  /// **'دخول آمن — لا نحفظ كلمة السر على الجهاز'**
+  String get secureLogin;
+
+  /// No description provided for @greeting.
+  ///
+  /// In ar, this message translates to:
+  /// **'أهلاً بك'**
+  String get greeting;
+
+  /// No description provided for @activeShipments.
+  ///
+  /// In ar, this message translates to:
+  /// **'شحنات نشطة'**
+  String get activeShipments;
+
+  /// No description provided for @shipmentUnit.
+  ///
+  /// In ar, this message translates to:
+  /// **'شحنة'**
+  String get shipmentUnit;
+
+  /// No description provided for @inTransit.
+  ///
+  /// In ar, this message translates to:
+  /// **'في الطريق'**
+  String get inTransit;
+
+  /// No description provided for @delivered.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم التسليم'**
+  String get delivered;
+
+  /// No description provided for @recentOrders.
+  ///
+  /// In ar, this message translates to:
+  /// **'أحدث الطلبات'**
+  String get recentOrders;
+
+  /// No description provided for @noOrdersHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنشئ طلبًا جديدًا ليظهر هنا'**
+  String get noOrdersHint;
+
+  /// No description provided for @orderValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيمة الطلب'**
+  String get orderValue;
+
+  /// No description provided for @priceOnQuote.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر عند التسعير'**
+  String get priceOnQuote;
+
+  /// No description provided for @route.
+  ///
+  /// In ar, this message translates to:
+  /// **'المسار'**
+  String get route;
+
+  /// No description provided for @shipmentDetails.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيانات الشحنة'**
+  String get shipmentDetails;
+
+  /// No description provided for @liveTracking.
+  ///
+  /// In ar, this message translates to:
+  /// **'تتبع مباشر'**
+  String get liveTracking;
+
+  /// No description provided for @distanceToNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'للمحطة القادمة'**
+  String get distanceToNext;
+
+  /// No description provided for @speed.
+  ///
+  /// In ar, this message translates to:
+  /// **'السرعة'**
+  String get speed;
+
+  /// No description provided for @openStreetMap.
+  ///
+  /// In ar, this message translates to:
+  /// **'OpenStreetMap'**
+  String get openStreetMap;
+
+  /// No description provided for @expectedToCollect.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتوقع تحصيله'**
+  String get expectedToCollect;
+
+  /// No description provided for @collectionUnit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحصيل'**
+  String get collectionUnit;
+
+  /// No description provided for @todayTrips.
+  ///
+  /// In ar, this message translates to:
+  /// **'رحلات اليوم'**
+  String get todayTrips;
+
+  /// No description provided for @myTrips.
+  ///
+  /// In ar, this message translates to:
+  /// **'رحلاتي'**
+  String get myTrips;
+
+  /// No description provided for @noActionAvailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد إجراء متاح'**
+  String get noActionAvailable;
+
+  /// No description provided for @language.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللغة'**
+  String get language;
+
+  /// No description provided for @arabic.
+  ///
+  /// In ar, this message translates to:
+  /// **'العربية'**
+  String get arabic;
+
+  /// No description provided for @notifications.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات'**
+  String get notifications;
+
+  /// No description provided for @notificationsOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفعّلة'**
+  String get notificationsOn;
+
+  /// No description provided for @confirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد'**
+  String get confirm;
 }
 
 class _AppLocalizationsDelegate

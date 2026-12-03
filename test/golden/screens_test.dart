@@ -26,26 +26,16 @@ import 'package:zcargo_app/features/wallet/cubit/wallet_cubit.dart';
 import 'package:zcargo_app/features/wallet/view/wallet_page.dart';
 import 'package:zcargo_app/l10n/app_localizations.dart';
 
-const String _fontFamily = 'NotoArabic';
-const String _fontPath = '/usr/share/fonts/truetype/noto/NotoSansArabic-Regular.ttf';
-const String _latinFamily = 'DejaVuSans';
-const String _latinPath = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf';
+const String _fontFamily = 'Cairo';
+const String _fontAsset = 'assets/fonts/Cairo-Variable.ttf';
 const String _iconPath =
     '/tmp/flutter-sdk/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf';
 
-Future<void> _loadArabicFont() async {
-  final file = File(_fontPath);
-  if (!file.existsSync()) return;
-  final bytes = file.readAsBytesSync();
-  final loader = FontLoader(_fontFamily)
-    ..addFont(Future<ByteData>.value(ByteData.sublistView(Uint8List.fromList(bytes))));
+Future<void> _loadFonts() async {
+  // خط التطبيق نفسه (Cairo) من الأصول، حتى تكون الصور مطابقة لما يراه المستخدم.
+  final cairo = await rootBundle.load(_fontAsset);
+  final loader = FontLoader(_fontFamily)..addFont(Future<ByteData>.value(cairo));
   await loader.load();
-
-  final latin = File(_latinPath);
-  if (!latin.existsSync()) return;
-  final latinLoader = FontLoader(_latinFamily)
-    ..addFont(Future<ByteData>.value(ByteData.sublistView(Uint8List.fromList(latin.readAsBytesSync()))));
-  await latinLoader.load();
 
   final icons = File(_iconPath);
   if (!icons.existsSync()) return;
@@ -63,12 +53,7 @@ Widget _app(Widget home, {SessionCubit? session}) {
     locale: const Locale('ar'),
     supportedLocales: AppLocalizations.supportedLocales,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
-    theme: AppTheme.light.copyWith(
-      textTheme: AppTheme.light.textTheme.apply(
-        fontFamily: _fontFamily,
-        fontFamilyFallback: const <String>[_latinFamily],
-      ),
-    ),
+    theme: AppTheme.light,
     builder: (context, child) => Directionality(
       textDirection: TextDirection.rtl,
       child: child ?? const SizedBox.shrink(),
@@ -85,7 +70,7 @@ void _sizePhone(WidgetTester tester) {
 
 void main() {
   setUpAll(() async {
-    await _loadArabicFont();
+    await _loadFonts();
     final getIt = GetIt.instance;
     await getIt.reset();
     getIt

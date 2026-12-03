@@ -170,4 +170,92 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get price => 'Price';
+
+  @override
+  String get loginSubtitle => 'Sign in to follow your shipments and wallet';
+
+  @override
+  String get invalidEmail => 'Enter a valid email';
+
+  @override
+  String get invalidPassword => 'Password must be at least 6 characters';
+
+  @override
+  String get secureLogin =>
+      'Secure sign-in — the password is never stored on the device';
+
+  @override
+  String get greeting => 'Welcome';
+
+  @override
+  String get activeShipments => 'Active shipments';
+
+  @override
+  String get shipmentUnit => 'shipments';
+
+  @override
+  String get inTransit => 'In transit';
+
+  @override
+  String get delivered => 'Delivered';
+
+  @override
+  String get recentOrders => 'Recent orders';
+
+  @override
+  String get noOrdersHint => 'Create an order and it will show up here';
+
+  @override
+  String get orderValue => 'Order value';
+
+  @override
+  String get priceOnQuote => 'Price at quote';
+
+  @override
+  String get route => 'Route';
+
+  @override
+  String get shipmentDetails => 'Shipment details';
+
+  @override
+  String get liveTracking => 'Live tracking';
+
+  @override
+  String get distanceToNext => 'To next stop';
+
+  @override
+  String get speed => 'Speed';
+
+  @override
+  String get openStreetMap => 'OpenStreetMap';
+
+  @override
+  String get expectedToCollect => 'Expected to collect';
+
+  @override
+  String get collectionUnit => 'collections';
+
+  @override
+  String get todayTrips => 'Today\'s trips';
+
+  @override
+  String get myTrips => 'My trips';
+
+  @override
+  String get noActionAvailable => 'No action available';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get arabic => 'Arabic';
+
+  @override
+  String get notifications => 'Notifications';
+
+  @override
+  String get notificationsOn => 'On';
+
+  @override
+  String get confirm => 'Confirm';
 }

@@ -170,4 +170,91 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get price => 'السعر';
+
+  @override
+  String get loginSubtitle => 'سجّل دخولك لمتابعة شحناتك ومحفظتك';
+
+  @override
+  String get invalidEmail => 'أدخل بريدًا صحيحًا';
+
+  @override
+  String get invalidPassword => 'كلمة السر 6 أحرف على الأقل';
+
+  @override
+  String get secureLogin => 'دخول آمن — لا نحفظ كلمة السر على الجهاز';
+
+  @override
+  String get greeting => 'أهلاً بك';
+
+  @override
+  String get activeShipments => 'شحنات نشطة';
+
+  @override
+  String get shipmentUnit => 'شحنة';
+
+  @override
+  String get inTransit => 'في الطريق';
+
+  @override
+  String get delivered => 'تم التسليم';
+
+  @override
+  String get recentOrders => 'أحدث الطلبات';
+
+  @override
+  String get noOrdersHint => 'أنشئ طلبًا جديدًا ليظهر هنا';
+
+  @override
+  String get orderValue => 'قيمة الطلب';
+
+  @override
+  String get priceOnQuote => 'السعر عند التسعير';
+
+  @override
+  String get route => 'المسار';
+
+  @override
+  String get shipmentDetails => 'بيانات الشحنة';
+
+  @override
+  String get liveTracking => 'تتبع مباشر';
+
+  @override
+  String get distanceToNext => 'للمحطة القادمة';
+
+  @override
+  String get speed => 'السرعة';
+
+  @override
+  String get openStreetMap => 'OpenStreetMap';
+
+  @override
+  String get expectedToCollect => 'المتوقع تحصيله';
+
+  @override
+  String get collectionUnit => 'تحصيل';
+
+  @override
+  String get todayTrips => 'رحلات اليوم';
+
+  @override
+  String get myTrips => 'رحلاتي';
+
+  @override
+  String get noActionAvailable => 'لا يوجد إجراء متاح';
+
+  @override
+  String get language => 'اللغة';
+
+  @override
+  String get arabic => 'العربية';
+
+  @override
+  String get notifications => 'الإشعارات';
+
+  @override
+  String get notificationsOn => 'مفعّلة';
+
+  @override
+  String get confirm => 'تأكيد';
 }
