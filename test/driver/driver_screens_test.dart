@@ -83,6 +83,9 @@ class _DeniedLocation implements LocationSource {
   Future<LocationFix?> current() async => null;
   @override
   Future<void> openSettings() async {}
+
+  @override
+  Stream<LocationFix> positions() => const Stream<LocationFix>.empty();
 }
 
 void main() {

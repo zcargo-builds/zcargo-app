@@ -41,7 +41,7 @@ class _LocationSharingCardState extends State<LocationSharingCard> {
           LocationSharingStatus.off => _Prompt(
               text: 'فعّل مشاركة موقعك ليتابع العميل الشحنة لحظة بلحظة.',
               button: 'تفعيل مشاركة الموقع',
-              onPressed: widget.active ? () => _cubit.start(widget.tripId) : null,
+              onPressed: widget.active ? () => _cubit.startInBackground(widget.tripId) : null,
             ),
           LocationSharingStatus.asking => const Row(
               children: [
@@ -68,7 +68,7 @@ class _LocationSharingCardState extends State<LocationSharingCard> {
           LocationSharingStatus.denied => _Prompt(
               text: 'إذن الموقع مرفوض. بدونه لن يظهر تتبع الشحنة للعميل.',
               button: 'إعادة المحاولة',
-              onPressed: () => _cubit.start(widget.tripId),
+              onPressed: () => _cubit.startInBackground(widget.tripId),
             ),
           LocationSharingStatus.deniedForever => _Prompt(
               text: 'الإذن مرفوض نهائياً. فعّله من إعدادات التطبيق.',

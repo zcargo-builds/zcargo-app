@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
@@ -35,6 +36,11 @@ class _FakeSource implements LocationSource {
 
   @override
   Future<void> openSettings() async {}
+
+  final controller = StreamController<LocationFix>.broadcast();
+
+  @override
+  Stream<LocationFix> positions() => controller.stream;
 }
 
 ApiClient _client(_Capture adapter) =>
@@ -54,6 +60,25 @@ void main() {
     expect(body['speedMps'], 12.5);
     expect(body['heading'], 90);
     expect(body['recordedAt'], '2026-12-03T21:00:00.000Z');
+    await cubit.close();
+  });
+
+  test('background mode sends every position the system stream pushes', () async {
+    final a = _Capture();
+    final source = _FakeSource(LocationPermissionState.granted);
+    final cubit = LocationSharingCubit(api: _client(a), source: source);
+    await cubit.startInBackground('t1');
+    expect(cubit.state.sentCount, 1); // أول قراءة فورية
+
+    source.controller.add(LocationFix(lat: 30.5, lng: 31.1, recordedAt: DateTime.utc(2026, 12, 3, 21, 5)));
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+
+    expect(a.requests.length, 2);
+    expect((a.requests.last.data as Map<String, dynamic>)['lat'], 30.5);
+    expect(cubit.state.sentCount, 2);
+
+    cubit.stop();
+    await source.controller.close();
     await cubit.close();
   });
 

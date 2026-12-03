@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:geolocator/geolocator.dart';
 
 /// إحداثية واحدة جاهزة للإرسال للباكند (POST /v1/trips/:id/positions).
@@ -34,6 +36,11 @@ enum LocationPermissionState { granted, denied, deniedForever, serviceDisabled }
 abstract class LocationSource {
   Future<LocationPermissionState> ensurePermission();
   Future<LocationFix?> current();
+
+  /// تدفق مواقع مستمر. على أندرويد بيعتمد على خدمة أمامية (foreground service)
+  /// فالمشاركة بتكمل والتطبيق في الخلفية، وعلى باقي المنصات بيقلل استهلاك البطارية
+  /// عبر distanceFilter.
+  Stream<LocationFix> positions();
 
   /// يفتح إعدادات التطبيق عند الرفض الدائم؛ لا يفعل شيئاً في الاختبارات.
   Future<void> openSettings();
@@ -76,6 +83,40 @@ class GeolocatorSource implements LocationSource {
     } catch (_) {
       return null; // المحاولة التالية تعيد الإرسال
     }
+  }
+
+  @override
+  Stream<LocationFix> positions() {
+    const distanceFilter = 25;
+    final stream = Platform.isAndroid
+        ? Geolocator.getPositionStream(
+            locationSettings: AndroidSettings(
+              accuracy: LocationAccuracy.high,
+              distanceFilter: distanceFilter,
+              intervalDuration: const Duration(seconds: 20),
+              foregroundNotificationConfig: const ForegroundNotificationConfig(
+                notificationTitle: 'زد كارجو — مشاركة الموقع',
+                notificationText: 'جاري إرسال موقع الشحنة للعميل',
+                notificationChannelName: 'مشاركة الموقع',
+                enableWakeLock: true,
+                setOngoing: true,
+              ),
+            ),
+          )
+        : Geolocator.getPositionStream(
+            locationSettings: const LocationSettings(
+              accuracy: LocationAccuracy.high,
+              distanceFilter: distanceFilter,
+            ),
+          );
+    return stream.map((p) => LocationFix(
+          lat: p.latitude,
+          lng: p.longitude,
+          speedMps: p.speed,
+          heading: p.heading,
+          accuracy: p.accuracy,
+          recordedAt: p.timestamp,
+        ));
   }
 
   @override

@@ -20,8 +20,9 @@ class LocationSharingState {
   bool get isRunning => status == LocationSharingStatus.running;
 }
 
-/// مشاركة موقع السائق أثناء الرحلة النشطة: كل 20 ثانية طالما التطبيق في المقدمة.
-/// الخلفية الكاملة (خدمة أندرويد) خطوة لاحقة في التو دو.
+/// مشاركة موقع السائق أثناء الرحلة النشطة.
+/// [startInBackground] بتعتمد على تدفق النظام مع خدمة أمامية على أندرويد،
+/// فالمشاركة بتكمل والتطبيق في الخلفية. [start] تفضل للمؤقت الداخلي (20 ثانية).
 class LocationSharingCubit extends Cubit<LocationSharingState> {
   LocationSharingCubit({required ApiClient api, required LocationSource source})
       : _api = api,
@@ -33,10 +34,17 @@ class LocationSharingCubit extends Cubit<LocationSharingState> {
   final ApiClient _api;
   final LocationSource _source;
   Timer? _timer;
+  StreamSubscription<LocationFix>? _sub;
   String? _tripId;
   int _sent = 0;
 
-  Future<void> start(String tripId) async {
+  /// مشاركة في المقدمة: تTick كل 20 ثانية.
+  Future<void> start(String tripId) => _begin(tripId, background: false);
+
+  /// مشاركة مستمرة: تدفق من النظام، وعلى أندرويد بيكمل والتطبيق مقفول.
+  Future<void> startInBackground(String tripId) => _begin(tripId, background: true);
+
+  Future<void> _begin(String tripId, {required bool background}) async {
     if (state.isRunning && _tripId == tripId) return;
     emit(const LocationSharingState(status: LocationSharingStatus.asking));
     final perm = await _source.ensurePermission();
@@ -51,9 +59,18 @@ class LocationSharingCubit extends Cubit<LocationSharingState> {
     }
     _tripId = tripId;
     _timer?.cancel();
+    await _sub?.cancel();
+    _sub = null;
     emit(LocationSharingState(status: LocationSharingStatus.running, sentCount: _sent));
     await _tick();
-    _timer = Timer.periodic(interval, (_) => _tick());
+    if (background) {
+      _sub = _source.positions().listen((fix) async {
+        if (isClosed || _tripId == null) return;
+        await _send(tripId, fix);
+      });
+    } else {
+      _timer = Timer.periodic(interval, (_) => _tick());
+    }
   }
 
   Future<void> _tick() async {
@@ -61,6 +78,10 @@ class LocationSharingCubit extends Cubit<LocationSharingState> {
     if (tripId == null || isClosed) return;
     final fix = await _source.current();
     if (fix == null || isClosed || _tripId == null) return;
+    await _send(tripId, fix);
+  }
+
+  Future<void> _send(String tripId, LocationFix fix) async {
     final result = await _api.postJson(Endpoints.tripPositions(tripId), body: fix.toJson());
     if (isClosed || _tripId == null) return;
     if (result.isSuccess) {
@@ -78,6 +99,8 @@ class LocationSharingCubit extends Cubit<LocationSharingState> {
   void stop() {
     _timer?.cancel();
     _timer = null;
+    _sub?.cancel();
+    _sub = null;
     _tripId = null;
     if (!isClosed) emit(const LocationSharingState.off());
   }
@@ -85,6 +108,7 @@ class LocationSharingCubit extends Cubit<LocationSharingState> {
   @override
   Future<void> close() {
     _timer?.cancel();
+    _sub?.cancel();
     return super.close();
   }
 }
