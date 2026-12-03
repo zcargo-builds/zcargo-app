@@ -6,6 +6,7 @@ import 'package:zcargo_app/features/driver/data/driver_repository.dart';
 import 'package:zcargo_app/features/driver/model/driver_trip.dart';
 import 'package:zcargo_app/features/orders/data/orders_repository.dart';
 import 'package:zcargo_app/features/orders/model/order.dart';
+import 'package:zcargo_app/features/orders/model/order_rating.dart';
 import 'package:zcargo_app/features/orders/model/quote.dart';
 import 'package:zcargo_app/features/trips/data/tracking_repository.dart';
 import 'package:zcargo_app/features/trips/model/trip_tracking.dart';
@@ -212,6 +213,14 @@ class DemoOrdersRepository implements OrdersRepository {
   @override
   Future<Result<Quote>> quote(String orderId, {String? mode}) async =>
       throw UnimplementedError('demo fixtures never quote orders');
+
+  @override
+  Future<Result<OrderRating?>> rating(String orderId) async =>
+      throw UnimplementedError('demo fixtures never rate orders');
+
+  @override
+  Future<Result<OrderRating>> rate(String orderId, {required int stars, String? comment}) async =>
+      throw UnimplementedError('demo fixtures never rate orders');
 }
 
 class DemoTrackingRepository implements TrackingRepository {

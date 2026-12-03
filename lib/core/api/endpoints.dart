@@ -13,6 +13,7 @@ class Endpoints {
   static String orderTrips(String id) => '/v1/orders/$id/trips';
   static String orderMatches(String id) => '/v1/orders/$id/matches';
   static String orderPii(String id) => '/v1/orders/$id/pii';
+  static String orderRating(String id) => '/v1/orders/$id/rating';
 
   static const String driverTrips = '/v1/driver/trips';
   static String trip(String id) => '/v1/trips/$id';

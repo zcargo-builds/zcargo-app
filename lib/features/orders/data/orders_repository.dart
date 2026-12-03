@@ -2,6 +2,7 @@ import '../../../core/api/api_client.dart';
 import '../../../core/api/endpoints.dart';
 import '../../../core/result/result.dart';
 import '../model/order.dart';
+import '../model/order_rating.dart';
 import '../model/quote.dart';
 
 abstract class OrdersRepository {
@@ -27,6 +28,14 @@ abstract class OrdersRepository {
 
   /// إعادة تسعير طلب موجود (بعد تعديل الحمولة مثلاً).
   Future<Result<Quote>> quote(String orderId, {String? mode});
+
+  /// تقييم الطلب بعد التسليم. الافتراضي يرمي استثناءً حتى لا تُجبر البدائل
+  /// المستخدمة في الاختبارات على تنفيذه.
+  Future<Result<OrderRating?>> rating(String orderId) async =>
+      throw UnimplementedError('rating');
+
+  Future<Result<OrderRating>> rate(String orderId, {required int stars, String? comment}) async =>
+      throw UnimplementedError('rate');
 }
 
 class ApiOrdersRepository implements OrdersRepository {
@@ -104,6 +113,34 @@ class ApiOrdersRepository implements OrdersRepository {
       quote: quoted.valueOrNull,
       quoteError: quoted.errorOrNull?.code,
     ));
+  }
+
+  @override
+  Future<Result<OrderRating?>> rating(String orderId) async {
+    final result = await _api.getJson(Endpoints.orderRating(orderId));
+    return result.fold(
+      (json) {
+        final raw = json['rating'];
+        return Success(raw is Map ? OrderRating.fromJson(Map<String, dynamic>.from(raw)) : null);
+      },
+      (error) => Err<OrderRating?>(error),
+    );
+  }
+
+  @override
+  Future<Result<OrderRating>> rate(String orderId, {required int stars, String? comment}) async {
+    final result = await _api.postJson(
+      Endpoints.orderRating(orderId),
+      body: {
+        'stars': stars,
+        if (comment != null && comment.trim().isNotEmpty) 'comment': comment.trim(),
+      },
+      idempotencyKey: 'rating-$orderId',
+    );
+    return result.fold(
+      (json) => Success(OrderRating.fromJson(json)),
+      (error) => Err<OrderRating>(error),
+    );
   }
 
   @override

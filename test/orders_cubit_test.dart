@@ -4,6 +4,7 @@ import 'package:zcargo_app/core/result/result.dart';
 import 'package:zcargo_app/features/orders/cubit/orders_cubit.dart';
 import 'package:zcargo_app/features/orders/data/orders_repository.dart';
 import 'package:zcargo_app/features/orders/model/order.dart';
+import 'package:zcargo_app/features/orders/model/order_rating.dart';
 import 'package:zcargo_app/features/orders/model/quote.dart';
 
 class FakeOrdersRepository implements OrdersRepository {
@@ -51,6 +52,14 @@ class FakeOrdersRepository implements OrdersRepository {
   @override
   Future<Result<Quote>> quote(String orderId, {String? mode}) async =>
       throw UnimplementedError('quote is not exercised by cubit tests');
+
+  @override
+  Future<Result<OrderRating?>> rating(String orderId) async =>
+      throw UnimplementedError('rating is not exercised by cubit tests');
+
+  @override
+  Future<Result<OrderRating>> rate(String orderId, {required int stars, String? comment}) async =>
+      throw UnimplementedError('rate is not exercised by cubit tests');
 }
 
 void main() {

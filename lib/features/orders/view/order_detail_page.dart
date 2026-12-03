@@ -16,6 +16,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../trips/view/tracking_page.dart';
 import '../cubit/order_detail_cubit.dart';
 import '../model/order.dart';
+import 'order_rating_card.dart';
 
 class OrderDetailPage extends StatelessWidget {
   const OrderDetailPage({required this.orderId, this.initial, super.key});
@@ -241,6 +242,7 @@ class _OrderDetailView extends StatelessWidget {
                             ],
                           ),
                         ),
+                        OrderRatingCard(orderId: order.id, status: order.status),
                         const SizedBox(height: 168),
                       ],
                     ),
