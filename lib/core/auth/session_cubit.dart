@@ -111,23 +111,3 @@ class SessionCubit extends Cubit<SessionState> {
     if (current is SessionActive) emit(current.copyWith(permissions: permissions));
   }
 }
-
-
-/// جلسة عرض (demo) بحالة مسجّلة جاهزة — تُستخدم لعرض الشاشات والصور
-/// قبل تشغيل الـAPI، ولاختبارات الواجهة.
-class DemoSessionCubit extends SessionCubit {
-  DemoSessionCubit({
-    required UserRole role,
-    String email = 'ops@nile-logistics.example',
-    String? companyId = 'شركة النيل للشحن',
-    Set<String> permissions = const <String>{},
-  }) : super(auth: AuthRepository(tokens: TokenStore()), tokens: TokenStore()) {
-    emit(SessionActive(
-      profileId: 'demo-profile',
-      role: role,
-      email: email,
-      companyId: companyId,
-      permissions: permissions,
-    ));
-  }
-}

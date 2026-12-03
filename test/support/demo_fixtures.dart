@@ -1,14 +1,20 @@
-import '../../features/cod/data/cod_repository.dart';
-import '../../features/cod/model/cod.dart';
-import '../../features/driver/data/driver_repository.dart';
-import '../../features/driver/model/driver_trip.dart';
-import '../../features/orders/data/orders_repository.dart';
-import '../../features/orders/model/order.dart';
-import '../../features/trips/data/tracking_repository.dart';
-import '../../features/trips/model/trip_tracking.dart';
-import '../../features/wallet/data/wallet_repository.dart';
-import '../../features/wallet/model/wallet.dart';
-import '../result/result.dart';
+// بيانات عرض للاختبارات فقط (goldens وشاشات المعاينة).
+// ليست جزءًا من التطبيق ولا تُشحن معه: التطبيق الحقيقي لا يعرض إلا ما يصل من الـAPI.
+import 'package:zcargo_app/features/cod/data/cod_repository.dart';
+import 'package:zcargo_app/features/cod/model/cod.dart';
+import 'package:zcargo_app/features/driver/data/driver_repository.dart';
+import 'package:zcargo_app/features/driver/model/driver_trip.dart';
+import 'package:zcargo_app/features/orders/data/orders_repository.dart';
+import 'package:zcargo_app/features/orders/model/order.dart';
+import 'package:zcargo_app/features/trips/data/tracking_repository.dart';
+import 'package:zcargo_app/features/trips/model/trip_tracking.dart';
+import 'package:zcargo_app/features/wallet/data/wallet_repository.dart';
+import 'package:zcargo_app/features/wallet/model/wallet.dart';
+import 'package:zcargo_app/core/auth/auth_repository.dart';
+import 'package:zcargo_app/core/auth/session_cubit.dart';
+import 'package:zcargo_app/core/auth/token_store.dart';
+import 'package:zcargo_app/core/auth/user_role.dart';
+import 'package:zcargo_app/core/result/result.dart';
 
 /// بيانات عرض (demo) لعرض الشاشات قبل تشغيل الـAPI.
 /// ليست بيانات حقيقية ولا تُستخدم في الإنتاج.
@@ -214,4 +220,23 @@ class DemoDriverRepository implements DriverRepository {
   @override
   Future<Result<void>> transition(String tripId, String action, {double? lat, double? lng}) async =>
       const Success<void>(null);
+}
+
+
+/// جلسة عرض بحالة مسجّلة جاهزة — للاختبارات فقط.
+class DemoSessionCubit extends SessionCubit {
+  DemoSessionCubit({
+    required UserRole role,
+    String email = 'ops@nile-logistics.example',
+    String? companyId = 'شركة النيل للشحن',
+    Set<String> permissions = const <String>{},
+  }) : super(auth: AuthRepository(tokens: TokenStore()), tokens: TokenStore()) {
+    emit(SessionActive(
+      profileId: 'demo-profile',
+      role: role,
+      email: email,
+      companyId: companyId,
+      permissions: permissions,
+    ));
+  }
 }

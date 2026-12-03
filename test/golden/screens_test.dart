@@ -8,7 +8,7 @@ import 'package:get_it/get_it.dart';
 
 import 'package:zcargo_app/core/auth/session_cubit.dart';
 import 'package:zcargo_app/core/auth/user_role.dart';
-import 'package:zcargo_app/core/demo/demo_data.dart';
+import '../support/demo_fixtures.dart';
 import 'package:zcargo_app/core/theme/app_theme.dart';
 import 'package:zcargo_app/features/auth/view/login_page.dart';
 import 'package:zcargo_app/features/cod/cubit/cod_cubit.dart';
