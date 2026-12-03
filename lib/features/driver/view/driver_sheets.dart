@@ -276,16 +276,16 @@ class _CodCollectSheetState extends State<CodCollectSheet> {
             )
           else if (diff != null)
             ZcStateStrip(
-              title: 'زيادة ${fmtMoney(diff)}',
-              message: 'المبلغ أكبر من المطلوب. تأكد من العدّ قبل التأكيد.',
-              icon: Icons.info_outline,
-              tone: IconTone.warning,
+              title: 'أكبر من المطلوب بـ ${fmtMoney(diff)}',
+              message: 'لا يمكن تسجيل أكثر من المبلغ المطلوب. أعد العدّ.',
+              icon: Icons.block,
+              tone: IconTone.danger,
             ),
           const SizedBox(height: Tokens.s4),
           SizedBox(
             width: double.infinity,
             child: FilledButton(
-              onPressed: v == null || v < 0 ? null : () => Navigator.of(context).pop(v),
+              onPressed: v == null || v <= 0 || (diff ?? 0) > 0.005 ? null : () => Navigator.of(context).pop(v),
               child: const Text('تأكيد التحصيل'),
             ),
           ),

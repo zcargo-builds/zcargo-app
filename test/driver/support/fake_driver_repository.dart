@@ -1,14 +1,15 @@
-import '../../../core/api/api_exception.dart';
-import '../../../core/result/result.dart';
-import '../model/driver_stage.dart';
-import '../model/driver_trip.dart';
-import 'driver_cod_repository.dart';
-import 'driver_repository.dart';
+import 'package:zcargo_app/core/api/api_exception.dart';
+import 'package:zcargo_app/core/result/result.dart';
+import 'package:zcargo_app/features/driver/data/driver_access.dart';
+import 'package:zcargo_app/features/driver/data/driver_cod_repository.dart';
+import 'package:zcargo_app/features/driver/data/driver_repository.dart';
+import 'package:zcargo_app/features/driver/model/driver_stage.dart';
+import 'package:zcargo_app/features/driver/model/driver_trip.dart';
 
-/// بيانات عرض للسائق (لا تستخدم في الإنتاج): رحلات بحقول لوجستية كاملة
-/// وانتقالات حالة تعمل في الذاكرة، لعرض الشاشات قبل توفر حساب سائق حي.
-class DriverDemoRepository implements DriverRepository, NotedDriverRepository, DriverCodRepository {
-  DriverDemoRepository({List<DriverTrip>? seed, this.failLoad = false, this.denyCod = false})
+/// بديل اختبارات فقط (ليس جزءاً من التطبيق): رحلات بحقول كاملة وانتقالات في الذاكرة
+/// لتصوير الشاشات واختبار سلوكها دون شبكة.
+class FakeDriverRepository implements DriverRepository, NotedDriverRepository, DriverCodRepository {
+  FakeDriverRepository({List<DriverTrip>? seed, this.failLoad = false, this.denyCod = false})
       : _trips = List<DriverTrip>.of(seed ?? sampleTrips);
 
   final List<DriverTrip> _trips;
@@ -81,6 +82,23 @@ class DriverDemoRepository implements DriverRepository, NotedDriverRepository, D
       startedAt: DateTime(2026, 12, 2, 9, 10),
     ),
     DriverTrip(
+      id: 'trip-8988',
+      orderId: 'ord-0975',
+      status: 'delivered',
+      orderReference: 'GIZ-6120',
+      pickupAddress: 'العبور، سوق الجملة',
+      dropoffAddress: 'الجيزة، الهرم',
+      truckPlate: 'ح ن س ٥٥٩٠',
+      truckClass: 'نقل ٥ طن',
+      weightKg: 4800,
+      distanceKm: 71,
+      fareAmount: 780,
+      codAmount: 780,
+      codStatus: 'expected',
+      cargo: 'خضروات وفاكهة',
+      startedAt: DateTime(2026, 12, 3, 8, 30),
+    ),
+    DriverTrip(
       id: 'trip-8975',
       orderId: 'ord-0960',
       status: 'failed',
@@ -128,6 +146,7 @@ class DriverDemoRepository implements DriverRepository, NotedDriverRepository, D
       pickupAddress: t.pickupAddress, dropoffAddress: t.dropoffAddress, truckPlate: t.truckPlate,
       truckClass: t.truckClass, weightKg: t.weightKg, distanceKm: t.distanceKm,
       fareAmount: t.fareAmount, codAmount: t.codAmount, cargo: t.cargo, startedAt: t.startedAt,
+      codStatus: t.codStatus,
     );
     return const Success<void>(null);
   }
@@ -139,4 +158,19 @@ class DriverDemoRepository implements DriverRepository, NotedDriverRepository, D
     }
     return const Success<void>(null);
   }
+
+  @override
+  Future<Result<void>> refuse({required String tripId, required String note}) async => const Success<void>(null);
+}
+
+class FakeDriverAccess implements DriverAccessChecker {
+  FakeDriverAccess(this.role, {this.fail = false});
+
+  final String role;
+  final bool fail;
+
+  @override
+  Future<Result<DriverAccess>> check() async => fail
+      ? const Err<DriverAccess>(ApiException(code: 'network_unavailable', message: 'network_unavailable'))
+      : Success(DriverAccess(role: role));
 }

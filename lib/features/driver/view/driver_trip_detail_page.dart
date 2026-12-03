@@ -147,6 +147,7 @@ class _DriverTripDetailPageState extends State<DriverTripDetailPage> {
             onAdvance: (to) => _advance(context, trip, to),
             onFail: () => _fail(context, trip),
             onCollect: () => _collect(context, trip),
+            onRefuse: () => _refuse(context, trip),
           ),
         );
       },
@@ -172,7 +173,7 @@ class _DriverTripDetailPageState extends State<DriverTripDetailPage> {
             tone: IconTone.danger,
           ),
         ),
-      if (trip.isDone && trip.hasCod && !_codDone)
+      if (trip.isDone && trip.codOutstanding && !_codDone)
         Padding(
           padding: const EdgeInsets.fromLTRB(Tokens.s4, 0, Tokens.s4, Tokens.s3),
           child: ZcStateStrip(
@@ -234,6 +235,27 @@ class _DriverTripDetailPageState extends State<DriverTripDetailPage> {
     });
   }
 
+  Future<void> _refuse(BuildContext context, DriverTrip trip) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('العميل رفض الدفع؟'),
+        content: const Text('سيُسجَّل رفض التحصيل ويراجعه المشغّل. لا يمكن التراجع من التطبيق.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('رجوع')),
+          TextButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('تأكيد الرفض')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    final res = await _codRepo().refuse(tripId: trip.id, note: 'العميل رفض الدفع');
+    if (!mounted) return;
+    setState(() {
+      _codError = res.errorOrNull;
+      if (res.isSuccess) _banner = 'سُجِّل رفض التحصيل';
+    });
+  }
+
   String _describe(ApiException e) {
     if (e.code.startsWith('invalid_transition')) return 'الانتقال غير مسموح من الحالة الحالية.';
     if (e.code == 'network_unavailable') return 'لا يوجد اتصال. لم يتغير شيء.';
@@ -281,6 +303,7 @@ class _ActionBar extends StatelessWidget {
     required this.onAdvance,
     required this.onFail,
     required this.onCollect,
+    required this.onRefuse,
   });
 
   final DriverTrip trip;
@@ -289,11 +312,12 @@ class _ActionBar extends StatelessWidget {
   final ValueChanged<String> onAdvance;
   final VoidCallback onFail;
   final VoidCallback onCollect;
+  final VoidCallback onRefuse;
 
   @override
   Widget build(BuildContext context) {
     final next = DriverStage.next(trip.status);
-    final needsCollect = trip.isDone && trip.hasCod && !codDone;
+    final needsCollect = trip.isDone && trip.codOutstanding && !codDone;
     if (next == null && !needsCollect) return const SizedBox.shrink();
     return Container(
       padding: const EdgeInsets.fromLTRB(Tokens.s4, Tokens.s3, Tokens.s4, Tokens.s3),
@@ -315,6 +339,11 @@ class _ActionBar extends StatelessWidget {
                     : Text(needsCollect ? 'تسجيل التحصيل ${fmtMoney(trip.codAmount)}' : DriverStage.actionLabel(next!)),
               ),
             ),
+            if (needsCollect)
+              TextButton(
+                onPressed: busy ? null : onRefuse,
+                child: Text('العميل رفض الدفع', style: Tokens.caption.copyWith(color: Tokens.danger, fontWeight: FontWeight.w700)),
+              ),
             if (DriverStage.canFail(trip.status))
               TextButton(
                 onPressed: busy ? null : onFail,

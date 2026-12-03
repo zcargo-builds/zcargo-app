@@ -21,6 +21,7 @@ class DriverTrip {
     this.fareAmount,
     this.codAmount,
     this.cargo,
+    this.codStatus,
   });
 
   final String id;
@@ -38,12 +39,18 @@ class DriverTrip {
   final double? codAmount;
   final String? cargo;
 
+  /// حالة التحصيل في الباكند: expected, collected, short, refused, settled...
+  final String? codStatus;
+
   static const Set<String> _finished = {'delivered', 'completed', 'closed', 'cancelled', 'failed'};
 
   bool get isActive => !_finished.contains(status);
   bool get isException => status == 'failed' || status == 'cancelled';
   bool get isDone => status == 'delivered' || status == 'completed' || status == 'closed';
   bool get hasCod => (codAmount ?? 0) > 0;
+
+  /// عليه نقدية لم تُحصَّل بعد (لا حالة معروفة تعني غير مسجّلة كمحصّلة).
+  bool get codOutstanding => hasCod && (codStatus == null || codStatus == 'expected');
 
   factory DriverTrip.fromJson(Map<String, dynamic> json) {
     final pickup = asMap(json['pickup']);
@@ -69,6 +76,7 @@ class DriverTrip {
       fareAmount: asDouble(json, ['fareAmount', 'fare_amount', 'priceTotal', 'price_total']) ??
           asDouble(order, ['priceTotal', 'price_total']),
       codAmount: asDouble(json, ['codAmount', 'cod_amount']),
+      codStatus: asString(json, ['codStatus', 'cod_status']),
       cargo: asString(json, ['cargo', 'cargoDescription', 'cargo_description']) ??
           asString(order, ['cargoDescription', 'cargo_description']),
     );

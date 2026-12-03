@@ -60,20 +60,26 @@ void main() {
     expect(const DriverTrip(id: 'x', status: 'at_pickup').isActive, isTrue);
   });
 
-  test('cod collect looks the collection up by trip then posts collected + idempotencyKey', () async {
-    final a = _Capture((o) => o.method == 'GET'
-        ? {
-            'collections': [
-              {'id': 'cod-1'}
-            ]
-          }
-        : {'id': 'cod-1'});
+  test('cod collect posts to the driver-scoped route with collected + idempotencyKey', () async {
+    final a = _Capture((_) => {'id': 'cod-1'});
     final r = await ApiDriverCodRepository(_client(a)).collect(tripId: 't1', collected: 950);
     expect(r.isSuccess, isTrue);
-    expect(a.requests[0].queryParameters['tripId'], 't1');
-    expect(a.requests[1].path, '/v1/cod/cod-1/collect');
-    final body = a.requests[1].data as Map;
+    expect(a.requests.single.path, '/v1/driver/trips/t1/cod/collect');
+    final body = a.requests.single.data as Map;
     expect(body['collected'], 950);
     expect((body['idempotencyKey'] as String).length >= 8, isTrue);
+  });
+
+  test('cod refuse posts a note to the driver-scoped refuse route', () async {
+    final a = _Capture((_) => {'id': 'cod-1'});
+    await ApiDriverCodRepository(_client(a)).refuse(tripId: 't1', note: 'العميل رفض الدفع');
+    expect(a.requests.single.path, '/v1/driver/trips/t1/cod/refuse');
+    expect((a.requests.single.data as Map)['note'], 'العميل رفض الدفع');
+  });
+
+  test('cod status drives outstanding', () {
+    expect(const DriverTrip(id: 'x', status: 'delivered', codAmount: 100, codStatus: 'expected').codOutstanding, isTrue);
+    expect(const DriverTrip(id: 'x', status: 'delivered', codAmount: 100, codStatus: 'collected').codOutstanding, isFalse);
+    expect(const DriverTrip(id: 'x', status: 'delivered', codAmount: 0).codOutstanding, isFalse);
   });
 }

@@ -1,20 +1,20 @@
 import '../../../core/api/api_client.dart';
-import '../../../core/api/api_exception.dart';
-import '../../../core/api/endpoints.dart';
-import '../../../core/api/json_util.dart';
 import '../../../core/result/result.dart';
 
 /// تحصيل النقدية عند التسليم من جهة السائق.
 ///
-/// مربوط بـ GET /v1/cod?tripId و POST /v1/cod/:id/collect بالجسم الذي يقبله الباكند
-/// (collected, idempotencyKey, note). هذه المسارات تطلب finance.read وpayments.capture،
-/// وصلاحيات دور السائق في الـseed لا تتضمنهما، فتعود 403 حتى تُمنح.
+/// مربوط بمسارات السائق في الباكند (لا تحتاج finance.read ولا payments.capture):
+///   POST /v1/driver/trips/:id/cod/collect  {collected, idempotencyKey, note?}
+///   POST /v1/driver/trips/:id/cod/refuse   {note}
+/// الباكند يرفض المبلغ الأكبر من المطلوب والمبلغ صفر (الرفض له مساره).
 abstract class DriverCodRepository {
   Future<Result<void>> collect({
     required String tripId,
     required double collected,
     String? note,
   });
+
+  Future<Result<void>> refuse({required String tripId, required String note});
 }
 
 class ApiDriverCodRepository implements DriverCodRepository {
@@ -28,22 +28,25 @@ class ApiDriverCodRepository implements DriverCodRepository {
     required double collected,
     String? note,
   }) async {
-    final lookup = await _api.getJson(Endpoints.cod, query: {'tripId': tripId, 'limit': 1});
-    final error = lookup.errorOrNull;
-    if (error != null) return Err<void>(error);
-    final rows = asList(lookup.valueOrNull ?? const <String, dynamic>{}, ['collections']);
-    final id = rows.isEmpty ? null : asString(rows.first, ['id']);
-    if (id == null) {
-      return Err<void>(ApiException(code: 'cod_not_registered', message: 'لا يوجد تحصيل مسجّل لهذه الرحلة'));
-    }
+    final key = 'cod-$tripId-${collected.toStringAsFixed(2)}';
     final result = await _api.postJson(
-      Endpoints.codCollect(id),
+      '/v1/driver/trips/$tripId/cod/collect',
       body: {
         'collected': collected,
-        'idempotencyKey': 'cod-$id-${collected.toStringAsFixed(2)}',
+        'idempotencyKey': key,
         if (note != null && note.trim().isNotEmpty) 'note': note.trim(),
       },
-      idempotencyKey: 'cod-$id-${collected.toStringAsFixed(2)}',
+      idempotencyKey: key,
+    );
+    return result.fold((_) => const Success<void>(null), (e) => Err<void>(e));
+  }
+
+  @override
+  Future<Result<void>> refuse({required String tripId, required String note}) async {
+    final result = await _api.postJson(
+      '/v1/driver/trips/$tripId/cod/refuse',
+      body: {'note': note.trim()},
+      idempotencyKey: 'cod-refuse-$tripId',
     );
     return result.fold((_) => const Success<void>(null), (e) => Err<void>(e));
   }

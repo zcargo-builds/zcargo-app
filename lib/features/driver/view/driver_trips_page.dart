@@ -11,6 +11,7 @@ import '../../../core/widgets/state_strip.dart';
 import '../cubit/driver_trips_cubit.dart';
 import '../model/driver_photos.dart';
 import '../model/driver_trip.dart';
+import 'driver_gate.dart';
 import 'driver_trip_detail_page.dart';
 import 'driver_widgets.dart';
 
@@ -19,9 +20,11 @@ class DriverTripsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<DriverTripsCubit>(
-      create: (_) => locator<DriverTripsCubit>()..load(),
-      child: const _DriverTripsView(),
+    return DriverGate(
+      child: BlocProvider<DriverTripsCubit>(
+        create: (_) => locator<DriverTripsCubit>()..load(),
+        child: const _DriverTripsView(),
+      ),
     );
   }
 }

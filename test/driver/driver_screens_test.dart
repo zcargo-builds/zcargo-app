@@ -8,7 +8,8 @@ import 'package:get_it/get_it.dart';
 
 import 'package:zcargo_app/core/theme/app_theme.dart';
 import 'package:zcargo_app/features/driver/cubit/driver_trips_cubit.dart';
-import 'package:zcargo_app/features/driver/data/driver_demo.dart';
+import 'package:zcargo_app/features/driver/data/driver_access.dart';
+import 'support/fake_driver_repository.dart';
 import 'package:zcargo_app/features/driver/data/driver_cod_repository.dart';
 import 'package:zcargo_app/features/driver/view/driver_sheets.dart';
 import 'package:zcargo_app/features/driver/view/driver_trip_detail_page.dart';
@@ -64,8 +65,8 @@ void _sizePhone(WidgetTester tester, {double h = 844}) {
   addTearDown(tester.view.reset);
 }
 
-DriverTripsCubit _cubit({DriverDemoRepository? repo}) =>
-    DriverTripsCubit(repo ?? DriverDemoRepository())..load();
+DriverTripsCubit _cubit({FakeDriverRepository? repo}) =>
+    DriverTripsCubit(repo ?? FakeDriverRepository())..load();
 
 Widget _detail(DriverTripsCubit c, String id) => _app(
       BlocProvider<DriverTripsCubit>.value(value: c, child: DriverTripDetailPage(tripId: id)),
@@ -76,10 +77,12 @@ void main() {
     await _loadFonts();
     final getIt = GetIt.instance;
     await getIt.reset();
-    getIt.registerSingleton<DriverCodRepository>(DriverDemoRepository());
+    getIt
+      ..registerSingleton<DriverCodRepository>(FakeDriverRepository())
+      ..registerSingleton<DriverAccessChecker>(FakeDriverAccess('driver'));
   });
 
-  void register(DriverDemoRepository repo) {
+  void register(FakeDriverRepository repo) {
     final getIt = GetIt.instance;
     if (getIt.isRegistered<DriverTripsCubit>()) getIt.unregister<DriverTripsCubit>();
     getIt.registerFactory<DriverTripsCubit>(() => DriverTripsCubit(repo));
@@ -87,7 +90,7 @@ void main() {
 
   testWidgets('driver trips list', (tester) async {
     _sizePhone(tester, h: 1500);
-    register(DriverDemoRepository());
+    register(FakeDriverRepository());
     await tester.pumpWidget(_app(const DriverTripsPage()));
     await tester.pumpAndSettle();
     await _precacheImages(tester);
@@ -96,7 +99,7 @@ void main() {
 
   testWidgets('driver trips empty', (tester) async {
     _sizePhone(tester);
-    register(DriverDemoRepository(seed: const []));
+    register(FakeDriverRepository(seed: const []));
     await tester.pumpWidget(_app(const DriverTripsPage()));
     await tester.pumpAndSettle();
     await _precacheImages(tester);
@@ -105,7 +108,7 @@ void main() {
 
   testWidgets('driver trips load error', (tester) async {
     _sizePhone(tester);
-    register(DriverDemoRepository(failLoad: true));
+    register(FakeDriverRepository(failLoad: true));
     await tester.pumpWidget(_app(const DriverTripsPage()));
     await tester.pumpAndSettle();
     await _precacheImages(tester);
@@ -128,6 +131,15 @@ void main() {
     await tester.pumpAndSettle();
     await _precacheImages(tester);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/d5_detail_failed.png'));
+  });
+
+  testWidgets('driver trip detail delivered with cash to collect', (tester) async {
+    _sizePhone(tester, h: 1150);
+    final c = _cubit();
+    await tester.pumpWidget(_detail(c, 'trip-8988'));
+    await tester.pumpAndSettle();
+    await _precacheImages(tester);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/d8_detail_cod.png'));
   });
 
   testWidgets('delivery proof sheet', (tester) async {
@@ -168,6 +180,40 @@ void main() {
     await tester.enterText(find.byType(TextField).first, '1400');
     await tester.pumpAndSettle();
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/d7_cod_sheet.png'));
+  });
+
+  testWidgets('a non-driver role never reaches the trips screen or the trips API', (tester) async {
+    _sizePhone(tester);
+    final getIt = GetIt.instance;
+    getIt.unregister<DriverAccessChecker>();
+    getIt.registerSingleton<DriverAccessChecker>(FakeDriverAccess('client'));
+    var tripsRequested = false;
+    if (getIt.isRegistered<DriverTripsCubit>()) getIt.unregister<DriverTripsCubit>();
+    getIt.registerFactory<DriverTripsCubit>(() {
+      tripsRequested = true;
+      return DriverTripsCubit(FakeDriverRepository());
+    });
+    await tester.pumpWidget(_app(const DriverTripsPage()));
+    await tester.pumpAndSettle();
+    expect(find.text('هذه الشاشة للسائقين فقط'), findsOneWidget);
+    expect(tripsRequested, isFalse);
+    await _precacheImages(tester);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/d9_not_driver.png'));
+    getIt.unregister<DriverAccessChecker>();
+    getIt.registerSingleton<DriverAccessChecker>(FakeDriverAccess('driver'));
+  });
+
+  testWidgets('a failed role check shows retry and does not open the screen', (tester) async {
+    _sizePhone(tester);
+    final getIt = GetIt.instance;
+    getIt.unregister<DriverAccessChecker>();
+    getIt.registerSingleton<DriverAccessChecker>(FakeDriverAccess('driver', fail: true));
+    await tester.pumpWidget(_app(const DriverTripsPage()));
+    await tester.pumpAndSettle();
+    expect(find.text('تعذّر التحقق من حسابك'), findsOneWidget);
+    expect(find.text('رحلاتي'), findsNothing);
+    getIt.unregister<DriverAccessChecker>();
+    getIt.registerSingleton<DriverAccessChecker>(FakeDriverAccess('driver'));
   });
 
   testWidgets('advancing a trip moves it to the next stage', (tester) async {
