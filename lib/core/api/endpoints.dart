@@ -56,6 +56,7 @@ class Endpoints {
   static const String addresses = '/v1/addresses';
   static String address(String id) => '/v1/addresses/$id';
   static const String notifications = '/v1/notifications';
+  static const String notificationPreferences = '/v1/notification-preferences';
   static String notificationRead(String id) => '/v1/notifications/$id/read';
   static const String supportTickets = '/v1/support/tickets';
   static const String profile = '/v1/profile';

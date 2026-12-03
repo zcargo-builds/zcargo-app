@@ -2,6 +2,7 @@ import '../../../core/api/api_client.dart';
 import '../../../core/api/endpoints.dart';
 import '../../../core/result/result.dart';
 import '../model/client_models.dart';
+import '../model/notification_prefs.dart';
 
 /// كل نداءات سطح العميل الجديدة: العناوين، الإشعارات، الدعم، والملف.
 class ClientRepository {
@@ -52,6 +53,27 @@ class ClientRepository {
       (json) => Success(_list(json['notifications'], AppNotification.fromJson)),
       (e) => Err<List<AppNotification>>(e),
     );
+  }
+
+  /// تفضيلات الإشعارات: فئة × قناة، والافتراضي مفعّل.
+  Future<Result<List<NotificationCategoryPref>>> notificationPreferences() async {
+    final r = await _api.getJson(Endpoints.notificationPreferences);
+    return r.fold(
+      (json) => Success(_list(json['categories'], NotificationCategoryPref.fromJson)),
+      (e) => Err<List<NotificationCategoryPref>>(e),
+    );
+  }
+
+  Future<Result<void>> setNotificationPreference({
+    required String category,
+    required String channel,
+    required bool enabled,
+  }) async {
+    final r = await _api.putJson(
+      Endpoints.notificationPreferences,
+      body: {'category': category, 'channel': channel, 'enabled': enabled},
+    );
+    return r.fold((_) => const Success(null), (e) => Err<void>(e));
   }
 
   Future<Result<void>> markNotificationRead(String id) async {

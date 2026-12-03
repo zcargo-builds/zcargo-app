@@ -10,6 +10,7 @@ import '../../client/view/addresses_page.dart';
 import '../../client/view/notifications_page.dart';
 import '../../client/view/support_page.dart';
 import 'app_guide_page.dart';
+import 'notification_preferences_page.dart';
 import 'edit_profile_page.dart';
 
 /// الإعدادات: الحساب، العناوين، الإشعارات، الدعم، عن التطبيق، والخروج.
@@ -93,6 +94,14 @@ class _SettingsPageState extends State<SettingsPage> {
               await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const NotificationsPage()));
               _load();
             },
+          ),
+          _row(
+            icon: Icons.tune_rounded,
+            title: 'تفضيلات الإشعارات',
+            subtitle: 'اختار اللي يوصلك وإيه لأ',
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const NotificationPreferencesPage()),
+            ),
           ),
           _row(
             icon: Icons.support_agent_outlined,
