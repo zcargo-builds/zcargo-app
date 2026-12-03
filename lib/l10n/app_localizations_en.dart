@@ -164,4 +164,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nextAction => 'Next action';
+
+  @override
+  String get cargo => 'Cargo';
+
+  @override
+  String get price => 'Price';
 }

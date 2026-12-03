@@ -1,0 +1,22 @@
+/// ترجمة حالات الـAPI إلى عربي معروض في الواجهة.
+String statusLabelAr(String status) => switch (status) {
+      'draft' => 'مسودة',
+      'quoted' => 'تم التسعير',
+      'confirmed' => 'مؤكد',
+      'assigned' => 'مُعيّن لشاحنة',
+      'at_pickup' => 'عند نقطة الاستلام',
+      'loaded' => 'تم التحميل',
+      'in_transit' => 'في الطريق',
+      'at_dropoff' => 'عند نقطة التسليم',
+      'delivered' => 'تم التسليم',
+      'closed' => 'مغلق',
+      'cancelled' => 'ملغي',
+      'pending' => 'بانتظار التحصيل',
+      'collected' => 'تم التحصيل',
+      'settled' => 'تمت التسوية',
+      'short' => 'نقص في النقدية',
+      'refused' => 'مرفوض',
+      'returned' => 'مرتجع',
+      'unknown' => 'غير معروف',
+      _ => status,
+    };

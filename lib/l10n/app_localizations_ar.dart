@@ -164,4 +164,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get nextAction => 'الإجراء التالي';
+
+  @override
+  String get cargo => 'الوصف';
+
+  @override
+  String get price => 'السعر';
 }

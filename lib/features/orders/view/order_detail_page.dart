@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/di/locator.dart';
 import '../../../core/widgets/async_view.dart';
+import '../../../core/l10n/status_labels.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../trips/view/tracking_page.dart';
 import '../cubit/order_detail_cubit.dart';
@@ -53,13 +54,13 @@ class _OrderDetailView extends StatelessWidget {
         Text(order.clientReference ?? order.id,
             style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 12),
-        _row(l10n.status, order.status),
+        _row(l10n.status, statusLabelAr(order.status)),
         if (order.pickupAddress != null) _row(l10n.pickup, order.pickupAddress!),
         if (order.dropoffAddress != null) _row(l10n.dropoff, order.dropoffAddress!),
         if (order.weightKg != null) _row(l10n.weight, order.weightKg!.toStringAsFixed(0)),
-        if (order.cargoDescription != null) _row(l10n.orderDetails, order.cargoDescription!),
+        if (order.cargoDescription != null) _row(l10n.cargo, order.cargoDescription!),
         if (order.priceTotal != null)
-          _row(l10n.wallet, '${order.priceTotal!.toStringAsFixed(2)} ${order.currency}'),
+          _row(l10n.price, '${order.priceTotal!.toStringAsFixed(2)} ${order.currency}'),
         const SizedBox(height: 20),
         if (order.tripId != null)
           FilledButton.icon(

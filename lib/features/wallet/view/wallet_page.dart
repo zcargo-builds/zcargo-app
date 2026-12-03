@@ -103,7 +103,7 @@ class _WalletView extends StatelessWidget {
         color: positive ? Colors.green : Theme.of(context).colorScheme.error,
       ),
       title: Text(tx.reference ?? tx.kind),
-      subtitle: Text(_date(tx.createdAt)),
+      subtitle: Text(_date(tx.createdAt), textDirection: TextDirection.ltr),
       trailing: Text(
         '${tx.amount.toStringAsFixed(2)} ${wallet?.currency ?? 'EGP'}',
         style: const TextStyle(fontWeight: FontWeight.w600),

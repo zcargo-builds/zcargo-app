@@ -34,4 +34,9 @@ lib/
   l10n/           app_ar.arb, app_en.arb
 ```
 
-الخطة الكاملة (بالعربي) في `../docs/FLUTTER_PLAN_AR.md`.
+## صور الشاشات
+
+`test/golden/goldens/` تحتوي صور الشاشات المرسومة فعليًا (390×844) عبر `flutter test --update-goldens test/golden`.
+البيانات فيها من `lib/core/demo/demo_data.dart` لأن الـAPI لم يُنشر بعد.
+
+الخطة الكاملة (بالعربي) في `docs/FLUTTER_PLAN_AR.md`.

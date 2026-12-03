@@ -409,6 +409,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الإجراء التالي'**
   String get nextAction;
+
+  /// No description provided for @cargo.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوصف'**
+  String get cargo;
+
+  /// No description provided for @price.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر'**
+  String get price;
 }
 
 class _AppLocalizationsDelegate

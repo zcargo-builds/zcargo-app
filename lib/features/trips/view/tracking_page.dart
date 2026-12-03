@@ -5,25 +5,31 @@ import 'package:latlong2/latlong.dart';
 
 import '../../../core/di/locator.dart';
 import '../../../core/widgets/async_view.dart';
+import '../../../core/l10n/status_labels.dart';
 import '../../../l10n/app_localizations.dart';
 import '../cubit/tracking_cubit.dart';
 
 class TrackingPage extends StatelessWidget {
-  const TrackingPage({required this.tripId, super.key});
+  const TrackingPage({required this.tripId, this.showTiles = true, super.key});
 
   final String tripId;
+
+  /// إيقاف بلاطات الخريطة عند العرض دون اتصال (اختبارات/صور).
+  final bool showTiles;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider<TrackingCubit>(
       create: (_) => locator<TrackingCubit>(param1: tripId)..start(),
-      child: const _TrackingView(),
+      child: _TrackingView(showTiles: showTiles),
     );
   }
 }
 
 class _TrackingView extends StatelessWidget {
-  const _TrackingView();
+  const _TrackingView({required this.showTiles});
+
+  final bool showTiles;
 
   @override
   Widget build(BuildContext context) {
@@ -63,12 +69,14 @@ class _TrackingView extends StatelessWidget {
       options: MapOptions(
         initialCenter: LatLng(last.lat, last.lng),
         initialZoom: 11,
+        backgroundColor: const Color(0xFFE8EEF4),
       ),
       children: [
-        TileLayer(
-          urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-          userAgentPackageName: 'com.zcargo.zcargo_app',
-        ),
+        if (showTiles)
+          TileLayer(
+            urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+            userAgentPackageName: 'com.zcargo.zcargo_app',
+          ),
         if (trail.length > 1)
           PolylineLayer(
             polylines: [
@@ -101,7 +109,7 @@ class _TrackingView extends StatelessWidget {
             children: [
               const Icon(Icons.circle, size: 10, color: Colors.green),
               const SizedBox(width: 6),
-              Text('${l10n.live} • ${tracking?.status ?? ''}'),
+              Text('${l10n.live} • ${statusLabelAr(tracking?.status ?? '')}'),
               const Spacer(),
               if (state.updatedAt != null)
                 Text(

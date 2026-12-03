@@ -1,0 +1,217 @@
+import '../../features/cod/data/cod_repository.dart';
+import '../../features/cod/model/cod.dart';
+import '../../features/driver/data/driver_repository.dart';
+import '../../features/driver/model/driver_trip.dart';
+import '../../features/orders/data/orders_repository.dart';
+import '../../features/orders/model/order.dart';
+import '../../features/trips/data/tracking_repository.dart';
+import '../../features/trips/model/trip_tracking.dart';
+import '../../features/wallet/data/wallet_repository.dart';
+import '../../features/wallet/model/wallet.dart';
+import '../result/result.dart';
+
+/// بيانات عرض (demo) لعرض الشاشات قبل تشغيل الـAPI.
+/// ليست بيانات حقيقية ولا تُستخدم في الإنتاج.
+class DemoData {
+  const DemoData._();
+
+  static final List<Order> orders = [
+    Order(
+      id: 'ord-1001',
+      status: 'confirmed',
+      clientReference: 'NILE-1044',
+      pickupAddress: 'ميناء الإسكندرية، رصيف ٤',
+      dropoffAddress: 'مدينة نصر، القاهرة',
+      weightKg: 6000,
+      cargoDescription: 'بضائع عامة',
+      priceTotal: 1250.50,
+      tripId: 'trip-9001',
+      createdAt: DateTime(2026, 12, 3, 8, 15),
+    ),
+    Order(
+      id: 'ord-1002',
+      status: 'in_transit',
+      clientReference: 'DELTA-2210',
+      pickupAddress: 'برج العرب، الإسكندرية',
+      dropoffAddress: 'طنطا، الغربية',
+      weightKg: 4200,
+      cargoDescription: 'مواد بناء',
+      priceTotal: 980,
+      tripId: 'trip-9001',
+      createdAt: DateTime(2026, 12, 2, 14, 40),
+    ),
+    Order(
+      id: 'ord-1003',
+      status: 'delivered',
+      clientReference: 'CAI-8891',
+      pickupAddress: 'العاشر من رمضان',
+      dropoffAddress: '٦ أكتوبر، الجيزة',
+      weightKg: 10500,
+      cargoDescription: 'أجهزة كهربائية',
+      priceTotal: 2100,
+      createdAt: DateTime(2026, 12, 1, 9, 5),
+    ),
+  ];
+
+  static final List<TripPosition> positions = [
+    const TripPosition(lat: 30.787, lng: 30.700, speedMps: 20),
+    const TripPosition(lat: 30.820, lng: 30.760, speedMps: 22),
+    const TripPosition(lat: 30.870, lng: 30.830, speedMps: 18),
+    const TripPosition(lat: 30.910, lng: 30.890, speedMps: 24),
+  ];
+
+  static final TripTracking tracking = TripTracking(
+    tripId: 'trip-9001',
+    status: 'in_transit',
+    lastPosition: positions.last,
+    distanceToNextStopKm: 8.4,
+    stops: [
+      const TripStop(seq: 1, kind: 'pickup', address: 'برج العرب، الإسكندرية'),
+      const TripStop(seq: 2, kind: 'dropoff', address: 'طنطا، الغربية'),
+    ],
+  );
+
+  static final Wallet wallet = const Wallet(
+    accountId: 'acc-1',
+    available: 48250.75,
+    held: 3200,
+    creditLimit: 20000,
+    accountName: 'شركة النيل للشحن',
+  );
+
+  static final List<WalletTransaction> transactions = [
+    WalletTransaction(
+      id: 'tx-1',
+      kind: 'topup',
+      amount: 25000,
+      reference: 'شحن المحفظة — تحويل بنكي',
+      createdAt: DateTime(2026, 12, 3, 10, 12),
+    ),
+    WalletTransaction(
+      id: 'tx-2',
+      kind: 'charge',
+      amount: -1250.50,
+      reference: 'دفع مقدّم — NILE-1044',
+      createdAt: DateTime(2026, 12, 3, 8, 20),
+    ),
+    WalletTransaction(
+      id: 'tx-3',
+      kind: 'cod_settlement',
+      amount: 980,
+      reference: 'تسوية تحصيل — DELTA-2210',
+      createdAt: DateTime(2026, 12, 2, 19, 45),
+    ),
+  ];
+
+  static final List<CodCollection> collections = [
+    CodCollection(
+      id: 'cod-1',
+      status: 'collected',
+      tripId: 'trip-9001',
+      expectedAmount: 980,
+      collectedAmount: 950,
+      orderReference: 'DELTA-2210',
+    ),
+    CodCollection(
+      id: 'cod-2',
+      status: 'pending',
+      tripId: 'trip-9001',
+      expectedAmount: 2100,
+      orderReference: 'CAI-8891',
+    ),
+  ];
+
+  static final List<DriverTrip> driverTrips = [
+    DriverTrip(
+      id: 'trip-9001',
+      status: 'in_transit',
+      orderReference: 'DELTA-2210',
+      pickupAddress: 'برج العرب، الإسكندرية',
+      dropoffAddress: 'طنطا، الغربية',
+      truckPlate: 'س ط د ٤٨٢١',
+    ),
+    DriverTrip(
+      id: 'trip-9002',
+      status: 'assigned',
+      orderReference: 'NILE-1044',
+      pickupAddress: 'ميناء الإسكندرية، رصيف ٤',
+      dropoffAddress: 'مدينة نصر، القاهرة',
+      truckPlate: 'أ ب ج ١٩٧٣',
+    ),
+  ];
+
+  static const List<TripAction> actions = [
+    TripAction(action: 'arrive_pickup', label: 'وصلت نقطة الاستلام'),
+    TripAction(action: 'load', label: 'تم التحميل'),
+    TripAction(action: 'start', label: 'بدء الرحلة'),
+  ];
+}
+
+class DemoOrdersRepository implements OrdersRepository {
+  @override
+  Future<Result<List<Order>>> list({String? status, int? limit}) async =>
+      Success(DemoData.orders);
+
+  @override
+  Future<Result<Order>> byId(String id) async =>
+      Success(DemoData.orders.firstWhere((o) => o.id == id, orElse: () => DemoData.orders.first));
+}
+
+class DemoTrackingRepository implements TrackingRepository {
+  @override
+  Future<Result<TripTracking>> tracking(String tripId) async => Success(DemoData.tracking);
+
+  @override
+  Future<Result<List<TripPosition>>> positions(String tripId, {int limit = 200}) async =>
+      Success(DemoData.positions);
+}
+
+class DemoWalletRepository implements WalletRepository {
+  @override
+  Future<Result<List<String>>> accountIds() async => const Success(['acc-1']);
+
+  @override
+  Future<Result<Wallet>> wallet(String accountId) async => Success(DemoData.wallet);
+
+  @override
+  Future<Result<List<WalletTransaction>>> transactions(String accountId, {int limit = 50}) async =>
+      Success(DemoData.transactions);
+
+  @override
+  Future<Result<Wallet>> topUp(String accountId, double amount, {String? method}) async =>
+      Success(DemoData.wallet);
+}
+
+class DemoCodRepository implements CodRepository {
+  @override
+  Future<Result<List<CodCollection>>> list({String? status}) async => Success(DemoData.collections);
+
+  @override
+  Future<Result<CodPreview>> preview(String id) async => const Success(CodPreview(
+        expectedAmount: 980,
+        commission: 49,
+        handlingFee: 15,
+        netToCompany: 916,
+        holdDays: 3,
+      ));
+
+  @override
+  Future<Result<CodCollection>> collect(String id, double amount) async =>
+      Success(DemoData.collections.first);
+
+  @override
+  Future<Result<void>> settle(String id) async => const Success<void>(null);
+}
+
+class DemoDriverRepository implements DriverRepository {
+  @override
+  Future<Result<List<DriverTrip>>> trips({bool activeOnly = false}) async =>
+      Success(DemoData.driverTrips);
+
+  @override
+  Future<Result<List<TripAction>>> actions(String tripId) async => Success(DemoData.actions);
+
+  @override
+  Future<Result<void>> transition(String tripId, String action, {double? lat, double? lng}) async =>
+      const Success<void>(null);
+}

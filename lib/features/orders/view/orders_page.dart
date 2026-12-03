@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/di/locator.dart';
 import '../../../core/widgets/async_view.dart';
+import '../../../core/l10n/status_labels.dart';
 import '../../../l10n/app_localizations.dart';
 import '../cubit/orders_cubit.dart';
 import '../model/order.dart';
@@ -70,7 +71,7 @@ class _OrderCard extends StatelessWidget {
             if (order.dropoffAddress != null) Text('${l10n.dropoff}: ${order.dropoffAddress}'),
           ],
         ),
-        trailing: Chip(label: Text(order.status)),
+        trailing: Chip(label: Text(statusLabelAr(order.status))),
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute<void>(
             builder: (_) => OrderDetailPage(orderId: order.id, initial: order),

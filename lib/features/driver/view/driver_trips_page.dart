@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/di/locator.dart';
 import '../../../core/widgets/async_view.dart';
+import '../../../core/l10n/status_labels.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../trips/view/tracking_page.dart';
 import '../cubit/driver_trips_cubit.dart';
@@ -69,7 +70,7 @@ class _TripCard extends StatelessWidget {
             Row(
               children: [
                 Expanded(child: Text(trip.orderReference ?? trip.id)),
-                Chip(label: Text(trip.status)),
+                Chip(label: Text(statusLabelAr(trip.status))),
               ],
             ),
             if (trip.pickupAddress != null) Text('${l10n.pickup}: ${trip.pickupAddress}'),

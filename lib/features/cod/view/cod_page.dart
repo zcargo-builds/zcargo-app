@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/di/locator.dart';
 import '../../../core/widgets/async_view.dart';
+import '../../../core/l10n/status_labels.dart';
 import '../../../l10n/app_localizations.dart';
 import '../cubit/cod_cubit.dart';
 import '../model/cod.dart';
@@ -76,7 +77,7 @@ class _CodCard extends StatelessWidget {
             Row(
               children: [
                 Expanded(child: Text(collection.orderReference ?? collection.id)),
-                Chip(label: Text(collection.status)),
+                Chip(label: Text(statusLabelAr(collection.status))),
               ],
             ),
             const SizedBox(height: 6),

@@ -51,5 +51,7 @@
   "noAccount": "No wallet account for this user",
   "noTrips": "No trips",
   "truck": "Truck",
-  "nextAction": "Next action"
+  "nextAction": "Next action",
+  "cargo": "Cargo",
+  "price": "Price"
 }
