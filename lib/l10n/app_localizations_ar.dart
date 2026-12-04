@@ -341,4 +341,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get ticketClosed => 'مقفولة';
+
+  @override
+  String get noCompanyTitle => 'الحساب مش مربوط بشركة';
+
+  @override
+  String get noCompanyBody =>
+      'دخلت بنجاح، لكن حسابك لسه مش مربوط بشركة على زد كارجو. الطلبات والشحنات والمحفظة كلها بتحتاج شركة.';
+
+  @override
+  String get noCompanyHint =>
+      'كلّم الدعم أو مسؤول الشركة عشان يربط حسابك، وبعدها سجّل دخول تاني.';
+
+  @override
+  String get signedInAs => 'مسجّل بـ';
 }

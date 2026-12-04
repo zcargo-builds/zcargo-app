@@ -18,6 +18,11 @@ enum PageIdentity {
 class NavigationPolicy {
   const NavigationPolicy._();
 
+  /// حساب مسجّل لكن مش مربوط بشركة: كل مسارات الأعمال بترجع 403 no_company،
+  /// فالشاشة الصح رسالة واضحة بدل لوحة فاضية. الأدمن العام مستثنى.
+  static bool needsCompanyLink(UserRole role, String? companyId) =>
+      role != UserRole.platformAdmin && (companyId == null || companyId.isEmpty);
+
   static const Map<UserRole, List<PageIdentity>> _tabs = {
     UserRole.client: [PageIdentity.home, PageIdentity.orders, PageIdentity.wallet, PageIdentity.profile],
     UserRole.companyAdmin: [

@@ -342,4 +342,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ticketClosed => 'Closed';
+
+  @override
+  String get noCompanyTitle => 'Account not linked to a company';
+
+  @override
+  String get noCompanyBody =>
+      'You are signed in, but your account is not linked to a company on ZCargo. Orders, shipments and the wallet all need one.';
+
+  @override
+  String get noCompanyHint =>
+      'Contact support or your company admin to link the account, then sign in again.';
+
+  @override
+  String get signedInAs => 'Signed in as';
 }

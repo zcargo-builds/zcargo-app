@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../features/auth/view/login_page.dart';
+import '../../features/auth/view/no_company_page.dart';
 import '../../features/home/view/home_shell.dart';
 import '../auth/session_cubit.dart';
+import 'navigation_policy.dart';
 
 /// حارس المسارات: مجهول → شاشة الدخول، مسجل → الغلاف الرئيسي.
 /// الشاشات الفرعية (تفاصيل الطلب، التتبع) تُفتح عبر Navigator من داخل الشاشات.
@@ -44,7 +46,13 @@ class _SessionGate extends StatelessWidget {
         return switch (state) {
           SessionLoading() => const Scaffold(body: Center(child: CircularProgressIndicator())),
           SessionSignedOut() => const LoginPage(),
-          SessionActive() => const HomeShell(),
+          SessionActive(:final role, :final companyId, :final email) =>
+            NavigationPolicy.needsCompanyLink(role.upgradeWith(const <String>{}), companyId)
+                ? NoCompanyPage(
+                    email: email,
+                    onSignOut: () => context.read<SessionCubit>().signOut(),
+                  )
+                : const HomeShell(),
         };
       },
     );

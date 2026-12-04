@@ -110,5 +110,9 @@
   "statusUnknown": "Unknown",
   "ticketOpen": "Open",
   "ticketAnswered": "Answered",
-  "ticketClosed": "Closed"
+  "ticketClosed": "Closed",
+  "noCompanyTitle": "Account not linked to a company",
+  "noCompanyBody": "You are signed in, but your account is not linked to a company on ZCargo. Orders, shipments and the wallet all need one.",
+  "noCompanyHint": "Contact support or your company admin to link the account, then sign in again.",
+  "signedInAs": "Signed in as"
 }

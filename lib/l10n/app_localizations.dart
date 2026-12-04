@@ -763,6 +763,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مقفولة'**
   String get ticketClosed;
+
+  /// No description provided for @noCompanyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحساب مش مربوط بشركة'**
+  String get noCompanyTitle;
+
+  /// No description provided for @noCompanyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'دخلت بنجاح، لكن حسابك لسه مش مربوط بشركة على زد كارجو. الطلبات والشحنات والمحفظة كلها بتحتاج شركة.'**
+  String get noCompanyBody;
+
+  /// No description provided for @noCompanyHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلّم الدعم أو مسؤول الشركة عشان يربط حسابك، وبعدها سجّل دخول تاني.'**
+  String get noCompanyHint;
+
+  /// No description provided for @signedInAs.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسجّل بـ'**
+  String get signedInAs;
 }
 
 class _AppLocalizationsDelegate

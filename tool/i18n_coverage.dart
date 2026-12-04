@@ -1,5 +1,6 @@
 // تقرير تغطية الترجمة: كم نص عربي لا يزال مكتوبًا داخل الكود، وكم مفتاح في الـarb.
 // التشغيل: dart run tool/i18n_coverage.dart
+// ignore_for_file: avoid_print
 import 'dart:convert';
 import 'dart:io';
 
