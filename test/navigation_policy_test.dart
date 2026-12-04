@@ -42,8 +42,9 @@ void main() {
       expect(UserRole.client.upgradeWith({'orders.assign', 'trips.update', 'fleet.read'}), UserRole.dispatcher);
       // company_owner extras
       expect(UserRole.client.upgradeWith({'pricing.manage'}), UserRole.companyAdmin);
-      // plain client permissions change nothing
-      expect(UserRole.client.upgradeWith({'orders.create', 'payments.create'}), UserRole.companyAdmin);
+      // صلاحيات العميل العادية (طلب، دفع، قراءة مالية لمحفظته) لا ترقّيه لمدير شركة
+      expect(UserRole.client.upgradeWith({'orders.create', 'payments.create'}), UserRole.client);
+      expect(UserRole.client.upgradeWith({'finance.read', 'orders.read'}), UserRole.client);
       expect(UserRole.client.upgradeWith({'orders.read', 'tracking.read'}), UserRole.client);
     });
 

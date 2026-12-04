@@ -31,13 +31,13 @@ enum UserRole {
   /// أكواد صلاحيات الباك إند اللي بتفرّق مدير الشركة عن المنسّق.
   /// (الأكواد القديمة dispatch.write/finance.write/accounts.write كانت مش موجودة
   /// في كتالوج الصلاحيات أصلاً، فالترقية ما كانتش بتحصل مع الـAPI الحقيقي.)
+  /// صلاحيات إدارة فقط. `finance.read` و`payments.create` ممنوعان هنا: العميل العادي
+  /// يملكهما لمحفظته ودفعه، فكانا يرقّونه لمدير شركة ويخفون تبويب الرئيسية.
   static const Set<String> companyAdminSignals = {
     'drivers.manage',
     'fleet.manage',
     'pricing.manage',
-    'payments.create',
     'payments.capture',
-    'finance.read',
   };
 
   static const Set<String> dispatcherSignals = {'orders.assign', 'trips.update'};
