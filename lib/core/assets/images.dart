@@ -17,6 +17,18 @@ class ZcImages {
   /// رافعة حاويات على الرصيف.
   static const String reachStacker = 'assets/images/reach_stacker.jpg';
 
+  /// شعار زد كارجو الكامل (فوكس-زد + الشاحنة + التاجلاين) — من ملف البراند.
+  static const String brandLogoFull = 'assets/images/brand_logo_full.png';
+
+  /// بانر البراند: شاحنة عند غروب المدينة (من ملف البراند).
+  static const String brandHeroTruck = 'assets/images/brand_hero_truck.png';
+
+  /// جزء الشاحنة من فن البراند — يُستخدم في بلاطة الشحن الدولي.
+  static const String brandIntlTruck = 'assets/images/brand_intl_truck.png';
+
+  /// فن أسفل شاشة البداية: أفق المدينة والشاحنة والشريط البرتقالي.
+  static const String brandSplashBottom = 'assets/images/brand_splash_bottom.png';
+
   /// مركز توزيع حديث.
   static const String distributionCenter = 'assets/images/distribution_center.jpg';
 }

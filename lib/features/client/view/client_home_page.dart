@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/assets/images.dart';
 import '../../../core/auth/session_cubit.dart';
-import '../../../core/brand/logo_mark.dart';
 import '../../../core/di/locator.dart';
 import '../../../core/theme/tokens.dart';
 import '../../wallet/view/wallet_page.dart';
@@ -19,7 +18,7 @@ const Color zNavy = Color(0xFF0E1B2C);
 const Color zNavySoft = Color(0xFF1B2E47);
 const Color zNavyLine = Color(0xFFB9C7DA);
 
-/// الصفحة الرئيسية للعميل: هيدر كحلي منحني فيه الشعار والاسم، بانر، خدمات، ونداء طلب شحنة.
+/// الصفحة الرئيسية للعميل: هيدر كحلي منحني فيه شعار البراند والاسم، بانر، خدمات، ونداء طلب شحنة.
 class ClientHomePage extends StatelessWidget {
   const ClientHomePage({super.key});
 
@@ -34,11 +33,11 @@ class ClientHomePage extends StatelessWidget {
         children: [
           _Header(email: email),
           const Padding(
-            padding: EdgeInsets.fromLTRB(Tokens.s4, Tokens.s4, Tokens.s4, 0),
+            padding: EdgeInsets.fromLTRB(Tokens.s4, Tokens.s2, Tokens.s4, 0),
             child: _HeroBanner(),
           ),
           const Padding(
-            padding: EdgeInsets.fromLTRB(Tokens.s4, Tokens.s5, Tokens.s4, 0),
+            padding: EdgeInsets.fromLTRB(Tokens.s4, Tokens.s4, Tokens.s4, 0),
             child: _ServicesGrid(),
           ),
           Padding(
@@ -46,13 +45,10 @@ class ClientHomePage extends StatelessWidget {
             child: _InternationalTile(onTap: () => _openOrder(context, international: true)),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(Tokens.s4, Tokens.s5, Tokens.s4, 0),
+            padding: const EdgeInsets.fromLTRB(Tokens.s4, Tokens.s4, Tokens.s4, 0),
             child: _CtaButton(onTap: () => _openOrder(context)),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(Tokens.s4, Tokens.s4, Tokens.s4, Tokens.s8 + Tokens.s4),
-            child: _QuickLinks(),
-          ),
+          const SizedBox(height: Tokens.s8 + Tokens.s4),
         ],
       ),
     );
@@ -74,7 +70,7 @@ class ClientHomePage extends StatelessWidget {
   }
 }
 
-/// هيدر كحلي بحافة بيضاء منحنية: الشعار، الاسم الحقيقي من الخادم، وجرس الإشعارات.
+/// هيدر: شريط كحلي منحن، شعار زد كارجو على المساحة البيضاء، الجرس، والاسم الحقيقي من الخادم.
 class _Header extends StatelessWidget {
   const _Header({required this.email});
 
@@ -83,60 +79,62 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final top = MediaQuery.paddingOf(context).top;
-    return ClipPath(
-      clipper: _CurvedHeaderClipper(),
-      child: Container(
-        padding: EdgeInsets.fromLTRB(Tokens.s4, top + Tokens.s3, Tokens.s4, Tokens.s6 + Tokens.s4),
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topRight,
-            end: Alignment.bottomLeft,
-            colors: [zNavySoft, zNavy],
-          ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(4),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(Tokens.rMd),
-                          boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 10, offset: Offset(0, 4))],
-                        ),
-                        child: const ZcLogoMark(size: 38, background: Tokens.brand, radiusFactor: 0.22),
-                      ),
-                      const SizedBox(width: Tokens.s3),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('ZCargo',
-                                style: Tokens.h2.copyWith(
-                                    color: Colors.white, fontWeight: FontWeight.w800, letterSpacing: 0.4)),
-                            Text('نقل ثقيل · تتبع مباشر',
-                                style: Tokens.caption.copyWith(color: zNavyLine, fontWeight: FontWeight.w500),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis),
-                          ],
-                        ),
-                      ),
-                    ],
+    return SizedBox(
+      height: top + 220,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: ClipPath(
+              clipper: _CurvedHeaderClipper(),
+              child: Container(
+                height: 164,
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topRight,
+                    end: Alignment.bottomLeft,
+                    colors: [zNavySoft, zNavy],
                   ),
                 ),
-                const SizedBox(width: Tokens.s2),
-                const _BellButton(),
-              ],
+              ),
             ),
-            const SizedBox(height: Tokens.s5),
-            _GreetingName(email: email),
-          ],
-        ),
+          ),
+          Positioned(
+            top: top + 8,
+            left: Tokens.s4,
+            right: Tokens.s4,
+            child: const Row(
+              children: [_BellButton()],
+            ),
+          ),
+          // الشعار على الحافة البيضاء المنحنية كما في الموكاب.
+          Positioned(
+            top: top + 50,
+            left: 0,
+            right: 0,
+            child: Center(
+              child: Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: const [BoxShadow(color: Color(0x260E1B2C), blurRadius: 20, offset: Offset(0, 10))],
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(20),
+                  child: Image.asset(ZcImages.brandLogoFull, height: 96, fit: BoxFit.contain),
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            top: top + 164,
+            left: Tokens.s4,
+            right: Tokens.s4,
+            child: _GreetingName(email: email),
+          ),
+        ],
       ),
     );
   }
@@ -146,8 +144,8 @@ class _CurvedHeaderClipper extends CustomClipper<Path> {
   @override
   Path getClip(Size size) {
     final path = Path()
-      ..lineTo(0, size.height - 30)
-      ..quadraticBezierTo(size.width / 2, size.height + 26, size.width, size.height - 30)
+      ..lineTo(0, size.height - 34)
+      ..quadraticBezierTo(size.width / 2, size.height + 30, size.width, size.height - 34)
       ..lineTo(size.width, 0)
       ..close();
     return path;
@@ -191,18 +189,20 @@ class _GreetingNameState extends State<_GreetingName> {
   Widget build(BuildContext context) {
     final name = _name;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           name == null ? 'أهلاً بك' : 'أهلاً، $name',
-          textAlign: TextAlign.start,
+          textAlign: TextAlign.center,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: Tokens.h2.copyWith(color: Colors.white, fontWeight: FontWeight.w800, height: 1.2),
+          style: Tokens.h2.copyWith(color: zNavy, fontWeight: FontWeight.w800, fontSize: 19),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 2),
         Text('إيه اللي محتاج تشحنه النهاردة؟',
-            style: Tokens.body.copyWith(color: zNavyLine), maxLines: 1, overflow: TextOverflow.ellipsis),
+            textAlign: TextAlign.center,
+            style: Tokens.caption.copyWith(color: Tokens.inkSoft),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis),
       ],
     );
   }
@@ -283,75 +283,29 @@ class _BellButtonState extends State<_BellButton> {
   }
 }
 
-/// بانر عريض: صورة على اليسار ونص على اليمين فوق تدرّج كحلي.
+/// بانر البراند: صورة الشاحنة مع العنوان المدمج فيها كما في الموكاب.
 class _HeroBanner extends StatelessWidget {
   const _HeroBanner();
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 172,
+      height: 148,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(Tokens.rXl),
         boxShadow: const [BoxShadow(color: Color(0x260E1B2C), blurRadius: 20, offset: Offset(0, 10))],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(Tokens.rXl),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Image.asset(
-              ZcImages.heroTerminal,
-              fit: BoxFit.cover,
-              alignment: const Alignment(-0.4, 0),
-              errorBuilder: (_, __, ___) => const ColoredBox(color: zNavy),
-            ),
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                  stops: [0.0, 0.30, 0.68],
-                  colors: [Color(0x000E1B2C), Color(0x7A0E1B2C), Color(0xE60E1B2C)],
-                ),
-              ),
-            ),
-            Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: SizedBox(
-                width: 232,
-                child: Padding(
-                  padding: const EdgeInsets.all(Tokens.s4),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.14),
-                          borderRadius: BorderRadius.circular(999),
-                          border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
-                        ),
-                        child: const Text('خدمة موثوقة',
-                            style: TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w700)),
-                      ),
-                      const SizedBox(height: Tokens.s2),
-                      Text('خدمات نقل\nوشحن البضائع',
-                          maxLines: 2,
-                          style: Tokens.h2.copyWith(
-                              color: Colors.white, fontWeight: FontWeight.w800, height: 1.2, fontSize: 21)),
-                      const SizedBox(height: 6),
-                      Text('داخل مصر وخارجها · تتبع لحظي',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Tokens.caption.copyWith(color: const Color(0xFFD3DCE8))),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ],
+        child: Image.asset(
+          ZcImages.brandHeroTruck,
+          fit: BoxFit.cover,
+          width: double.infinity,
+          errorBuilder: (_, __, ___) => Container(
+            color: zNavy,
+            alignment: Alignment.center,
+            child: const Text('خدمات نقل وشحن البضائع', style: TextStyle(color: Colors.white)),
+          ),
         ),
       ),
     );
@@ -361,13 +315,18 @@ class _HeroBanner extends StatelessWidget {
 class _ServicesGrid extends StatelessWidget {
   const _ServicesGrid();
 
-  /// الخدمات المعتمدة: أثاث، محافظات، طرد، بضائع. كل بلاطة تفتح نموذج الطلب الحقيقي.
-  static const List<({IconData icon, String title, String subtitle, String? truck, String? cargo})> _services = [
-    (icon: Icons.weekend_outlined, title: 'نقل أثاث', subtitle: 'من وإلى باب البيت', truck: 'truck_5t', cargo: 'أثاث ومعدات'),
-    (icon: Icons.alt_route_outlined, title: 'شحن محافظات', subtitle: 'بين كل المحافظات', truck: null, cargo: 'شحنة بين محافظات'),
-    (icon: Icons.inventory_2_outlined, title: 'شحن طرد', subtitle: 'طرود صغيرة وسريعة', truck: 'quarter', cargo: 'طرود'),
-    (icon: Icons.local_shipping_outlined, title: 'شحن بضائع', subtitle: 'حمولات تجارية', truck: null, cargo: 'بضائع'),
+  /// الخدمات المعتمدة + مدخلين حقيقيين يكملان الشبكة ثلاثية الأعمدة.
+  static const List<({IconData icon, String title, String subtitle})> _services = [
+    (icon: Icons.chair_rounded, title: 'نقل أثاث', subtitle: 'من وإلى باب البيت'),
+    (icon: Icons.alt_route_rounded, title: 'شحن محافظات', subtitle: 'بين كل المحافظات'),
+    (icon: Icons.inventory_2_rounded, title: 'شحن طرد', subtitle: 'طرود صغيرة'),
+    (icon: Icons.local_shipping_rounded, title: 'شحن بضائع', subtitle: 'حمولات تجارية'),
+    (icon: Icons.map_rounded, title: 'تتبع الشحنة', subtitle: 'موقع مباشر'),
+    (icon: Icons.support_agent_rounded, title: 'الدعم', subtitle: 'تواصل معنا'),
   ];
+
+  static const List<String?> _trucks = ['truck_5t', null, 'quarter', null, null, null];
+  static const List<String?> _cargos = ['أثاث ومعدات', 'شحنة بين محافظات', 'طرود', 'بضائع', null, null];
 
   @override
   Widget build(BuildContext context) {
@@ -390,27 +349,35 @@ class _ServicesGrid extends StatelessWidget {
         ),
         const SizedBox(height: Tokens.s3),
         GridView.count(
-          crossAxisCount: 2,
+          crossAxisCount: 3,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: Tokens.s3,
-          crossAxisSpacing: Tokens.s3,
-          childAspectRatio: 1.95,
-          children: _services
-              .map((s) => _ServiceTile(
-                    icon: s.icon,
-                    title: s.title,
-                    subtitle: s.subtitle,
-                    onTap: () => ClientHomePage._openOrder(
-                      context,
-                      truckTypeCode: s.truck,
-                      cargoHint: s.cargo,
-                    ),
-                  ))
-              .toList(growable: false),
+          mainAxisSpacing: Tokens.s2,
+          crossAxisSpacing: Tokens.s2,
+          childAspectRatio: 1.06,
+          children: [
+            for (var i = 0; i < _services.length; i++)
+              _ServiceTile(
+                icon: _services[i].icon,
+                title: _services[i].title,
+                subtitle: _services[i].subtitle,
+                onTap: () => _onTap(context, i),
+              ),
+          ],
         ),
       ],
     );
+  }
+
+  static void _onTap(BuildContext context, int i) {
+    switch (i) {
+      case 4:
+        ClientHomePage._openOrder(context, cargoHint: null);
+      case 5:
+        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SupportPage()));
+      default:
+        ClientHomePage._openOrder(context, truckTypeCode: _trucks[i], cargoHint: _cargos[i]);
+    }
   }
 }
 
@@ -436,43 +403,43 @@ class _ServiceTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(Tokens.rLg),
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.all(Tokens.s3),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: Tokens.s3),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(Tokens.rLg),
             border: Border.all(color: Tokens.line),
-            boxShadow: const [BoxShadow(color: Color(0x0D0E1B2C), blurRadius: 14, offset: Offset(0, 5))],
+            boxShadow: const [BoxShadow(color: Color(0x080E1B2C), blurRadius: 8, offset: Offset(0, 3))],
           ),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Container(
-                width: 38,
-                height: 38,
+                width: 56,
+                height: 56,
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
                     begin: Alignment.topRight,
                     end: Alignment.bottomLeft,
-                    colors: [Tokens.brand, Tokens.brandDeep],
+                    colors: [Color(0xFFFF8A3D), Tokens.brand, Tokens.brandDeep],
                   ),
-                  borderRadius: BorderRadius.circular(12),
+                  shape: BoxShape.circle,
                   boxShadow: [
-                    BoxShadow(color: Tokens.brand.withValues(alpha: 0.28), blurRadius: 10, offset: const Offset(0, 4)),
+                    BoxShadow(color: Tokens.brand.withValues(alpha: 0.32), blurRadius: 12, offset: const Offset(0, 5)),
                   ],
                 ),
-                child: Icon(icon, color: Colors.white, size: 20),
+                child: Icon(icon, color: Colors.white, size: 30),
               ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: Tokens.body.copyWith(fontWeight: FontWeight.w800), maxLines: 1, overflow: TextOverflow.ellipsis),
-                  const SizedBox(height: 1),
-                  Text(subtitle,
-                      style: Tokens.caption.copyWith(color: Tokens.inkSoft, fontSize: 11),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis),
-                ],
-              ),
+              const SizedBox(height: 8),
+              Text(title,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Tokens.caption.copyWith(fontWeight: FontWeight.w800, fontSize: 12.5, color: Tokens.ink)),
+              const SizedBox(height: 1),
+              Text(subtitle,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Tokens.caption.copyWith(color: Tokens.inkSoft, fontSize: 9.5)),
             ],
           ),
         ),
@@ -489,42 +456,39 @@ class _InternationalTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.transparent,
+      color: Tokens.surface,
+      borderRadius: BorderRadius.circular(Tokens.rLg),
       child: InkWell(
         borderRadius: BorderRadius.circular(Tokens.rLg),
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: Tokens.s3, vertical: Tokens.s3),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(begin: Alignment.centerRight, end: Alignment.centerLeft, colors: [zNavySoft, zNavy]),
             borderRadius: BorderRadius.circular(Tokens.rLg),
-            boxShadow: const [BoxShadow(color: Color(0x330E1B2C), blurRadius: 16, offset: Offset(0, 8))],
+            border: Border.all(color: const Color(0x33FF6A00)),
+            boxShadow: const [BoxShadow(color: Color(0x140E1B2C), blurRadius: 14, offset: Offset(0, 6))],
           ),
           child: Row(
             children: [
-              Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(colors: [Tokens.brand, Tokens.brandDeep]),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Icon(Icons.public, color: Colors.white, size: 22),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: Image.asset(ZcImages.brandIntlTruck, width: 96, height: 66, fit: BoxFit.cover),
               ),
               const SizedBox(width: Tokens.s3),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('شحن دولي', style: Tokens.body.copyWith(color: Colors.white, fontWeight: FontWeight.w800)),
+                    Text('شحن دولي',
+                        style: Tokens.body.copyWith(fontWeight: FontWeight.w800, fontSize: 15, color: zNavy)),
                     Text('من وإلى مصر — إنكوترمز ومدة متوقعة',
-                        style: Tokens.caption.copyWith(color: zNavyLine, fontSize: 11),
+                        style: Tokens.caption.copyWith(color: Tokens.inkSoft, fontSize: 11),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis),
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_left, color: zNavyLine),
+              const Icon(Icons.chevron_left, color: Tokens.brand),
             ],
           ),
         ),
@@ -545,7 +509,7 @@ class _CtaButton extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(Tokens.rLg),
-          gradient: const LinearGradient(colors: [Tokens.brand, Tokens.brandDeep]),
+          gradient: const LinearGradient(colors: [Color(0xFFFF7A2F), Tokens.brand, Tokens.brandDeep]),
           boxShadow: [BoxShadow(color: Tokens.brand.withValues(alpha: 0.38), blurRadius: 20, offset: const Offset(0, 8))],
         ),
         child: Material(
@@ -571,16 +535,15 @@ class _CtaButton extends StatelessWidget {
   }
 }
 
-/// المحفظة والعناوين والدعم: المحفظة خرجت من شريط التبويبات حسب الموكاب، فمدخلها هنا.
-class _QuickLinks extends StatelessWidget {
-  const _QuickLinks();
+/// مدخل المحفظة والعناوين — مكانها هنا بعد ما خرجت من شريط التبويبات حسب الموكاب.
+class ClientWalletLinks extends StatelessWidget {
+  const ClientWalletLinks({super.key});
 
   @override
   Widget build(BuildContext context) {
     final links = <({IconData icon, String title, Widget page})>[
       (icon: Icons.account_balance_wallet_outlined, title: 'المحفظة', page: const WalletPage()),
       (icon: Icons.place_outlined, title: 'العناوين', page: const AddressesPage()),
-      (icon: Icons.support_agent_outlined, title: 'الدعم', page: const SupportPage()),
     ];
     return Row(
       children: links

@@ -69,7 +69,9 @@ class PartnerDocument {
         docType: json['doc_type'] as String?,
         fileName: json['file_name'] as String?,
         mimeType: json['mime_type'] as String?,
-        sizeBytes: (json['size_bytes'] as num?)?.toInt(),
+        sizeBytes: json['size_bytes'] is num
+            ? (json['size_bytes'] as num).toInt()
+            : int.tryParse('${json['size_bytes'] ?? ''}'),
       );
 }
 
