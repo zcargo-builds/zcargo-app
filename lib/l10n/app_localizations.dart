@@ -1183,6 +1183,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لطلب شحنة الآن'**
   String get clientHomeOrderNow;
+
+  /// No description provided for @statusAvailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'متاحة'**
+  String get statusAvailable;
+
+  /// No description provided for @statusOnTrip.
+  ///
+  /// In ar, this message translates to:
+  /// **'في رحلة'**
+  String get statusOnTrip;
+
+  /// No description provided for @statusActive.
+  ///
+  /// In ar, this message translates to:
+  /// **'نشط'**
+  String get statusActive;
+
+  /// No description provided for @statusSuspended.
+  ///
+  /// In ar, this message translates to:
+  /// **'موقوف'**
+  String get statusSuspended;
 }
 
 class _AppLocalizationsDelegate

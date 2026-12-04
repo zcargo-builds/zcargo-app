@@ -559,4 +559,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get clientHomeOrderNow => 'لطلب شحنة الآن';
+
+  @override
+  String get statusAvailable => 'متاحة';
+
+  @override
+  String get statusOnTrip => 'في رحلة';
+
+  @override
+  String get statusActive => 'نشط';
+
+  @override
+  String get statusSuspended => 'موقوف';
 }

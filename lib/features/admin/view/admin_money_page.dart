@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/theme/tokens.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/icon_tile.dart';
 import '../../../core/widgets/stat_strip.dart';
@@ -262,7 +263,7 @@ class _CollectionCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'الرحلة: ${AdminStatusBadge.label(collection.tripStatus ?? '—')} · ${AdminFormat.time(collection.createdAt)}',
+                      'الرحلة: ${AdminStatusBadge.label(AppLocalizations.of(context), collection.tripStatus ?? '—')} · ${AdminFormat.time(collection.createdAt)}',
                       style: Tokens.caption.copyWith(color: Tokens.inkSoft),
                     ),
                   ],

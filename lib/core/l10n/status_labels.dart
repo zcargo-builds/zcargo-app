@@ -30,6 +30,11 @@ String statusLabel(AppLocalizations l10n, String status) => switch (status) {
       'short' => l10n.statusShort,
       'refused' => l10n.statusRefused,
       'returned' => l10n.statusReturned,
+      // أسطول وسواقين
+      'available' => l10n.statusAvailable,
+      'on_trip' => l10n.statusOnTrip,
+      'active' => l10n.statusActive,
+      'suspended' => l10n.statusSuspended,
       _ => l10n.statusUnknown,
     };
 

@@ -561,4 +561,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get clientHomeOrderNow => 'Order a shipment now';
+
+  @override
+  String get statusAvailable => 'Available';
+
+  @override
+  String get statusOnTrip => 'On a trip';
+
+  @override
+  String get statusActive => 'Active';
+
+  @override
+  String get statusSuspended => 'Suspended';
 }

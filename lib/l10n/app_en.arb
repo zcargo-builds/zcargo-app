@@ -180,5 +180,9 @@
   "clientHomeServiceSupportSub": "Talk to us",
   "clientHomeIntlShipping": "International shipping",
   "clientHomeIntlShippingSub": "To and from Egypt - Incoterms and lead time",
-  "clientHomeOrderNow": "Order a shipment now"
+  "clientHomeOrderNow": "Order a shipment now",
+  "statusAvailable": "Available",
+  "statusOnTrip": "On a trip",
+  "statusActive": "Active",
+  "statusSuspended": "Suspended"
 }

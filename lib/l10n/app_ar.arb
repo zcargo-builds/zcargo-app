@@ -189,5 +189,9 @@
   "clientHomeIntlShipping": "شحن دولي",
   "clientHomeIntlShippingSub": "من وإلى مصر — إنكوترمز ومدة متوقعة",
   "clientHomeOrderNow": "لطلب شحنة الآن",
-  "@clientHomeGreetingName": {"placeholders": {"name": {"type": "String"}}}
+  "@clientHomeGreetingName": {"placeholders": {"name": {"type": "String"}}},
+  "statusAvailable": "متاحة",
+  "statusOnTrip": "في رحلة",
+  "statusActive": "نشط",
+  "statusSuspended": "موقوف"
 }
