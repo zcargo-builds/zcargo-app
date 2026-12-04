@@ -114,6 +114,20 @@ class SessionCubit extends Cubit<SessionState> {
     }, (_) => null);
   }
 
+  /// الدور والشركة من صف الحساب في الخادم.
+  /// توكن المستخدم الجديد لا يحمل company_id، فقراءة الـJWT وحدها كانت تعرض
+  /// «الحساب مش مربوط بشركة» لعميل يملك شركة شخصية فعلاً.
+  Future<({UserRole? role, String? companyId})> _identity() async {
+    final st = await registrationState();
+    if (st == null) return (role: null, companyId: null);
+    final rawRole = st['role'];
+    final companyId = st['companyId'];
+    return (
+      role: rawRole is String ? UserRole.fromApi(rawRole) : null,
+      companyId: companyId is String ? companyId : null,
+    );
+  }
+
   /// صلاحيات المستخدم من /v1/me/permissions — بها تُرقّى الشاشات (منسّق/مدير شركة).
   /// بدونها كل مستخدم شركة يفضل على شاشات العميل العادية.
   Future<Set<String>> _permissions() async {
@@ -173,12 +187,14 @@ class SessionCubit extends Cubit<SessionState> {
       return;
     }
     final permissions = await _permissions();
+    final identity = await _identity();
+    final companyId = identity.companyId ?? restored.companyId;
     emit(SessionActive(
       profileId: restored.profileId,
-      role: restored.role,
+      role: identity.role ?? restored.role,
       email: restored.email,
-      companyId: restored.companyId,
-      companyName: restored.companyId == null ? null : await _companyName(),
+      companyId: companyId,
+      companyName: companyId == null ? null : await _companyName(),
       permissions: permissions,
     ));
   }
@@ -198,12 +214,14 @@ class SessionCubit extends Cubit<SessionState> {
     if (!await _applyRegistration(session.email)) return null;
     if (isClosed) return null;
     final permissions = await _permissions();
+    final identity = await _identity();
+    final companyId = identity.companyId ?? session.companyId;
     emit(SessionActive(
       profileId: session.profileId,
-      role: session.role,
+      role: identity.role ?? session.role,
       email: session.email,
-      companyId: session.companyId,
-      companyName: session.companyId == null ? null : await _companyName(),
+      companyId: companyId,
+      companyName: companyId == null ? null : await _companyName(),
       permissions: permissions,
     ));
     return null;
