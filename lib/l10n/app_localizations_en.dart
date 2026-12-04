@@ -573,4 +573,237 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statusSuspended => 'Suspended';
+
+  @override
+  String get createOrderTitle => 'New shipment order';
+
+  @override
+  String get createRouteIntl => 'Shipment route';
+
+  @override
+  String get createRouteDomestic => 'Pickup and delivery';
+
+  @override
+  String get createCargoSection => 'Cargo';
+
+  @override
+  String get createIntlSection => 'International shipping';
+
+  @override
+  String get createExtraSection => 'Extra details';
+
+  @override
+  String get createShippingMode => 'Shipping method';
+
+  @override
+  String get modeSea => 'Sea';
+
+  @override
+  String get modeAir => 'Air';
+
+  @override
+  String get createSeaRate => 'EGP 45/kg';
+
+  @override
+  String get createAirRate => 'EGP 320/kg';
+
+  @override
+  String get createIncoterm => 'Delivery term (Incoterm)';
+
+  @override
+  String get createClientRef => 'Internal reference (optional)';
+
+  @override
+  String get createCargoDesc => 'Cargo description (optional)';
+
+  @override
+  String get createCargoDescHint => 'Disassembled office furniture';
+
+  @override
+  String get createSubmit => 'Create order and price it';
+
+  @override
+  String get createPricingIntl =>
+      'Pricing runs on the server: volumetric weight (167 kg/m³) + freight + customs + documents.';
+
+  @override
+  String get createPricingDomestic =>
+      'Pricing runs on the server: base fare + actual road distance + cargo weight + cooling + tax.';
+
+  @override
+  String get createNoAddresses =>
+      'No saved addresses. Add an address with its coordinates so the route can be calculated.';
+
+  @override
+  String get createAddAddress => 'Add address';
+
+  @override
+  String get createPickupAddress => 'Pickup address';
+
+  @override
+  String get createDropoffAddress => 'Delivery address';
+
+  @override
+  String get createPickupRequired => 'Choose a pickup address';
+
+  @override
+  String get createDropoffRequired => 'Choose a delivery address';
+
+  @override
+  String get createTruckClass => 'Truck class';
+
+  @override
+  String get createTruckClassRequired => 'Choose a truck class';
+
+  @override
+  String get createOriginCountry => 'Origin country';
+
+  @override
+  String get createDestCountry => 'Destination country';
+
+  @override
+  String get createDestCountryHint => 'Saudi Arabia';
+
+  @override
+  String get createOriginCity => 'Origin city';
+
+  @override
+  String get createOriginCityHint => 'Alexandria';
+
+  @override
+  String get createDestCity => 'Destination city';
+
+  @override
+  String get createDestCityHint => 'Jeddah';
+
+  @override
+  String get requiredField => 'Required';
+
+  @override
+  String get volumeM3 => 'Volume (m³)';
+
+  @override
+  String get createWeightInvalid => 'Invalid weight';
+
+  @override
+  String get createVolumeInvalid => 'Invalid volume';
+
+  @override
+  String get createNeedsCooling => 'Needs cooling';
+
+  @override
+  String get createNeedsCoolingHint => 'Refrigerated truck and a cooling fee';
+
+  @override
+  String get createScopeDomestic => 'Inside Egypt';
+
+  @override
+  String get createScopeIntl => 'International shipping';
+
+  @override
+  String get createResultTitle => 'Order created';
+
+  @override
+  String get createOrderNo => 'Order number';
+
+  @override
+  String get createReference => 'Reference';
+
+  @override
+  String get createChargeableWeight => 'Volumetric weight';
+
+  @override
+  String get createFreight => 'Freight';
+
+  @override
+  String get createCustoms => 'Customs';
+
+  @override
+  String get createDocs => 'Documents';
+
+  @override
+  String get createModeLabel => 'Method';
+
+  @override
+  String get createDistance => 'Distance';
+
+  @override
+  String get createBaseFare => 'Base fare';
+
+  @override
+  String get createDistanceFare => 'Distance fare';
+
+  @override
+  String get createWeightFare => 'Weight fare';
+
+  @override
+  String get createCoolingFee => 'Cooling';
+
+  @override
+  String createTaxPercent(String percent) {
+    return 'Tax ($percent%)';
+  }
+
+  @override
+  String get createTotal => 'Total';
+
+  @override
+  String createQuoteIncomplete(String error) {
+    return 'The order was created but pricing did not complete ($error).';
+  }
+
+  @override
+  String get createViewOrder => 'View order';
+
+  @override
+  String get createErrDistance =>
+      'Distance unavailable: the saved address has no coordinates. Add the address with its coordinates from the addresses page.';
+
+  @override
+  String get createErrCargo =>
+      'Weight and volume are required and must be greater than zero.';
+
+  @override
+  String get createErrNetwork =>
+      'No connection to the server. Check the network and try again.';
+
+  @override
+  String createErrGeneric(String code) {
+    return 'Could not create the order ($code).';
+  }
+
+  @override
+  String createAddressJoin(String city, String country) {
+    return '$city, $country';
+  }
+
+  @override
+  String get createOriginCountryDefault => 'Egypt';
+
+  @override
+  String unitKg(String value) {
+    return '$value kg';
+  }
+
+  @override
+  String unitKm(String value) {
+    return '$value km';
+  }
+
+  @override
+  String moneyEgp(String amount) {
+    return '$amount EGP';
+  }
+
+  @override
+  String get createErrWeight =>
+      'The weight is over the selected truck\'s capacity. Choose a bigger truck or reduce the load.';
+
+  @override
+  String get createErrVolume =>
+      'The volume is over the selected truck\'s capacity. Choose a bigger truck or reduce the volume.';
+
+  @override
+  String get createErrCooling =>
+      'The selected truck is not refrigerated. Choose a refrigerated truck or turn cooling off.';
 }

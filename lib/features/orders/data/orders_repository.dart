@@ -15,6 +15,10 @@ abstract class OrdersRepository {
     required String dropoffAddress,
     required double weightKg,
     required double volumeM3,
+    double? pickupLat,
+    double? pickupLng,
+    double? dropoffLat,
+    double? dropoffLng,
     String? cargoDescription,
     bool requiresCooling = false,
     String? truckTypeId,
@@ -77,6 +81,10 @@ class ApiOrdersRepository implements OrdersRepository {
     required String dropoffAddress,
     required double weightKg,
     required double volumeM3,
+    double? pickupLat,
+    double? pickupLng,
+    double? dropoffLat,
+    double? dropoffLng,
     String? cargoDescription,
     bool requiresCooling = false,
     String? truckTypeId,
@@ -88,8 +96,19 @@ class ApiOrdersRepository implements OrdersRepository {
     String? mode,
   }) async {
     final created = await _api.postJson(Endpoints.orders, body: {
-      'pickup': {'address': pickupAddress, 'lat': 0, 'lng': 0},
-      'dropoff': {'address': dropoffAddress, 'lat': 0, 'lng': 0},
+      // إحداثيات العنوان المحفوظ بتتبعت لما تكون معروفة. لو مش معروفة بنسيبها
+      // للخادم: بيجيبها من عنوان محفوظ بنفس النص، ولو ملقاهاش بيرجع
+      // distance_unavailable بدل ما يحسب مسافة صفر من نقطة (0,0) وهمية.
+      'pickup': {
+        'address': pickupAddress,
+        if (pickupLat != null && pickupLng != null) 'lat': pickupLat,
+        if (pickupLat != null && pickupLng != null) 'lng': pickupLng,
+      },
+      'dropoff': {
+        'address': dropoffAddress,
+        if (dropoffLat != null && dropoffLng != null) 'lat': dropoffLat,
+        if (dropoffLat != null && dropoffLng != null) 'lng': dropoffLng,
+      },
       'weightKg': weightKg,
       'volumeM3': volumeM3,
       'requiresCooling': requiresCooling,

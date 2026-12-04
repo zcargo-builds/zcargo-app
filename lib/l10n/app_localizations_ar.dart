@@ -571,4 +571,236 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get statusSuspended => 'موقوف';
+
+  @override
+  String get createOrderTitle => 'طلب شحن جديد';
+
+  @override
+  String get createRouteIntl => 'مسار الشحنة';
+
+  @override
+  String get createRouteDomestic => 'الاستلام والتسليم';
+
+  @override
+  String get createCargoSection => 'الحمولة';
+
+  @override
+  String get createIntlSection => 'الشحن الدولي';
+
+  @override
+  String get createExtraSection => 'بيانات إضافية';
+
+  @override
+  String get createShippingMode => 'طريقة الشحن';
+
+  @override
+  String get modeSea => 'بحري';
+
+  @override
+  String get modeAir => 'جوي';
+
+  @override
+  String get createSeaRate => '45 ج.م/كجم';
+
+  @override
+  String get createAirRate => '320 ج.م/كجم';
+
+  @override
+  String get createIncoterm => 'شرط التسليم (Incoterm)';
+
+  @override
+  String get createClientRef => 'مرجع داخلي (اختياري)';
+
+  @override
+  String get createCargoDesc => 'وصف البضاعة (اختياري)';
+
+  @override
+  String get createCargoDescHint => 'أثاث مكتبي مفكك';
+
+  @override
+  String get createSubmit => 'إنشاء الطلب وتسعيره';
+
+  @override
+  String get createPricingIntl =>
+      'التسعير على الخادم: الوزن الحجمي (167 كجم/م³) + الشحن + الجمارك + المستندات.';
+
+  @override
+  String get createPricingDomestic =>
+      'التسعير على الخادم: أجرة أساس + مسافة الطريق الفعلية + وزن الحمولة + التبريد + الضريبة.';
+
+  @override
+  String get createNoAddresses =>
+      'لا توجد عناوين محفوظة. أضف عنواناً بإحداثياته ليُحسب المسار.';
+
+  @override
+  String get createAddAddress => 'إضافة عنوان';
+
+  @override
+  String get createPickupAddress => 'عنوان الاستلام';
+
+  @override
+  String get createDropoffAddress => 'عنوان التسليم';
+
+  @override
+  String get createPickupRequired => 'اختر عنوان الاستلام';
+
+  @override
+  String get createDropoffRequired => 'اختر عنوان التسليم';
+
+  @override
+  String get createTruckClass => 'فئة الشاحنة';
+
+  @override
+  String get createTruckClassRequired => 'اختر فئة الشاحنة';
+
+  @override
+  String get createOriginCountry => 'بلد المنشأ';
+
+  @override
+  String get createDestCountry => 'بلد الوصول';
+
+  @override
+  String get createDestCountryHint => 'السعودية';
+
+  @override
+  String get createOriginCity => 'مدينة الشحن';
+
+  @override
+  String get createOriginCityHint => 'الإسكندرية';
+
+  @override
+  String get createDestCity => 'مدينة الوصول';
+
+  @override
+  String get createDestCityHint => 'جدة';
+
+  @override
+  String get requiredField => 'مطلوب';
+
+  @override
+  String get volumeM3 => 'الحجم (م³)';
+
+  @override
+  String get createWeightInvalid => 'وزن غير صحيح';
+
+  @override
+  String get createVolumeInvalid => 'حجم غير صحيح';
+
+  @override
+  String get createNeedsCooling => 'يحتاج تبريد';
+
+  @override
+  String get createNeedsCoolingHint => 'شاحنة مبردة ورسوم تبريد';
+
+  @override
+  String get createScopeDomestic => 'داخل مصر';
+
+  @override
+  String get createScopeIntl => 'شحن دولي';
+
+  @override
+  String get createResultTitle => 'تم إنشاء الطلب';
+
+  @override
+  String get createOrderNo => 'رقم الطلب';
+
+  @override
+  String get createReference => 'المرجع';
+
+  @override
+  String get createChargeableWeight => 'الوزن الحجمي';
+
+  @override
+  String get createFreight => 'الشحن';
+
+  @override
+  String get createCustoms => 'الجمارك';
+
+  @override
+  String get createDocs => 'المستندات';
+
+  @override
+  String get createModeLabel => 'الطريقة';
+
+  @override
+  String get createDistance => 'المسافة';
+
+  @override
+  String get createBaseFare => 'أجرة أساس';
+
+  @override
+  String get createDistanceFare => 'أجرة المسافة';
+
+  @override
+  String get createWeightFare => 'أجرة الوزن';
+
+  @override
+  String get createCoolingFee => 'تبريد';
+
+  @override
+  String createTaxPercent(String percent) {
+    return 'ضريبة ($percent%)';
+  }
+
+  @override
+  String get createTotal => 'الإجمالي';
+
+  @override
+  String createQuoteIncomplete(String error) {
+    return 'أُنشئ الطلب لكن التسعير لم يكتمل ($error).';
+  }
+
+  @override
+  String get createViewOrder => 'عرض الطلب';
+
+  @override
+  String get createErrDistance =>
+      'المسافة غير متاحة: العنوان المحفوظ لا يحتوي إحداثيات. أضف العنوان بإحداثياته من صفحة العناوين.';
+
+  @override
+  String get createErrCargo => 'الوزن والحجم مطلوبان وأكبر من صفر.';
+
+  @override
+  String get createErrNetwork =>
+      'لا يوجد اتصال بالخادم. تحقق من الشبكة وأعد المحاولة.';
+
+  @override
+  String createErrGeneric(String code) {
+    return 'تعذر إنشاء الطلب ($code).';
+  }
+
+  @override
+  String createAddressJoin(String city, String country) {
+    return '$city، $country';
+  }
+
+  @override
+  String get createOriginCountryDefault => 'مصر';
+
+  @override
+  String unitKg(String value) {
+    return '$value كجم';
+  }
+
+  @override
+  String unitKm(String value) {
+    return '$value كم';
+  }
+
+  @override
+  String moneyEgp(String amount) {
+    return '$amount ج.م';
+  }
+
+  @override
+  String get createErrWeight =>
+      'الوزن أكبر من سعة الشاحنة المختارة. اختر شاحنة أكبر أو قلّل الحمولة.';
+
+  @override
+  String get createErrVolume =>
+      'الحجم أكبر من سعة الشاحنة المختارة. اختر شاحنة أكبر أو قلّل الحجم.';
+
+  @override
+  String get createErrCooling =>
+      'الشاحنة المختارة مش مبردة. اختر شاحنة مبردة أو ألغِ التبريد.';
 }

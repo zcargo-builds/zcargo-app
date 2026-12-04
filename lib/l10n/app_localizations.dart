@@ -1207,6 +1207,426 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'موقوف'**
   String get statusSuspended;
+
+  /// No description provided for @createOrderTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب شحن جديد'**
+  String get createOrderTitle;
+
+  /// No description provided for @createRouteIntl.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسار الشحنة'**
+  String get createRouteIntl;
+
+  /// No description provided for @createRouteDomestic.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاستلام والتسليم'**
+  String get createRouteDomestic;
+
+  /// No description provided for @createCargoSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحمولة'**
+  String get createCargoSection;
+
+  /// No description provided for @createIntlSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشحن الدولي'**
+  String get createIntlSection;
+
+  /// No description provided for @createExtraSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيانات إضافية'**
+  String get createExtraSection;
+
+  /// No description provided for @createShippingMode.
+  ///
+  /// In ar, this message translates to:
+  /// **'طريقة الشحن'**
+  String get createShippingMode;
+
+  /// No description provided for @modeSea.
+  ///
+  /// In ar, this message translates to:
+  /// **'بحري'**
+  String get modeSea;
+
+  /// No description provided for @modeAir.
+  ///
+  /// In ar, this message translates to:
+  /// **'جوي'**
+  String get modeAir;
+
+  /// No description provided for @createSeaRate.
+  ///
+  /// In ar, this message translates to:
+  /// **'45 ج.م/كجم'**
+  String get createSeaRate;
+
+  /// No description provided for @createAirRate.
+  ///
+  /// In ar, this message translates to:
+  /// **'320 ج.م/كجم'**
+  String get createAirRate;
+
+  /// No description provided for @createIncoterm.
+  ///
+  /// In ar, this message translates to:
+  /// **'شرط التسليم (Incoterm)'**
+  String get createIncoterm;
+
+  /// No description provided for @createClientRef.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرجع داخلي (اختياري)'**
+  String get createClientRef;
+
+  /// No description provided for @createCargoDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصف البضاعة (اختياري)'**
+  String get createCargoDesc;
+
+  /// No description provided for @createCargoDescHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أثاث مكتبي مفكك'**
+  String get createCargoDescHint;
+
+  /// No description provided for @createSubmit.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء الطلب وتسعيره'**
+  String get createSubmit;
+
+  /// No description provided for @createPricingIntl.
+  ///
+  /// In ar, this message translates to:
+  /// **'التسعير على الخادم: الوزن الحجمي (167 كجم/م³) + الشحن + الجمارك + المستندات.'**
+  String get createPricingIntl;
+
+  /// No description provided for @createPricingDomestic.
+  ///
+  /// In ar, this message translates to:
+  /// **'التسعير على الخادم: أجرة أساس + مسافة الطريق الفعلية + وزن الحمولة + التبريد + الضريبة.'**
+  String get createPricingDomestic;
+
+  /// No description provided for @createNoAddresses.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد عناوين محفوظة. أضف عنواناً بإحداثياته ليُحسب المسار.'**
+  String get createNoAddresses;
+
+  /// No description provided for @createAddAddress.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة عنوان'**
+  String get createAddAddress;
+
+  /// No description provided for @createPickupAddress.
+  ///
+  /// In ar, this message translates to:
+  /// **'عنوان الاستلام'**
+  String get createPickupAddress;
+
+  /// No description provided for @createDropoffAddress.
+  ///
+  /// In ar, this message translates to:
+  /// **'عنوان التسليم'**
+  String get createDropoffAddress;
+
+  /// No description provided for @createPickupRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر عنوان الاستلام'**
+  String get createPickupRequired;
+
+  /// No description provided for @createDropoffRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر عنوان التسليم'**
+  String get createDropoffRequired;
+
+  /// No description provided for @createTruckClass.
+  ///
+  /// In ar, this message translates to:
+  /// **'فئة الشاحنة'**
+  String get createTruckClass;
+
+  /// No description provided for @createTruckClassRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر فئة الشاحنة'**
+  String get createTruckClassRequired;
+
+  /// No description provided for @createOriginCountry.
+  ///
+  /// In ar, this message translates to:
+  /// **'بلد المنشأ'**
+  String get createOriginCountry;
+
+  /// No description provided for @createDestCountry.
+  ///
+  /// In ar, this message translates to:
+  /// **'بلد الوصول'**
+  String get createDestCountry;
+
+  /// No description provided for @createDestCountryHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعودية'**
+  String get createDestCountryHint;
+
+  /// No description provided for @createOriginCity.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدينة الشحن'**
+  String get createOriginCity;
+
+  /// No description provided for @createOriginCityHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإسكندرية'**
+  String get createOriginCityHint;
+
+  /// No description provided for @createDestCity.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدينة الوصول'**
+  String get createDestCity;
+
+  /// No description provided for @createDestCityHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'جدة'**
+  String get createDestCityHint;
+
+  /// No description provided for @requiredField.
+  ///
+  /// In ar, this message translates to:
+  /// **'مطلوب'**
+  String get requiredField;
+
+  /// No description provided for @volumeM3.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحجم (م³)'**
+  String get volumeM3;
+
+  /// No description provided for @createWeightInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'وزن غير صحيح'**
+  String get createWeightInvalid;
+
+  /// No description provided for @createVolumeInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجم غير صحيح'**
+  String get createVolumeInvalid;
+
+  /// No description provided for @createNeedsCooling.
+  ///
+  /// In ar, this message translates to:
+  /// **'يحتاج تبريد'**
+  String get createNeedsCooling;
+
+  /// No description provided for @createNeedsCoolingHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'شاحنة مبردة ورسوم تبريد'**
+  String get createNeedsCoolingHint;
+
+  /// No description provided for @createScopeDomestic.
+  ///
+  /// In ar, this message translates to:
+  /// **'داخل مصر'**
+  String get createScopeDomestic;
+
+  /// No description provided for @createScopeIntl.
+  ///
+  /// In ar, this message translates to:
+  /// **'شحن دولي'**
+  String get createScopeIntl;
+
+  /// No description provided for @createResultTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إنشاء الطلب'**
+  String get createResultTitle;
+
+  /// No description provided for @createOrderNo.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الطلب'**
+  String get createOrderNo;
+
+  /// No description provided for @createReference.
+  ///
+  /// In ar, this message translates to:
+  /// **'المرجع'**
+  String get createReference;
+
+  /// No description provided for @createChargeableWeight.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوزن الحجمي'**
+  String get createChargeableWeight;
+
+  /// No description provided for @createFreight.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشحن'**
+  String get createFreight;
+
+  /// No description provided for @createCustoms.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجمارك'**
+  String get createCustoms;
+
+  /// No description provided for @createDocs.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستندات'**
+  String get createDocs;
+
+  /// No description provided for @createModeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطريقة'**
+  String get createModeLabel;
+
+  /// No description provided for @createDistance.
+  ///
+  /// In ar, this message translates to:
+  /// **'المسافة'**
+  String get createDistance;
+
+  /// No description provided for @createBaseFare.
+  ///
+  /// In ar, this message translates to:
+  /// **'أجرة أساس'**
+  String get createBaseFare;
+
+  /// No description provided for @createDistanceFare.
+  ///
+  /// In ar, this message translates to:
+  /// **'أجرة المسافة'**
+  String get createDistanceFare;
+
+  /// No description provided for @createWeightFare.
+  ///
+  /// In ar, this message translates to:
+  /// **'أجرة الوزن'**
+  String get createWeightFare;
+
+  /// No description provided for @createCoolingFee.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبريد'**
+  String get createCoolingFee;
+
+  /// No description provided for @createTaxPercent.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضريبة ({percent}%)'**
+  String createTaxPercent(String percent);
+
+  /// No description provided for @createTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي'**
+  String get createTotal;
+
+  /// No description provided for @createQuoteIncomplete.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُنشئ الطلب لكن التسعير لم يكتمل ({error}).'**
+  String createQuoteIncomplete(String error);
+
+  /// No description provided for @createViewOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض الطلب'**
+  String get createViewOrder;
+
+  /// No description provided for @createErrDistance.
+  ///
+  /// In ar, this message translates to:
+  /// **'المسافة غير متاحة: العنوان المحفوظ لا يحتوي إحداثيات. أضف العنوان بإحداثياته من صفحة العناوين.'**
+  String get createErrDistance;
+
+  /// No description provided for @createErrCargo.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوزن والحجم مطلوبان وأكبر من صفر.'**
+  String get createErrCargo;
+
+  /// No description provided for @createErrNetwork.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد اتصال بالخادم. تحقق من الشبكة وأعد المحاولة.'**
+  String get createErrNetwork;
+
+  /// No description provided for @createErrGeneric.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر إنشاء الطلب ({code}).'**
+  String createErrGeneric(String code);
+
+  /// No description provided for @createAddressJoin.
+  ///
+  /// In ar, this message translates to:
+  /// **'{city}، {country}'**
+  String createAddressJoin(String city, String country);
+
+  /// No description provided for @createOriginCountryDefault.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصر'**
+  String get createOriginCountryDefault;
+
+  /// No description provided for @unitKg.
+  ///
+  /// In ar, this message translates to:
+  /// **'{value} كجم'**
+  String unitKg(String value);
+
+  /// No description provided for @unitKm.
+  ///
+  /// In ar, this message translates to:
+  /// **'{value} كم'**
+  String unitKm(String value);
+
+  /// No description provided for @moneyEgp.
+  ///
+  /// In ar, this message translates to:
+  /// **'{amount} ج.م'**
+  String moneyEgp(String amount);
+
+  /// No description provided for @createErrWeight.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوزن أكبر من سعة الشاحنة المختارة. اختر شاحنة أكبر أو قلّل الحمولة.'**
+  String get createErrWeight;
+
+  /// No description provided for @createErrVolume.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحجم أكبر من سعة الشاحنة المختارة. اختر شاحنة أكبر أو قلّل الحجم.'**
+  String get createErrVolume;
+
+  /// No description provided for @createErrCooling.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشاحنة المختارة مش مبردة. اختر شاحنة مبردة أو ألغِ التبريد.'**
+  String get createErrCooling;
 }
 
 class _AppLocalizationsDelegate

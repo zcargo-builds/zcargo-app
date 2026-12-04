@@ -168,7 +168,13 @@
   "settingsAbout": "عن زد كارجو",
   "settingsAboutSubtitle": "الإصدار 1.0.0",
   "settingsSignOut": "تسجيل الخروج",
-  "@settingsUnread": {"placeholders": {"count": {"type": "int"}}},
+  "@settingsUnread": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "clientHomeGreeting": "أهلاً بك",
   "clientHomeGreetingName": "أهلاً، {name}",
   "clientHomePrompt": "إيه اللي محتاج تشحنه النهاردة؟",
@@ -189,9 +195,137 @@
   "clientHomeIntlShipping": "شحن دولي",
   "clientHomeIntlShippingSub": "من وإلى مصر — إنكوترمز ومدة متوقعة",
   "clientHomeOrderNow": "لطلب شحنة الآن",
-  "@clientHomeGreetingName": {"placeholders": {"name": {"type": "String"}}},
+  "@clientHomeGreetingName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "statusAvailable": "متاحة",
   "statusOnTrip": "في رحلة",
   "statusActive": "نشط",
-  "statusSuspended": "موقوف"
+  "statusSuspended": "موقوف",
+  "createOrderTitle": "طلب شحن جديد",
+  "createRouteIntl": "مسار الشحنة",
+  "createRouteDomestic": "الاستلام والتسليم",
+  "createCargoSection": "الحمولة",
+  "createIntlSection": "الشحن الدولي",
+  "createExtraSection": "بيانات إضافية",
+  "createShippingMode": "طريقة الشحن",
+  "modeSea": "بحري",
+  "modeAir": "جوي",
+  "createSeaRate": "45 ج.م/كجم",
+  "createAirRate": "320 ج.م/كجم",
+  "createIncoterm": "شرط التسليم (Incoterm)",
+  "createClientRef": "مرجع داخلي (اختياري)",
+  "createCargoDesc": "وصف البضاعة (اختياري)",
+  "createCargoDescHint": "أثاث مكتبي مفكك",
+  "createSubmit": "إنشاء الطلب وتسعيره",
+  "createPricingIntl": "التسعير على الخادم: الوزن الحجمي (167 كجم/م³) + الشحن + الجمارك + المستندات.",
+  "createPricingDomestic": "التسعير على الخادم: أجرة أساس + مسافة الطريق الفعلية + وزن الحمولة + التبريد + الضريبة.",
+  "createNoAddresses": "لا توجد عناوين محفوظة. أضف عنواناً بإحداثياته ليُحسب المسار.",
+  "createAddAddress": "إضافة عنوان",
+  "createPickupAddress": "عنوان الاستلام",
+  "createDropoffAddress": "عنوان التسليم",
+  "createPickupRequired": "اختر عنوان الاستلام",
+  "createDropoffRequired": "اختر عنوان التسليم",
+  "createTruckClass": "فئة الشاحنة",
+  "createTruckClassRequired": "اختر فئة الشاحنة",
+  "createOriginCountry": "بلد المنشأ",
+  "createDestCountry": "بلد الوصول",
+  "createDestCountryHint": "السعودية",
+  "createOriginCity": "مدينة الشحن",
+  "createOriginCityHint": "الإسكندرية",
+  "createDestCity": "مدينة الوصول",
+  "createDestCityHint": "جدة",
+  "requiredField": "مطلوب",
+  "volumeM3": "الحجم (م³)",
+  "createWeightInvalid": "وزن غير صحيح",
+  "createVolumeInvalid": "حجم غير صحيح",
+  "createNeedsCooling": "يحتاج تبريد",
+  "createNeedsCoolingHint": "شاحنة مبردة ورسوم تبريد",
+  "createScopeDomestic": "داخل مصر",
+  "createScopeIntl": "شحن دولي",
+  "createResultTitle": "تم إنشاء الطلب",
+  "createOrderNo": "رقم الطلب",
+  "createReference": "المرجع",
+  "createChargeableWeight": "الوزن الحجمي",
+  "createFreight": "الشحن",
+  "createCustoms": "الجمارك",
+  "createDocs": "المستندات",
+  "createModeLabel": "الطريقة",
+  "createDistance": "المسافة",
+  "createBaseFare": "أجرة أساس",
+  "createDistanceFare": "أجرة المسافة",
+  "createWeightFare": "أجرة الوزن",
+  "createCoolingFee": "تبريد",
+  "createTaxPercent": "ضريبة ({percent}%)",
+  "@createTaxPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "createTotal": "الإجمالي",
+  "createQuoteIncomplete": "أُنشئ الطلب لكن التسعير لم يكتمل ({error}).",
+  "@createQuoteIncomplete": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "createViewOrder": "عرض الطلب",
+  "createErrDistance": "المسافة غير متاحة: العنوان المحفوظ لا يحتوي إحداثيات. أضف العنوان بإحداثياته من صفحة العناوين.",
+  "createErrCargo": "الوزن والحجم مطلوبان وأكبر من صفر.",
+  "createErrNetwork": "لا يوجد اتصال بالخادم. تحقق من الشبكة وأعد المحاولة.",
+  "createErrGeneric": "تعذر إنشاء الطلب ({code}).",
+  "@createErrGeneric": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "createAddressJoin": "{city}، {country}",
+  "@createAddressJoin": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      },
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "createOriginCountryDefault": "مصر",
+  "unitKg": "{value} كجم",
+  "@unitKg": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unitKm": "{value} كم",
+  "@unitKm": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyEgp": "{amount} ج.م",
+  "@moneyEgp": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "createErrWeight": "الوزن أكبر من سعة الشاحنة المختارة. اختر شاحنة أكبر أو قلّل الحمولة.",
+  "createErrVolume": "الحجم أكبر من سعة الشاحنة المختارة. اختر شاحنة أكبر أو قلّل الحجم.",
+  "createErrCooling": "الشاحنة المختارة مش مبردة. اختر شاحنة مبردة أو ألغِ التبريد."
 }

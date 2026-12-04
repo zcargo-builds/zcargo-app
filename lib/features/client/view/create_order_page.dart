@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/di/locator.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../client/data/client_repository.dart';
 import '../../client/model/client_models.dart';
 import '../../client/view/addresses_page.dart';
@@ -42,7 +43,7 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
   final _volume = TextEditingController();
   final _cargo = TextEditingController();
   final _reference = TextEditingController();
-  final _originCountry = TextEditingController(text: 'مصر');
+  final _originCountry = TextEditingController();
   final _destinationCountry = TextEditingController();
   final _originCity = TextEditingController();
   final _destinationCity = TextEditingController();
@@ -60,6 +61,8 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
   List<SavedAddress> _addresses = const [];
   List<TruckTypeOption> _truckTypes = const [];
 
+  bool _prefilled = false;
+
   @override
   void initState() {
     super.initState();
@@ -67,6 +70,15 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
     final hint = widget.cargoHint;
     if (hint != null && hint.isNotEmpty) _cargo.text = hint;
     _loadOptions();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_prefilled) return;
+    _prefilled = true;
+    // بلد المنشأ الافتراضي حسب لغة التطبيق (مصر / Egypt)
+    _originCountry.text = AppLocalizations.of(context).createOriginCountryDefault;
   }
 
   @override
@@ -107,6 +119,7 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
+    final l10n = AppLocalizations.of(context);
     setState(() {
       _busy = true;
       _error = null;
@@ -117,9 +130,17 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
     final dropoff = _addr(_dropoffId);
 
     final result = await repo.create(
-      pickupAddress: _international ? '${_originCity.text.trim()}، ${_originCountry.text.trim()}' : (pickup?.address ?? ''),
+      pickupAddress: _international
+          ? l10n.createAddressJoin(_originCity.text.trim(), _originCountry.text.trim())
+          : (pickup?.address ?? ''),
       dropoffAddress:
-          _international ? '${_destinationCity.text.trim()}، ${_destinationCountry.text.trim()}' : (dropoff?.address ?? ''),
+          _international
+              ? l10n.createAddressJoin(_destinationCity.text.trim(), _destinationCountry.text.trim())
+              : (dropoff?.address ?? ''),
+      pickupLat: pickup?.lat,
+      pickupLng: pickup?.lng,
+      dropoffLat: dropoff?.lat,
+      dropoffLng: dropoff?.lng,
       weightKg: double.parse(_weight.text.trim()),
       volumeM3: double.parse(_volume.text.trim()),
       cargoDescription: _cargo.text.trim(),
@@ -151,24 +172,32 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
   }
 
   String _message(ApiException? e) {
+    final l10n = AppLocalizations.of(context);
     switch (e?.code) {
       case 'distance_unavailable':
-        return 'المسافة غير متاحة: العنوان المحفوظ لا يحتوي إحداثيات. أضف العنوان بإحداثياته من صفحة العناوين.';
+        return l10n.createErrDistance;
       case 'cargo_must_have_weight_and_volume':
-        return 'الوزن والحجم مطلوبان وأكبر من صفر.';
+        return l10n.createErrCargo;
       case 'network_unavailable':
-        return 'لا يوجد اتصال بالخادم. تحقق من الشبكة وأعد المحاولة.';
+        return l10n.createErrNetwork;
+      case 'weight_exceeds_truck_capacity':
+        return l10n.createErrWeight;
+      case 'volume_exceeds_truck_capacity':
+        return l10n.createErrVolume;
+      case 'truck_type_cannot_carry_cooled_cargo':
+        return l10n.createErrCooling;
       default:
-        return 'تعذر إنشاء الطلب (${e?.code ?? 'unknown_error'}).';
+        return l10n.createErrGeneric(e?.code ?? 'unknown_error');
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final canPickAddresses = _addresses.isNotEmpty;
     return Scaffold(
       backgroundColor: Tokens.surfaceMuted,
-      appBar: AppBar(title: const Text('طلب شحن جديد'), backgroundColor: Tokens.surface),
+      appBar: AppBar(title: Text(l10n.createOrderTitle), backgroundColor: Tokens.surface),
       body: Form(
         key: _formKey,
         child: ListView(
@@ -180,26 +209,26 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
             ),
             const SizedBox(height: Tokens.s4),
             _Card(
-              title: _international ? 'مسار الشحنة' : 'الاستلام والتسليم',
+              title: _international ? l10n.createRouteIntl : l10n.createRouteDomestic,
               child: _international ? _intlRoute() : _domesticRoute(canPickAddresses),
             ),
             const SizedBox(height: Tokens.s3),
-            _Card(title: 'الحمولة', child: _cargoFields()),
+            _Card(title: l10n.createCargoSection, child: _cargoFields()),
             const SizedBox(height: Tokens.s3),
             if (_international)
               _Card(
-                title: 'الشحن الدولي',
+                title: l10n.createIntlSection,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('طريقة الشحن', style: Tokens.caption),
+                    Text(l10n.createShippingMode, style: Tokens.caption),
                     const SizedBox(height: Tokens.s2),
                     Row(
                       children: [
                         Expanded(
                           child: _ModeChip(
-                            label: 'بحري',
-                            hint: '45 ج.م/كجم',
+                            label: l10n.modeSea,
+                            hint: l10n.createSeaRate,
                             selected: _mode == 'sea',
                             onTap: () => setState(() => _mode = 'sea'),
                           ),
@@ -207,8 +236,8 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
                         const SizedBox(width: Tokens.s2),
                         Expanded(
                           child: _ModeChip(
-                            label: 'جوي',
-                            hint: '320 ج.م/كجم',
+                            label: l10n.modeAir,
+                            hint: l10n.createAirRate,
                             selected: _mode == 'air',
                             onTap: () => setState(() => _mode = 'air'),
                           ),
@@ -218,7 +247,7 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
                     const SizedBox(height: Tokens.s4),
                     DropdownButtonFormField<String>(
                       initialValue: _incoterm,
-                      decoration: const InputDecoration(labelText: 'شرط التسليم (Incoterm)'),
+                      decoration: InputDecoration(labelText: l10n.createIncoterm),
                       items: _incoterms
                           .map((c) => DropdownMenuItem(value: c, child: Text(c)))
                           .toList(growable: false),
@@ -229,19 +258,19 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
               ),
             const SizedBox(height: Tokens.s3),
             _Card(
-              title: 'بيانات إضافية',
+              title: l10n.createExtraSection,
               child: Column(
                 children: [
                   TextFormField(
                     controller: _reference,
                     textInputAction: TextInputAction.next,
-                    decoration: const InputDecoration(labelText: 'مرجع داخلي (اختياري)', hintText: 'PO-2026-014'),
+                    decoration: InputDecoration(labelText: l10n.createClientRef, hintText: 'PO-2026-014'),
                   ),
                   const SizedBox(height: Tokens.s3),
                   TextFormField(
                     controller: _cargo,
                     maxLines: 2,
-                    decoration: const InputDecoration(labelText: 'وصف البضاعة (اختياري)', hintText: 'أثاث مكتبي مفكك'),
+                    decoration: InputDecoration(labelText: l10n.createCargoDesc, hintText: l10n.createCargoDescHint),
                   ),
                 ],
               ),
@@ -268,14 +297,14 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
                 onPressed: _busy ? null : _submit,
                 child: _busy
                     ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                    : const Text('إنشاء الطلب وتسعيره'),
+                    : Text(l10n.createSubmit),
               ),
             ),
             const SizedBox(height: Tokens.s3),
             Text(
               _international
-                  ? 'التسعير على الخادم: الوزن الحجمي (167 كجم/م³) + الشحن + الجمارك + المستندات.'
-                  : 'التسعير على الخادم: أجرة أساس + مسافة الطريق الفعلية + وزن الحمولة + التبريد + الضريبة.',
+                  ? l10n.createPricingIntl
+                  : l10n.createPricingDomestic,
               style: Tokens.caption.copyWith(color: Tokens.inkSoft),
               textAlign: TextAlign.center,
             ),
@@ -287,6 +316,7 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
   }
 
   Widget _domesticRoute(bool canPickAddresses) {
+    final l10n = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -296,7 +326,7 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
             child: Row(
               children: [
                 Expanded(
-                  child: Text('لا توجد عناوين محفوظة. أضف عنواناً بإحداثياته ليُحسب المسار.',
+                  child: Text(l10n.createNoAddresses,
                       style: Tokens.caption.copyWith(color: Tokens.warning)),
                 ),
                 TextButton(
@@ -305,7 +335,7 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
                         .push(MaterialPageRoute(builder: (_) => const AddressesPage()));
                     await _loadOptions();
                   },
-                  child: const Text('إضافة عنوان'),
+                  child: Text(l10n.createAddAddress),
                 ),
               ],
             ),
@@ -313,21 +343,21 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
         DropdownButtonFormField<String>(
           initialValue: _pickupId,
           isExpanded: true,
-          decoration: const InputDecoration(labelText: 'عنوان الاستلام'),
+          decoration: InputDecoration(labelText: l10n.createPickupAddress),
           items: _addresses
               .map((a) => DropdownMenuItem(
                     value: a.id,
                     child: Text('${a.label} — ${a.address}', overflow: TextOverflow.ellipsis),
                   ))
               .toList(growable: false),
-          validator: (v) => v == null ? 'اختر عنوان الاستلام' : null,
+          validator: (v) => v == null ? l10n.createPickupRequired : null,
           onChanged: (v) => setState(() => _pickupId = v),
         ),
         const SizedBox(height: Tokens.s3),
         DropdownButtonFormField<String>(
           initialValue: _dropoffId,
           isExpanded: true,
-          decoration: const InputDecoration(labelText: 'عنوان التسليم'),
+          decoration: InputDecoration(labelText: l10n.createDropoffAddress),
           items: _addresses
               .where((a) => a.id != _pickupId)
               .map((a) => DropdownMenuItem(
@@ -335,18 +365,18 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
                     child: Text('${a.label} — ${a.address}', overflow: TextOverflow.ellipsis),
                   ))
               .toList(growable: false),
-          validator: (v) => v == null ? 'اختر عنوان التسليم' : null,
+          validator: (v) => v == null ? l10n.createDropoffRequired : null,
           onChanged: (v) => setState(() => _dropoffId = v),
         ),
         const SizedBox(height: Tokens.s3),
         DropdownButtonFormField<String>(
           initialValue: _truckTypeId,
           isExpanded: true,
-          decoration: const InputDecoration(labelText: 'فئة الشاحنة'),
+          decoration: InputDecoration(labelText: l10n.createTruckClass),
           items: _truckTypes
               .map((t) => DropdownMenuItem(value: t.id, child: Text(t.nameAr)))
               .toList(growable: false),
-          validator: (v) => v == null ? 'اختر فئة الشاحنة' : null,
+          validator: (v) => v == null ? l10n.createTruckClassRequired : null,
           onChanged: (v) => setState(() => _truckTypeId = v),
         ),
       ],
@@ -354,6 +384,7 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
   }
 
   Widget _intlRoute() {
+    final l10n = AppLocalizations.of(context);
     return Column(
       children: [
         Row(
@@ -362,8 +393,8 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
               child: TextFormField(
                 controller: _originCountry,
                 textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(labelText: 'بلد المنشأ'),
-                validator: (v) => (v == null || v.trim().length < 2) ? 'مطلوب' : null,
+                decoration: InputDecoration(labelText: l10n.createOriginCountry),
+                validator: (v) => (v == null || v.trim().length < 2) ? l10n.requiredField : null,
               ),
             ),
             const SizedBox(width: Tokens.s2),
@@ -371,8 +402,8 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
               child: TextFormField(
                 controller: _destinationCountry,
                 textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(labelText: 'بلد الوصول', hintText: 'السعودية'),
-                validator: (v) => (v == null || v.trim().length < 2) ? 'مطلوب' : null,
+                decoration: InputDecoration(labelText: l10n.createDestCountry, hintText: l10n.createDestCountryHint),
+                validator: (v) => (v == null || v.trim().length < 2) ? l10n.requiredField : null,
               ),
             ),
           ],
@@ -384,16 +415,16 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
               child: TextFormField(
                 controller: _originCity,
                 textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(labelText: 'مدينة الشحن', hintText: 'الإسكندرية'),
-                validator: (v) => (v == null || v.trim().isEmpty) ? 'مطلوب' : null,
+                decoration: InputDecoration(labelText: l10n.createOriginCity, hintText: l10n.createOriginCityHint),
+                validator: (v) => (v == null || v.trim().isEmpty) ? l10n.requiredField : null,
               ),
             ),
             const SizedBox(width: Tokens.s2),
             Expanded(
               child: TextFormField(
                 controller: _destinationCity,
-                decoration: const InputDecoration(labelText: 'مدينة الوصول', hintText: 'جدة'),
-                validator: (v) => (v == null || v.trim().isEmpty) ? 'مطلوب' : null,
+                decoration: InputDecoration(labelText: l10n.createDestCity, hintText: l10n.createDestCityHint),
+                validator: (v) => (v == null || v.trim().isEmpty) ? l10n.requiredField : null,
               ),
             ),
           ],
@@ -403,6 +434,7 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
   }
 
   Widget _cargoFields() {
+    final l10n = AppLocalizations.of(context);
     return Column(
       children: [
         Row(
@@ -412,10 +444,10 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
                 controller: _weight,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
-                decoration: const InputDecoration(labelText: 'الوزن (كجم)'),
+                decoration: InputDecoration(labelText: l10n.weight),
                 validator: (v) {
                   final d = double.tryParse((v ?? '').trim());
-                  return (d == null || d <= 0) ? 'وزن غير صحيح' : null;
+                  return (d == null || d <= 0) ? l10n.createWeightInvalid : null;
                 },
               ),
             ),
@@ -425,10 +457,10 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
                 controller: _volume,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
-                decoration: const InputDecoration(labelText: 'الحجم (م³)'),
+                decoration: InputDecoration(labelText: l10n.volumeM3),
                 validator: (v) {
                   final d = double.tryParse((v ?? '').trim());
-                  return (d == null || d <= 0) ? 'حجم غير صحيح' : null;
+                  return (d == null || d <= 0) ? l10n.createVolumeInvalid : null;
                 },
               ),
             ),
@@ -440,8 +472,8 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
             contentPadding: EdgeInsets.zero,
             value: _cooling,
             onChanged: (v) => setState(() => _cooling = v),
-            title: const Text('يحتاج تبريد'),
-            subtitle: const Text('شاحنة مبردة ورسوم تبريد', style: Tokens.caption),
+            title: Text(l10n.createNeedsCooling),
+            subtitle: Text(l10n.createNeedsCoolingHint, style: Tokens.caption),
           ),
         ],
       ],
@@ -457,6 +489,7 @@ class _ScopeToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(Tokens.s1),
       decoration: BoxDecoration(
@@ -468,14 +501,14 @@ class _ScopeToggle extends StatelessWidget {
         children: [
           Expanded(
             child: _Pill(
-              label: 'داخل مصر',
+              label: l10n.createScopeDomestic,
               selected: !international,
               onTap: () => onChanged(false),
             ),
           ),
           Expanded(
             child: _Pill(
-              label: 'شحن دولي',
+              label: l10n.createScopeIntl,
               selected: international,
               onTap: () => onChanged(true),
             ),
@@ -590,6 +623,7 @@ class _ResultSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final q = result.quote;
     return SafeArea(
       child: Padding(
@@ -602,34 +636,34 @@ class _ResultSheet extends StatelessWidget {
               children: [
                 const Icon(Icons.check_circle, color: Tokens.success),
                 const SizedBox(width: Tokens.s2),
-                Expanded(child: Text('تم إنشاء الطلب', style: Tokens.h2)),
+                Expanded(child: Text(l10n.createResultTitle, style: Tokens.h2)),
               ],
             ),
             const SizedBox(height: Tokens.s3),
-            _kv('رقم الطلب', _shortId(result.order.id)),
+            _kv(l10n.createOrderNo, _shortId(result.order.id)),
             if (result.order.clientReference != null && result.order.clientReference!.isNotEmpty)
-              _kv('المرجع', result.order.clientReference!),
+              _kv(l10n.createReference, result.order.clientReference!),
             if (q != null) ...[
               const Divider(height: Tokens.s5),
               if (international) ...[
-                _kv('الوزن الحجمي', '${q.chargeableWeightKg?.toStringAsFixed(1) ?? '-'} كجم'),
-                _kv('الشحن', _money(q.freight)),
-                _kv('الجمارك', _money(q.customsFee)),
-                _kv('المستندات', _money(q.docsFee)),
-                _kv('الطريقة', q.mode == 'air' ? 'جوي' : 'بحري'),
+                _kv(l10n.createChargeableWeight, l10n.unitKg(q.chargeableWeightKg?.toStringAsFixed(1) ?? '-')),
+                _kv(l10n.createFreight, _money(l10n, q.freight)),
+                _kv(l10n.createCustoms, _money(l10n, q.customsFee)),
+                _kv(l10n.createDocs, _money(l10n, q.docsFee)),
+                _kv(l10n.createModeLabel, q.mode == 'air' ? l10n.modeAir : l10n.modeSea),
               ] else ...[
-                _kv('المسافة', '${q.distanceKm?.toStringAsFixed(1) ?? '-'} كم'),
-                _kv('أجرة أساس', _money(q.baseFare)),
-                _kv('أجرة المسافة', _money(q.distanceFare)),
-                _kv('أجرة الوزن', _money(q.weightFare)),
-                if ((q.coolingFee ?? 0) > 0) _kv('تبريد', _money(q.coolingFee)),
-                if ((q.taxAmount ?? 0) > 0) _kv('ضريبة (${q.taxPercent?.toStringAsFixed(0) ?? '0'}%)', _money(q.taxAmount)),
+                _kv(l10n.createDistance, l10n.unitKm(q.distanceKm?.toStringAsFixed(1) ?? '-')),
+                _kv(l10n.createBaseFare, _money(l10n, q.baseFare)),
+                _kv(l10n.createDistanceFare, _money(l10n, q.distanceFare)),
+                _kv(l10n.createWeightFare, _money(l10n, q.weightFare)),
+                if ((q.coolingFee ?? 0) > 0) _kv(l10n.createCoolingFee, _money(l10n, q.coolingFee)),
+                if ((q.taxAmount ?? 0) > 0) _kv(l10n.createTaxPercent(q.taxPercent?.toStringAsFixed(0) ?? '0'), _money(l10n, q.taxAmount)),
               ],
               const Divider(height: Tokens.s5),
               Row(
                 children: [
-                  Expanded(child: Text('الإجمالي', style: Tokens.h3)),
-                  Text(_money(q.total), style: Tokens.h2.copyWith(color: Tokens.brandDeep)),
+                  Expanded(child: Text(l10n.createTotal, style: Tokens.h3)),
+                  Text(_money(l10n, q.total), style: Tokens.h2.copyWith(color: Tokens.brandDeep)),
                 ],
               ),
             ] else
@@ -637,7 +671,7 @@ class _ResultSheet extends StatelessWidget {
                 padding: const EdgeInsets.all(Tokens.s3),
                 decoration: BoxDecoration(color: Tokens.warningSoft, borderRadius: BorderRadius.circular(Tokens.rMd)),
                 child: Text(
-                  'أُنشئ الطلب لكن التسعير لم يكتمل (${result.quoteError ?? 'unknown'}). راجع العناوين ثم أعد التسعير من صفحة الطلب.',
+                  l10n.createQuoteIncomplete(_quoteErrorText(l10n, result.quoteError)),
                   style: Tokens.caption.copyWith(color: Tokens.warning),
                 ),
               ),
@@ -647,7 +681,7 @@ class _ResultSheet extends StatelessWidget {
                 Expanded(
                   child: OutlinedButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('إغلاق'),
+                    child: Text(l10n.close),
                   ),
                 ),
                 const SizedBox(width: Tokens.s2),
@@ -660,7 +694,7 @@ class _ResultSheet extends StatelessWidget {
                         builder: (_) => OrderDetailPage(orderId: result.order.id, initial: result.order),
                       ));
                     },
-                    child: const Text('عرض الطلب'),
+                    child: Text(l10n.createViewOrder),
                   ),
                 ),
               ],
@@ -670,6 +704,15 @@ class _ResultSheet extends StatelessWidget {
       ),
     );
   }
+
+  /// سبب فشل التسعير بكلام مفهوم بدل كود الـAPI الخام.
+  String _quoteErrorText(AppLocalizations l10n, String? code) => switch (code) {
+        'distance_unavailable' => l10n.createErrDistance,
+        'weight_exceeds_truck_capacity' => l10n.createErrWeight,
+        'volume_exceeds_truck_capacity' => l10n.createErrVolume,
+        'truck_type_cannot_carry_cooled_cargo' => l10n.createErrCooling,
+        _ => code ?? 'unknown',
+      };
 
   Widget _kv(String k, String v) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 3),
@@ -681,7 +724,8 @@ class _ResultSheet extends StatelessWidget {
         ),
       );
 
-  String _money(double? v) => v == null ? '-' : '${v.toStringAsFixed(2)} ج.م';
+  String _money(AppLocalizations l10n, double? v) =>
+      v == null ? '-' : l10n.moneyEgp(v.toStringAsFixed(2));
 
   String _shortId(String id) => id.length <= 8 ? id : 'ZC-${id.substring(0, 8).toUpperCase()}';
 }
