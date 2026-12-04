@@ -76,7 +76,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dispatcherBoard => 'لوحة الحركة';
 
   @override
-  String get adminDashboard => 'لوحة التحكم';
+  String get adminDashboard => 'لوحة العمليات';
 
   @override
   String get errorGeneric => 'حدث خطأ، جرّب تاني';
@@ -803,4 +803,306 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get createErrCooling =>
       'الشاحنة المختارة مش مبردة. اختر شاحنة مبردة أو ألغِ التبريد.';
+
+  @override
+  String get adminAccessDenied => 'مكتب العمليات مقصور على أدمن المنصة';
+
+  @override
+  String get adminAccessDeniedHint =>
+      'الدور يأتي من الخادم مع التوكين، ولا يوجد تبديل محلي. راجع مالك الحساب لو كان دورك يجب أن يكون أدمن.';
+
+  @override
+  String get adminOrders => 'الطلبات';
+
+  @override
+  String get adminFleet => 'الأسطول';
+
+  @override
+  String get adminCustomers => 'العملاء';
+
+  @override
+  String get adminMoney => 'النقدية';
+
+  @override
+  String get adminRefresh => 'تحديث';
+
+  @override
+  String get adminTodayRevenue => 'إيراد اليوم';
+
+  @override
+  String get adminTodayVolume => 'حجم اليوم';
+
+  @override
+  String get adminLastSevenDays => 'حجم آخر ٧ أيام';
+
+  @override
+  String get adminCodTitle => 'النقدية عند الاستلام';
+
+  @override
+  String get adminNeedsAttention => 'يحتاج انتباه';
+
+  @override
+  String get adminQuickTools => 'أدوات سريعة';
+
+  @override
+  String get adminSystemState => 'حالة النظام';
+
+  @override
+  String get adminOrdersLabel => 'طلب';
+
+  @override
+  String get adminTripsLabel => 'رحلة';
+
+  @override
+  String get adminCompletedLabel => 'مكتملة';
+
+  @override
+  String get adminCommissionLabel => 'عمولة';
+
+  @override
+  String get adminPendingPayoutsLabel => 'تعويضات';
+
+  @override
+  String get adminOwedToShippers => 'مستحق للشاحنين';
+
+  @override
+  String get adminDriverShortages => 'نقص عند السائقين';
+
+  @override
+  String get adminAwaitingSettlement => 'ينتظر التسوية';
+
+  @override
+  String get adminLedgerBalanced => 'الدفتر متوازن';
+
+  @override
+  String get adminLedgerImbalance => 'الدفتر غير متوازن';
+
+  @override
+  String get adminSearchHint => 'ابحث برقم الطلب، اللوحة، السائق أو المسار';
+
+  @override
+  String get adminAll => 'الكل';
+
+  @override
+  String get adminScheduled => 'مجدول';
+
+  @override
+  String get adminAssigned => 'معيّن';
+
+  @override
+  String get adminInTransit => 'في الطريق';
+
+  @override
+  String get adminDelivered => 'مسلَّم';
+
+  @override
+  String get adminCancelled => 'ملغي';
+
+  @override
+  String get adminNewest => 'الأحدث';
+
+  @override
+  String get adminHighestValue => 'الأعلى قيمة';
+
+  @override
+  String get adminVisibleOrders => 'ظاهر';
+
+  @override
+  String get adminVisibleValue => 'قيمة الظاهر';
+
+  @override
+  String get adminUnassigned => 'بلا تعيين';
+
+  @override
+  String get adminNoOrders => 'لا توجد طلبات بهذه التصفية';
+
+  @override
+  String get adminNoOrdersHint => 'غيّر الحالة أو امسح البحث';
+
+  @override
+  String get adminAssign => 'تعيين';
+
+  @override
+  String get adminChangeStatus => 'تغيير الحالة';
+
+  @override
+  String get adminDetails => 'التفاصيل';
+
+  @override
+  String get adminNoTrip =>
+      'لا توجد رحلة لهذا الطلب بعد، فلا يمكن التعيين ولا تغيير الحالة';
+
+  @override
+  String get adminAssignTitle => 'تعيين شاحنة وسائق';
+
+  @override
+  String get adminTruck => 'الشاحنة';
+
+  @override
+  String get adminDriver => 'السائق';
+
+  @override
+  String get adminConfirmAssign => 'تأكيد التعيين';
+
+  @override
+  String get adminOverrideTitle => 'تغيير حالة الرحلة';
+
+  @override
+  String get adminReason => 'سبب التغيير (٣ أحرف على الأقل)';
+
+  @override
+  String get adminReasonRequired => 'اكتب سببًا واضحًا قبل التنفيذ';
+
+  @override
+  String get adminApply => 'تنفيذ';
+
+  @override
+  String get adminDone => 'تم';
+
+  @override
+  String get adminTrucks => 'الشاحنات';
+
+  @override
+  String get adminDrivers => 'السائقون';
+
+  @override
+  String get adminTruckClasses => 'فئات الشاحنات';
+
+  @override
+  String get adminDocuments => 'المستندات';
+
+  @override
+  String get adminUtilisation => 'التشغيل';
+
+  @override
+  String get adminRevenue => 'الإيراد';
+
+  @override
+  String get adminOnTime => 'الالتزام بالموعد';
+
+  @override
+  String get adminEarnings => 'المستحقات';
+
+  @override
+  String get adminRating => 'التقييم';
+
+  @override
+  String get adminSuspend => 'إيقاف';
+
+  @override
+  String get adminActivate => 'تفعيل';
+
+  @override
+  String get adminNoFleet => 'لا توجد شاحنات في الأسطول';
+
+  @override
+  String get adminNoDrivers => 'لا يوجد سائقون';
+
+  @override
+  String get adminNoTypes => 'لا توجد فئات شاحنات';
+
+  @override
+  String get adminBaseFare => 'أجرة أساسية';
+
+  @override
+  String get adminPerKm => 'لكل كيلومتر';
+
+  @override
+  String get adminPerTonOverFirst => 'لكل طن زائد';
+
+  @override
+  String get adminCoolingFee => 'رسوم تبريد';
+
+  @override
+  String get adminCapacity => 'السعة';
+
+  @override
+  String get adminRefrigerated => 'مبرد';
+
+  @override
+  String get adminNoPricing => 'لا توجد قاعدة تسعير لهذه الفئة';
+
+  @override
+  String get adminTotalReceivable => 'إجمالي المستحقات';
+
+  @override
+  String get adminOverLimit => 'متجاوز الحد';
+
+  @override
+  String get adminCreditLimit => 'حد الائتمان';
+
+  @override
+  String get adminReceivable => 'المستحق';
+
+  @override
+  String get adminNoCustomers => 'لا توجد حسابات عملاء';
+
+  @override
+  String get adminOwnerCompany => 'شركة';
+
+  @override
+  String get adminOwnerClient => 'عميل';
+
+  @override
+  String get adminOwnerDriver => 'سائق';
+
+  @override
+  String get adminOwnerPlatform => 'المنصة';
+
+  @override
+  String get adminExpected => 'المتوقع';
+
+  @override
+  String get adminCollected => 'المحصّل';
+
+  @override
+  String get adminNet => 'الصافي';
+
+  @override
+  String get adminSettle => 'تسوية';
+
+  @override
+  String get adminShortfall => 'نقص نقدية';
+
+  @override
+  String get adminNoCollections => 'لا توجد تحصيلات';
+
+  @override
+  String get adminSettleConfirm => 'تسوية هذا التحصيل إلى محفظة الشاحن؟';
+
+  @override
+  String get adminCancel => 'إلغاء';
+
+  @override
+  String get adminPending => 'قيد التحصيل';
+
+  @override
+  String get adminSettled => 'مسوّى';
+
+  @override
+  String get adminShortStatus => 'نقص';
+
+  @override
+  String get adminCollectedStatus => 'محصَّل';
+
+  @override
+  String get adminStatusLabel => 'الحالة';
+
+  @override
+  String get adminCompany => 'الشركة';
+
+  @override
+  String get adminDistance => 'المسافة';
+
+  @override
+  String get adminWeight => 'الوزن';
+
+  @override
+  String get adminAmount => 'المبلغ';
+
+  @override
+  String get adminPlate => 'اللوحة';
+
+  @override
+  String get adminTruckClass => 'الفئة';
 }

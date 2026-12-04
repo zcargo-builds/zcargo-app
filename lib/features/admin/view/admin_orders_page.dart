@@ -14,7 +14,7 @@ import 'admin_format.dart';
 import '../../../core/format/refs.dart';
 import 'admin_order_sheet.dart';
 import 'admin_scope.dart';
-import 'admin_strings.dart';
+import '../../../l10n/app_localizations.dart';
 
 /// قائمة الطلبات لمكتب العمليات: بحث، تصفية بالحالة، ترتيب، وكثافة عرض.
 class AdminOrdersPage extends StatelessWidget {
@@ -32,13 +32,13 @@ class AdminOrdersPage extends StatelessWidget {
 class _OrdersView extends StatelessWidget {
   const _OrdersView();
 
-  static const List<(String, String)> _statuses = [
-    ('all', AdminStrings.all),
-    ('scheduled', AdminStrings.scheduled),
-    ('assigned', AdminStrings.assigned),
-    ('in_transit', AdminStrings.inTransit),
-    ('delivered', AdminStrings.delivered),
-    ('cancelled', AdminStrings.cancelled),
+  static List<(String, String)> _statuses(AppLocalizations l10n) => [
+    ('all', l10n.adminAll),
+    ('scheduled', l10n.adminScheduled),
+    ('assigned', l10n.adminAssigned),
+    ('in_transit', l10n.adminInTransit),
+    ('delivered', l10n.adminDelivered),
+    ('cancelled', l10n.adminCancelled),
   ];
 
   @override
@@ -47,6 +47,7 @@ class _OrdersView extends StatelessWidget {
       backgroundColor: Tokens.canvas,
       body: BlocBuilder<AdminOrdersCubit, AdminOrdersState>(
         builder: (context, state) {
+          final l10n = AppLocalizations.of(context);
           final visible = state.visible;
           return RefreshIndicator(
             color: Tokens.brand,
@@ -60,12 +61,12 @@ class _OrdersView extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         BrandHeader(
-                          title: AdminStrings.orders,
+                          title: l10n.adminOrders,
                           subtitle:
                               '${AdminFormat.thousands(state.orders.length)} ${state.orders.length == 1 ? 'طلب' : 'طلبات'} في المكتب',
                           action: GlassIconAction(
                             icon: Icons.refresh_rounded,
-                            tooltip: AdminStrings.refresh,
+                            tooltip: l10n.adminRefresh,
                             onTap: () => context.read<AdminOrdersCubit>().refresh(),
                           ),
                         ),
@@ -76,7 +77,7 @@ class _OrdersView extends StatelessWidget {
                             onChanged: context.read<AdminOrdersCubit>().setQuery,
                             style: Tokens.body,
                             decoration: InputDecoration(
-                              hintText: AdminStrings.searchHint,
+                              hintText: l10n.adminSearchHint,
                               hintStyle: Tokens.caption.copyWith(color: Tokens.inkFaint),
                               prefixIcon: const Icon(Icons.search_rounded, size: 20),
                               filled: true,
@@ -103,10 +104,11 @@ class _OrdersView extends StatelessWidget {
                           child: ListView.separated(
                             scrollDirection: Axis.horizontal,
                             padding: const EdgeInsets.symmetric(horizontal: Tokens.s4),
-                            itemCount: _statuses.length,
+                            itemCount: _statuses(l10n).length,
                             separatorBuilder: (_, _) => const SizedBox(width: Tokens.s2),
                             itemBuilder: (context, i) {
-                              final (value, label) = _statuses[i];
+                              final l10n = AppLocalizations.of(context);
+                              final (value, label) = _statuses(l10n)[i];
                               final selected = state.statusFilter == value;
                               return GestureDetector(
                                 onTap: () => context.read<AdminOrdersCubit>().setStatus(value),
@@ -139,7 +141,7 @@ class _OrdersView extends StatelessWidget {
                           child: Row(
                             children: [
                               _SortChip(
-                                label: AdminStrings.newest,
+                                label: l10n.adminNewest,
                                 selected: state.sort == AdminOrderSort.newest,
                                 onTap: () => context
                                     .read<AdminOrdersCubit>()
@@ -147,7 +149,7 @@ class _OrdersView extends StatelessWidget {
                               ),
                               const SizedBox(width: Tokens.s2),
                               _SortChip(
-                                label: AdminStrings.highestValue,
+                                label: l10n.adminHighestValue,
                                 selected: state.sort == AdminOrderSort.amount,
                                 onTap: () => context
                                     .read<AdminOrdersCubit>()
@@ -207,17 +209,17 @@ class _OrdersView extends StatelessWidget {
                               icon: Icons.cloud_off_rounded,
                               title: 'تعذّر تحميل الطلبات',
                               subtitle: state.error!.message,
-                              actionLabel: AdminStrings.refresh,
+                              actionLabel: l10n.adminRefresh,
                               onAction: () => context.read<AdminOrdersCubit>().refresh(),
                             ),
                           ),
                         if (!state.loading && state.error == null && visible.isEmpty)
-                          const Padding(
+                          Padding(
                             padding: EdgeInsets.symmetric(vertical: Tokens.s6),
                             child: EmptyState(
                               icon: Icons.inventory_2_outlined,
-                              title: AdminStrings.noOrders,
-                              subtitle: AdminStrings.noOrdersHint,
+                              title: l10n.adminNoOrders,
+                              subtitle: l10n.adminNoOrdersHint,
                             ),
                           ),
                         if (state.loading && state.orders.isEmpty)
@@ -289,6 +291,7 @@ class _SummaryBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: Tokens.s4, vertical: Tokens.s3),
       decoration: BoxDecoration(
@@ -298,9 +301,9 @@ class _SummaryBar extends StatelessWidget {
       ),
       child: ZcStatStrip(
         stats: [
-          ZcStat(value: '$visibleCount', label: AdminStrings.visibleOrders),
-          ZcStat(value: AdminFormat.thousands(state.visibleValue), label: AdminStrings.visibleValue),
-          ZcStat(value: '${state.unassignedCount}', label: AdminStrings.unassigned),
+          ZcStat(value: '$visibleCount', label: l10n.adminVisibleOrders),
+          ZcStat(value: AdminFormat.thousands(state.visibleValue), label: l10n.adminVisibleValue),
+          ZcStat(value: '${state.unassignedCount}', label: l10n.adminUnassigned),
         ],
       ),
     );
@@ -320,6 +323,7 @@ class _OrderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Material(
       color: Tokens.surfaceMuted,
       borderRadius: BorderRadius.circular(Tokens.rLg),
@@ -363,11 +367,11 @@ class _OrderCard extends StatelessWidget {
               const SizedBox(height: Tokens.s3),
               ZcStatStrip(
                 stats: [
-                  ZcStat(value: AdminFormat.weight(order.weightKg), label: AdminStrings.weight),
-                  ZcStat(value: AdminFormat.km(order.distanceKm), label: AdminStrings.distance),
+                  ZcStat(value: AdminFormat.weight(order.weightKg), label: l10n.adminWeight),
+                  ZcStat(value: AdminFormat.km(order.distanceKm), label: l10n.adminDistance),
                   ZcStat(
                     value: order.amount == null ? '—' : AdminFormat.thousands(order.amount!),
-                    label: AdminStrings.amount,
+                    label: l10n.adminAmount,
                   ),
                 ],
               ),
@@ -401,7 +405,7 @@ class _OrderCard extends StatelessWidget {
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
                     child: Text(
-                      order.needsAssignment ? AdminStrings.assign : AdminStrings.changeStatus,
+                      order.needsAssignment ? l10n.adminAssign : l10n.adminChangeStatus,
                       style: Tokens.caption.copyWith(
                         color: Tokens.brand,
                         fontWeight: FontWeight.w700,

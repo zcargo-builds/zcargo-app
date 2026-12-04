@@ -233,7 +233,7 @@ abstract class AppLocalizations {
   /// No description provided for @adminDashboard.
   ///
   /// In ar, this message translates to:
-  /// **'لوحة التحكم'**
+  /// **'لوحة العمليات'**
   String get adminDashboard;
 
   /// No description provided for @errorGeneric.
@@ -1627,6 +1627,606 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الشاحنة المختارة مش مبردة. اختر شاحنة مبردة أو ألغِ التبريد.'**
   String get createErrCooling;
+
+  /// No description provided for @adminAccessDenied.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكتب العمليات مقصور على أدمن المنصة'**
+  String get adminAccessDenied;
+
+  /// No description provided for @adminAccessDeniedHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدور يأتي من الخادم مع التوكين، ولا يوجد تبديل محلي. راجع مالك الحساب لو كان دورك يجب أن يكون أدمن.'**
+  String get adminAccessDeniedHint;
+
+  /// No description provided for @adminOrders.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلبات'**
+  String get adminOrders;
+
+  /// No description provided for @adminFleet.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسطول'**
+  String get adminFleet;
+
+  /// No description provided for @adminCustomers.
+  ///
+  /// In ar, this message translates to:
+  /// **'العملاء'**
+  String get adminCustomers;
+
+  /// No description provided for @adminMoney.
+  ///
+  /// In ar, this message translates to:
+  /// **'النقدية'**
+  String get adminMoney;
+
+  /// No description provided for @adminRefresh.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث'**
+  String get adminRefresh;
+
+  /// No description provided for @adminTodayRevenue.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيراد اليوم'**
+  String get adminTodayRevenue;
+
+  /// No description provided for @adminTodayVolume.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجم اليوم'**
+  String get adminTodayVolume;
+
+  /// No description provided for @adminLastSevenDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجم آخر ٧ أيام'**
+  String get adminLastSevenDays;
+
+  /// No description provided for @adminCodTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'النقدية عند الاستلام'**
+  String get adminCodTitle;
+
+  /// No description provided for @adminNeedsAttention.
+  ///
+  /// In ar, this message translates to:
+  /// **'يحتاج انتباه'**
+  String get adminNeedsAttention;
+
+  /// No description provided for @adminQuickTools.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدوات سريعة'**
+  String get adminQuickTools;
+
+  /// No description provided for @adminSystemState.
+  ///
+  /// In ar, this message translates to:
+  /// **'حالة النظام'**
+  String get adminSystemState;
+
+  /// No description provided for @adminOrdersLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب'**
+  String get adminOrdersLabel;
+
+  /// No description provided for @adminTripsLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'رحلة'**
+  String get adminTripsLabel;
+
+  /// No description provided for @adminCompletedLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكتملة'**
+  String get adminCompletedLabel;
+
+  /// No description provided for @adminCommissionLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'عمولة'**
+  String get adminCommissionLabel;
+
+  /// No description provided for @adminPendingPayoutsLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعويضات'**
+  String get adminPendingPayoutsLabel;
+
+  /// No description provided for @adminOwedToShippers.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستحق للشاحنين'**
+  String get adminOwedToShippers;
+
+  /// No description provided for @adminDriverShortages.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقص عند السائقين'**
+  String get adminDriverShortages;
+
+  /// No description provided for @adminAwaitingSettlement.
+  ///
+  /// In ar, this message translates to:
+  /// **'ينتظر التسوية'**
+  String get adminAwaitingSettlement;
+
+  /// No description provided for @adminLedgerBalanced.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفتر متوازن'**
+  String get adminLedgerBalanced;
+
+  /// No description provided for @adminLedgerImbalance.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفتر غير متوازن'**
+  String get adminLedgerImbalance;
+
+  /// No description provided for @adminSearchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث برقم الطلب، اللوحة، السائق أو المسار'**
+  String get adminSearchHint;
+
+  /// No description provided for @adminAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get adminAll;
+
+  /// No description provided for @adminScheduled.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجدول'**
+  String get adminScheduled;
+
+  /// No description provided for @adminAssigned.
+  ///
+  /// In ar, this message translates to:
+  /// **'معيّن'**
+  String get adminAssigned;
+
+  /// No description provided for @adminInTransit.
+  ///
+  /// In ar, this message translates to:
+  /// **'في الطريق'**
+  String get adminInTransit;
+
+  /// No description provided for @adminDelivered.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسلَّم'**
+  String get adminDelivered;
+
+  /// No description provided for @adminCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملغي'**
+  String get adminCancelled;
+
+  /// No description provided for @adminNewest.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأحدث'**
+  String get adminNewest;
+
+  /// No description provided for @adminHighestValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأعلى قيمة'**
+  String get adminHighestValue;
+
+  /// No description provided for @adminVisibleOrders.
+  ///
+  /// In ar, this message translates to:
+  /// **'ظاهر'**
+  String get adminVisibleOrders;
+
+  /// No description provided for @adminVisibleValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيمة الظاهر'**
+  String get adminVisibleValue;
+
+  /// No description provided for @adminUnassigned.
+  ///
+  /// In ar, this message translates to:
+  /// **'بلا تعيين'**
+  String get adminUnassigned;
+
+  /// No description provided for @adminNoOrders.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد طلبات بهذه التصفية'**
+  String get adminNoOrders;
+
+  /// No description provided for @adminNoOrdersHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّر الحالة أو امسح البحث'**
+  String get adminNoOrdersHint;
+
+  /// No description provided for @adminAssign.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعيين'**
+  String get adminAssign;
+
+  /// No description provided for @adminChangeStatus.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير الحالة'**
+  String get adminChangeStatus;
+
+  /// No description provided for @adminDetails.
+  ///
+  /// In ar, this message translates to:
+  /// **'التفاصيل'**
+  String get adminDetails;
+
+  /// No description provided for @adminNoTrip.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد رحلة لهذا الطلب بعد، فلا يمكن التعيين ولا تغيير الحالة'**
+  String get adminNoTrip;
+
+  /// No description provided for @adminAssignTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعيين شاحنة وسائق'**
+  String get adminAssignTitle;
+
+  /// No description provided for @adminTruck.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشاحنة'**
+  String get adminTruck;
+
+  /// No description provided for @adminDriver.
+  ///
+  /// In ar, this message translates to:
+  /// **'السائق'**
+  String get adminDriver;
+
+  /// No description provided for @adminConfirmAssign.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد التعيين'**
+  String get adminConfirmAssign;
+
+  /// No description provided for @adminOverrideTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير حالة الرحلة'**
+  String get adminOverrideTitle;
+
+  /// No description provided for @adminReason.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبب التغيير (٣ أحرف على الأقل)'**
+  String get adminReason;
+
+  /// No description provided for @adminReasonRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب سببًا واضحًا قبل التنفيذ'**
+  String get adminReasonRequired;
+
+  /// No description provided for @adminApply.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنفيذ'**
+  String get adminApply;
+
+  /// No description provided for @adminDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم'**
+  String get adminDone;
+
+  /// No description provided for @adminTrucks.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشاحنات'**
+  String get adminTrucks;
+
+  /// No description provided for @adminDrivers.
+  ///
+  /// In ar, this message translates to:
+  /// **'السائقون'**
+  String get adminDrivers;
+
+  /// No description provided for @adminTruckClasses.
+  ///
+  /// In ar, this message translates to:
+  /// **'فئات الشاحنات'**
+  String get adminTruckClasses;
+
+  /// No description provided for @adminDocuments.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستندات'**
+  String get adminDocuments;
+
+  /// No description provided for @adminUtilisation.
+  ///
+  /// In ar, this message translates to:
+  /// **'التشغيل'**
+  String get adminUtilisation;
+
+  /// No description provided for @adminRevenue.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإيراد'**
+  String get adminRevenue;
+
+  /// No description provided for @adminOnTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'الالتزام بالموعد'**
+  String get adminOnTime;
+
+  /// No description provided for @adminEarnings.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستحقات'**
+  String get adminEarnings;
+
+  /// No description provided for @adminRating.
+  ///
+  /// In ar, this message translates to:
+  /// **'التقييم'**
+  String get adminRating;
+
+  /// No description provided for @adminSuspend.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف'**
+  String get adminSuspend;
+
+  /// No description provided for @adminActivate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفعيل'**
+  String get adminActivate;
+
+  /// No description provided for @adminNoFleet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد شاحنات في الأسطول'**
+  String get adminNoFleet;
+
+  /// No description provided for @adminNoDrivers.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد سائقون'**
+  String get adminNoDrivers;
+
+  /// No description provided for @adminNoTypes.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد فئات شاحنات'**
+  String get adminNoTypes;
+
+  /// No description provided for @adminBaseFare.
+  ///
+  /// In ar, this message translates to:
+  /// **'أجرة أساسية'**
+  String get adminBaseFare;
+
+  /// No description provided for @adminPerKm.
+  ///
+  /// In ar, this message translates to:
+  /// **'لكل كيلومتر'**
+  String get adminPerKm;
+
+  /// No description provided for @adminPerTonOverFirst.
+  ///
+  /// In ar, this message translates to:
+  /// **'لكل طن زائد'**
+  String get adminPerTonOverFirst;
+
+  /// No description provided for @adminCoolingFee.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسوم تبريد'**
+  String get adminCoolingFee;
+
+  /// No description provided for @adminCapacity.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعة'**
+  String get adminCapacity;
+
+  /// No description provided for @adminRefrigerated.
+  ///
+  /// In ar, this message translates to:
+  /// **'مبرد'**
+  String get adminRefrigerated;
+
+  /// No description provided for @adminNoPricing.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد قاعدة تسعير لهذه الفئة'**
+  String get adminNoPricing;
+
+  /// No description provided for @adminTotalReceivable.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي المستحقات'**
+  String get adminTotalReceivable;
+
+  /// No description provided for @adminOverLimit.
+  ///
+  /// In ar, this message translates to:
+  /// **'متجاوز الحد'**
+  String get adminOverLimit;
+
+  /// No description provided for @adminCreditLimit.
+  ///
+  /// In ar, this message translates to:
+  /// **'حد الائتمان'**
+  String get adminCreditLimit;
+
+  /// No description provided for @adminReceivable.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستحق'**
+  String get adminReceivable;
+
+  /// No description provided for @adminNoCustomers.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد حسابات عملاء'**
+  String get adminNoCustomers;
+
+  /// No description provided for @adminOwnerCompany.
+  ///
+  /// In ar, this message translates to:
+  /// **'شركة'**
+  String get adminOwnerCompany;
+
+  /// No description provided for @adminOwnerClient.
+  ///
+  /// In ar, this message translates to:
+  /// **'عميل'**
+  String get adminOwnerClient;
+
+  /// No description provided for @adminOwnerDriver.
+  ///
+  /// In ar, this message translates to:
+  /// **'سائق'**
+  String get adminOwnerDriver;
+
+  /// No description provided for @adminOwnerPlatform.
+  ///
+  /// In ar, this message translates to:
+  /// **'المنصة'**
+  String get adminOwnerPlatform;
+
+  /// No description provided for @adminExpected.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتوقع'**
+  String get adminExpected;
+
+  /// No description provided for @adminCollected.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحصّل'**
+  String get adminCollected;
+
+  /// No description provided for @adminNet.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصافي'**
+  String get adminNet;
+
+  /// No description provided for @adminSettle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسوية'**
+  String get adminSettle;
+
+  /// No description provided for @adminShortfall.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقص نقدية'**
+  String get adminShortfall;
+
+  /// No description provided for @adminNoCollections.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد تحصيلات'**
+  String get adminNoCollections;
+
+  /// No description provided for @adminSettleConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسوية هذا التحصيل إلى محفظة الشاحن؟'**
+  String get adminSettleConfirm;
+
+  /// No description provided for @adminCancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء'**
+  String get adminCancel;
+
+  /// No description provided for @adminPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد التحصيل'**
+  String get adminPending;
+
+  /// No description provided for @adminSettled.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسوّى'**
+  String get adminSettled;
+
+  /// No description provided for @adminShortStatus.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقص'**
+  String get adminShortStatus;
+
+  /// No description provided for @adminCollectedStatus.
+  ///
+  /// In ar, this message translates to:
+  /// **'محصَّل'**
+  String get adminCollectedStatus;
+
+  /// No description provided for @adminStatusLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحالة'**
+  String get adminStatusLabel;
+
+  /// No description provided for @adminCompany.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشركة'**
+  String get adminCompany;
+
+  /// No description provided for @adminDistance.
+  ///
+  /// In ar, this message translates to:
+  /// **'المسافة'**
+  String get adminDistance;
+
+  /// No description provided for @adminWeight.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوزن'**
+  String get adminWeight;
+
+  /// No description provided for @adminAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ'**
+  String get adminAmount;
+
+  /// No description provided for @adminPlate.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللوحة'**
+  String get adminPlate;
+
+  /// No description provided for @adminTruckClass.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفئة'**
+  String get adminTruckClass;
 }
 
 class _AppLocalizationsDelegate

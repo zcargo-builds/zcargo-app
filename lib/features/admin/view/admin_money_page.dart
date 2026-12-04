@@ -13,7 +13,6 @@ import '../model/cod_collection.dart';
 import 'admin_format.dart';
 import '../../../core/format/refs.dart';
 import 'admin_scope.dart';
-import 'admin_strings.dart';
 
 /// النقدية: تعرّض COD، النقص، وتسوية التحصيلات إلى محفظة الشاحن.
 class AdminMoneyPage extends StatelessWidget {
@@ -31,12 +30,12 @@ class AdminMoneyPage extends StatelessWidget {
 class _MoneyView extends StatelessWidget {
   const _MoneyView();
 
-  static const List<(String, String)> _filters = [
-    ('all', AdminStrings.all),
-    ('pending', AdminStrings.pending),
-    ('collected', AdminStrings.collectedStatus),
-    ('short', AdminStrings.shortStatus),
-    ('settled', AdminStrings.settled),
+  static List<(String, String)> _filters(AppLocalizations l10n) => [
+    ('all', l10n.adminAll),
+    ('pending', l10n.adminPending),
+    ('collected', l10n.adminCollectedStatus),
+    ('short', l10n.adminShortStatus),
+    ('settled', l10n.adminSettled),
   ];
 
   @override
@@ -45,6 +44,7 @@ class _MoneyView extends StatelessWidget {
       backgroundColor: Tokens.canvas,
       body: BlocBuilder<AdminCodCubit, AdminCodState>(
         builder: (context, state) {
+          final l10n = AppLocalizations.of(context);
           final visible = state.visible;
           return RefreshIndicator(
             color: Tokens.brand,
@@ -67,7 +67,7 @@ class _MoneyView extends StatelessWidget {
                                 style: Tokens.caption.copyWith(color: Tokens.inkSoft),
                               ),
                               const SizedBox(height: 2),
-                              Text(AdminStrings.money, style: Tokens.display),
+                              Text(l10n.adminMoney, style: Tokens.display),
                             ],
                           ),
                         ),
@@ -103,19 +103,19 @@ class _MoneyView extends StatelessWidget {
                                       value: AdminFormat.thousands(
                                         state.exposure.owedToShippers,
                                       ),
-                                      label: AdminStrings.owedToShippers,
+                                      label: l10n.adminOwedToShippers,
                                     ),
                                     ZcStat(
                                       value: AdminFormat.thousands(
                                         state.exposure.awaitingSettlement,
                                       ),
-                                      label: AdminStrings.awaitingSettlement,
+                                      label: l10n.adminAwaitingSettlement,
                                     ),
                                     ZcStat(
                                       value: AdminFormat.thousands(
                                         state.exposure.driverShortages,
                                       ),
-                                      label: AdminStrings.driverShortages,
+                                      label: l10n.adminDriverShortages,
                                     ),
                                   ],
                                 ),
@@ -142,10 +142,11 @@ class _MoneyView extends StatelessWidget {
                           child: ListView.separated(
                             scrollDirection: Axis.horizontal,
                             padding: const EdgeInsets.symmetric(horizontal: Tokens.s4),
-                            itemCount: _filters.length,
+                            itemCount: _filters(l10n).length,
                             separatorBuilder: (_, _) => const SizedBox(width: Tokens.s2),
                             itemBuilder: (context, i) {
-                              final (value, label) = _filters[i];
+                              final l10n = AppLocalizations.of(context);
+                              final (value, label) = _filters(l10n)[i];
                               final selected = state.statusFilter == value;
                               return GestureDetector(
                                 onTap: () => context.read<AdminCodCubit>().setStatus(value),
@@ -186,16 +187,16 @@ class _MoneyView extends StatelessWidget {
                               message: state.error!.message,
                               icon: Icons.cloud_off_rounded,
                               tone: IconTone.danger,
-                              actionLabel: AdminStrings.refresh,
+                              actionLabel: l10n.adminRefresh,
                               onAction: () => context.read<AdminCodCubit>().refresh(),
                             ),
                           ),
                         if (!state.loading && state.error == null && visible.isEmpty)
-                          const Padding(
+                          Padding(
                             padding: EdgeInsets.symmetric(vertical: Tokens.s6),
                             child: EmptyState(
                               icon: Icons.payments_outlined,
-                              title: AdminStrings.noCollections,
+                              title: l10n.adminNoCollections,
                               subtitle: 'تظهر التحصيلات بعد أول طلب دفع عند الاستلام',
                             ),
                           ),
@@ -231,6 +232,7 @@ class _CollectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: Tokens.cardPadding,
       decoration: BoxDecoration(
@@ -277,26 +279,26 @@ class _CollectionCard extends StatelessWidget {
             stats: [
               ZcStat(
                 value: AdminFormat.thousands(collection.expectedAmount),
-                label: AdminStrings.expected,
+                label: l10n.adminExpected,
               ),
               ZcStat(
                 value: collection.collectedAmount == null
                     ? '—'
                     : AdminFormat.thousands(collection.collectedAmount!),
-                label: AdminStrings.collected,
+                label: l10n.adminCollected,
               ),
               ZcStat(
                 value: collection.netPayable == null
                     ? '—'
                     : AdminFormat.thousands(collection.netPayable!),
-                label: AdminStrings.net,
+                label: l10n.adminNet,
               ),
             ],
           ),
           if (collection.hasShortfall) ...[
             const SizedBox(height: Tokens.s3),
             ZcStateStrip(
-              title: '${AdminStrings.shortfall} ${AdminFormat.money(collection.shortfall)}',
+              title: '${l10n.adminShortfall} ${AdminFormat.money(collection.shortfall)}',
               message: 'العمولة ${AdminFormat.thousands(collection.commission ?? 0)} '
                   'ورسوم المناولة ${AdminFormat.thousands(collection.handlingFee ?? 0)}',
               icon: Icons.warning_amber_rounded,
@@ -309,7 +311,7 @@ class _CollectionCard extends StatelessWidget {
               alignment: AlignmentDirectional.centerEnd,
               child: FilledButton(
                 onPressed: busy ? null : () => _settle(context),
-                child: Text(busy ? '...' : AdminStrings.settle),
+                child: Text(busy ? '...' : l10n.adminSettle),
               ),
             ),
           ],
@@ -319,6 +321,7 @@ class _CollectionCard extends StatelessWidget {
   }
 
   Future<void> _settle(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
     final cubit = context.read<AdminCodCubit>();
     final messenger = ScaffoldMessenger.of(context);
     final confirmed = await showDialog<bool>(
@@ -326,20 +329,20 @@ class _CollectionCard extends StatelessWidget {
       builder: (dialogContext) => AlertDialog(
         backgroundColor: Tokens.canvas,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Tokens.rLg)),
-        title: Text(AdminStrings.settle, style: Tokens.h2),
+        title: Text(l10n.adminSettle, style: Tokens.h2),
         content: Text(
-          '${AdminStrings.settleConfirm}\n'
+          '${l10n.adminSettleConfirm}\n'
           'الصافي ${AdminFormat.money(collection.netPayable ?? 0)}',
           style: Tokens.body,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(AdminStrings.cancel, style: Tokens.caption),
+            child: Text(l10n.adminCancel, style: Tokens.caption),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(AdminStrings.settle),
+            child: Text(l10n.adminSettle),
           ),
         ],
       ),

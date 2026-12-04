@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/tokens.dart';
-import 'admin_strings.dart';
+import '../../../l10n/app_localizations.dart';
 
 /// يسأل عن سبب إداري (٣ أحرف على الأقل) قبل أي تغيير حالة.
 /// الخادم يرفض أي تغيير إداري بلا سبب، فالسبب ليس زخرفة هنا.
@@ -14,6 +14,7 @@ Future<String?> askAdminReason(
   return showDialog<String>(
     context: context,
     builder: (dialogContext) {
+      final l10n = AppLocalizations.of(context);
       String? error;
       return StatefulBuilder(
         builder: (context, setState) => AlertDialog(
@@ -30,7 +31,7 @@ Future<String?> askAdminReason(
                 style: Tokens.body,
                 maxLines: 2,
                 decoration: InputDecoration(
-                  hintText: AdminStrings.reason,
+                  hintText: l10n.adminReason,
                   hintStyle: Tokens.caption.copyWith(color: Tokens.inkFaint),
                   errorText: error,
                   filled: true,
@@ -50,13 +51,13 @@ Future<String?> askAdminReason(
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
-              child: Text(AdminStrings.cancel, style: Tokens.caption),
+              child: Text(l10n.adminCancel, style: Tokens.caption),
             ),
             FilledButton(
               onPressed: () {
                 final text = controller.text.trim();
                 if (text.length < 3) {
-                  setState(() => error = AdminStrings.reasonRequired);
+                  setState(() => error = l10n.adminReasonRequired);
                   return;
                 }
                 Navigator.of(dialogContext).pop(text);

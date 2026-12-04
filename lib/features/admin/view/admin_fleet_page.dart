@@ -12,7 +12,7 @@ import '../model/fleet.dart';
 import 'admin_format.dart';
 import 'admin_reason_dialog.dart';
 import 'admin_scope.dart';
-import 'admin_strings.dart';
+import '../../../l10n/app_localizations.dart';
 
 /// الأسطول: شاحنات بأدائها، سائقون بحالتهم، وفئات الشاحنات بأسعارها.
 class AdminFleetPage extends StatelessWidget {
@@ -45,6 +45,7 @@ class _FleetViewState extends State<_FleetView> {
       backgroundColor: Tokens.canvas,
       body: BlocBuilder<AdminFleetCubit, AdminFleetState>(
         builder: (context, state) {
+          final l10n = AppLocalizations.of(context);
           return RefreshIndicator(
             color: Tokens.brand,
             onRefresh: () => context.read<AdminFleetCubit>().refresh(),
@@ -66,7 +67,7 @@ class _FleetViewState extends State<_FleetView> {
                                 style: Tokens.caption.copyWith(color: Tokens.inkSoft),
                               ),
                               const SizedBox(height: 2),
-                              Text(AdminStrings.fleet, style: Tokens.display),
+                              Text(l10n.adminFleet, style: Tokens.display),
                             ],
                           ),
                         ),
@@ -92,7 +93,7 @@ class _FleetViewState extends State<_FleetView> {
                               message: state.error!.message,
                               icon: Icons.cloud_off_rounded,
                               tone: IconTone.danger,
-                              actionLabel: AdminStrings.refresh,
+                              actionLabel: l10n.adminRefresh,
                               onAction: () => context.read<AdminFleetCubit>().refresh(),
                             ),
                           ),
@@ -130,11 +131,12 @@ class _Tabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const items = [
-      (_FleetTab.trucks, AdminStrings.trucks),
-      (_FleetTab.drivers, AdminStrings.drivers),
-      (_FleetTab.types, AdminStrings.truckClasses),
-      (_FleetTab.documents, AdminStrings.documents),
+    final l10n = AppLocalizations.of(context);
+    final items = [
+      (_FleetTab.trucks, l10n.adminTrucks),
+      (_FleetTab.drivers, l10n.adminDrivers),
+      (_FleetTab.types, l10n.adminTruckClasses),
+      (_FleetTab.documents, l10n.adminDocuments),
     ];
     return Container(
       padding: const EdgeInsets.all(4),
@@ -182,12 +184,13 @@ class _TrucksTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     if (state.trucks.isEmpty) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.symmetric(vertical: Tokens.s6),
         child: EmptyState(
           icon: Icons.local_shipping_outlined,
-          title: AdminStrings.noFleet,
+          title: l10n.adminNoFleet,
           subtitle: 'أضف شاحنة من حساب الشركة لتظهر هنا بأدائها',
         ),
       );
@@ -206,11 +209,11 @@ class _TrucksTab extends StatelessWidget {
               ZcStat(value: '${state.trucks.length}', label: 'شاحنة'),
               ZcStat(
                 value: AdminFormat.percent(state.averageUtilisation),
-                label: AdminStrings.utilisation,
+                label: l10n.adminUtilisation,
               ),
               ZcStat(
                 value: AdminFormat.thousands(state.fleetRevenue),
-                label: AdminStrings.revenue,
+                label: l10n.adminRevenue,
               ),
             ],
           ),
@@ -232,6 +235,7 @@ class _TruckCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final utilisation = (truck.utilisationPct ?? 0) / 100;
     return Container(
       padding: Tokens.cardPadding,
@@ -287,7 +291,7 @@ class _TruckCard extends StatelessWidget {
               ),
               const SizedBox(width: Tokens.s2),
               Text(
-                '${AdminStrings.utilisation} ${AdminFormat.percent(truck.utilisationPct)}',
+                '${l10n.adminUtilisation} ${AdminFormat.percent(truck.utilisationPct)}',
                 style: Tokens.caption.copyWith(color: Tokens.inkSoft),
               ),
             ],
@@ -305,12 +309,13 @@ class _DriversTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     if (state.drivers.isEmpty) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.symmetric(vertical: Tokens.s6),
         child: EmptyState(
           icon: Icons.person_outline,
-          title: AdminStrings.noDrivers,
+          title: l10n.adminNoDrivers,
           subtitle: 'يظهر السائق بعد تفعيل حسابه من الشركة',
         ),
       );
@@ -333,6 +338,7 @@ class _DriverCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final active = driver.isActive;
     return Container(
       padding: Tokens.cardPadding,
@@ -388,12 +394,12 @@ class _DriverCard extends StatelessWidget {
             stats: [
               ZcStat(
                 value: driver.rating == null ? '—' : driver.rating!.toStringAsFixed(1),
-                label: AdminStrings.rating,
+                label: l10n.adminRating,
               ),
-              ZcStat(value: AdminFormat.percent(driver.onTimePct), label: AdminStrings.onTime),
+              ZcStat(value: AdminFormat.percent(driver.onTimePct), label: l10n.adminOnTime),
               ZcStat(
                 value: AdminFormat.thousands(driver.earnings),
-                label: AdminStrings.earnings,
+                label: l10n.adminEarnings,
               ),
             ],
           ),
@@ -402,7 +408,7 @@ class _DriverCard extends StatelessWidget {
             alignment: AlignmentDirectional.centerEnd,
             child: OutlinedButton(
               onPressed: () => _changeStatus(context),
-              child: Text(active ? AdminStrings.suspend : AdminStrings.activate),
+              child: Text(active ? l10n.adminSuspend : l10n.adminActivate),
             ),
           ),
         ],
@@ -411,13 +417,14 @@ class _DriverCard extends StatelessWidget {
   }
 
   Future<void> _changeStatus(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
     final cubit = context.read<AdminFleetCubit>();
     final messenger = ScaffoldMessenger.of(context);
     final next = driver.isActive ? 'suspended' : 'active';
     final reason = await askAdminReason(
       context,
-      title: '${driver.isActive ? AdminStrings.suspend : AdminStrings.activate} ${driver.name}',
-      actionLabel: driver.isActive ? AdminStrings.suspend : AdminStrings.activate,
+      title: '${driver.isActive ? l10n.adminSuspend : l10n.adminActivate} ${driver.name}',
+      actionLabel: driver.isActive ? l10n.adminSuspend : l10n.adminActivate,
     );
     if (reason == null) return;
     final error = await cubit.setDriverStatus(driver, next, reason);
@@ -434,12 +441,13 @@ class _TypesTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     if (state.types.isEmpty) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.symmetric(vertical: Tokens.s6),
         child: EmptyState(
           icon: Icons.category_outlined,
-          title: AdminStrings.noTypes,
+          title: l10n.adminNoTypes,
           subtitle: 'فئات الشاحنات تأتي من جدول truck_types في الخادم',
         ),
       );
@@ -462,6 +470,7 @@ class _TypeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: Tokens.cardPadding,
       decoration: BoxDecoration(
@@ -488,7 +497,7 @@ class _TypeCard extends StatelessWidget {
                     Text(type.nameAr, style: Tokens.h3),
                     const SizedBox(height: 2),
                     Text(
-                      '${AdminStrings.capacity} ${AdminFormat.weight(type.maxWeightKg)}'
+                      '${l10n.adminCapacity} ${AdminFormat.weight(type.maxWeightKg)}'
                       '${type.maxVolumeM3 == null ? '' : ' · ${type.maxVolumeM3!.toStringAsFixed(0)} م³'}',
                       style: Tokens.caption.copyWith(color: Tokens.inkSoft),
                     ),
@@ -503,7 +512,7 @@ class _TypeCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(Tokens.rPill),
                   ),
                   child: Text(
-                    AdminStrings.refrigerated,
+                    l10n.adminRefrigerated,
                     style: Tokens.caption.copyWith(
                       color: Tokens.info,
                       fontWeight: FontWeight.w700,
@@ -519,21 +528,21 @@ class _TypeCard extends StatelessWidget {
               stats: [
                 ZcStat(
                   value: AdminFormat.thousands(type.baseFare ?? 0),
-                  label: AdminStrings.baseFare,
+                  label: l10n.adminBaseFare,
                 ),
                 ZcStat(
                   value: AdminFormat.thousands(type.perKm ?? 0),
-                  label: AdminStrings.perKm,
+                  label: l10n.adminPerKm,
                 ),
                 ZcStat(
                   value: AdminFormat.thousands(type.perTonOverFirst ?? 0),
-                  label: AdminStrings.perTonOverFirst,
+                  label: l10n.adminPerTonOverFirst,
                 ),
               ],
             )
           else
-            const ZcStateStrip(
-              title: AdminStrings.noPricing,
+            ZcStateStrip(
+              title: l10n.adminNoPricing,
               message: 'حدّد أجرة الفئة من إعدادات التسعير في الخادم لتظهر هنا',
               icon: Icons.price_change_outlined,
               tone: IconTone.neutral,

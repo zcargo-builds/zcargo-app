@@ -11,7 +11,7 @@ import '../model/admin_account.dart';
 import 'admin_format.dart';
 import 'admin_reason_dialog.dart';
 import 'admin_scope.dart';
-import 'admin_strings.dart';
+import '../../../l10n/app_localizations.dart';
 
 /// العملاء: حدود الائتمان، المستحقات، والتجاوزات — مع تعليق/تفعيل بسبب مسجَّل.
 class AdminCustomersPage extends StatelessWidget {
@@ -35,6 +35,7 @@ class _CustomersView extends StatelessWidget {
       backgroundColor: Tokens.canvas,
       body: BlocBuilder<AdminAccountsCubit, AdminAccountsState>(
         builder: (context, state) {
+          final l10n = AppLocalizations.of(context);
           return RefreshIndicator(
             color: Tokens.brand,
             onRefresh: () => context.read<AdminAccountsCubit>().refresh(),
@@ -56,7 +57,7 @@ class _CustomersView extends StatelessWidget {
                                 style: Tokens.caption.copyWith(color: Tokens.inkSoft),
                               ),
                               const SizedBox(height: 2),
-                              Text(AdminStrings.customers, style: Tokens.display),
+                              Text(l10n.adminCustomers, style: Tokens.display),
                             ],
                           ),
                         ),
@@ -77,11 +78,11 @@ class _CustomersView extends StatelessWidget {
                               stats: [
                                 ZcStat(
                                   value: AdminFormat.thousands(state.totalReceivable),
-                                  label: AdminStrings.totalReceivable,
+                                  label: l10n.adminTotalReceivable,
                                 ),
                                 ZcStat(
                                   value: '${state.overLimitCount}',
-                                  label: AdminStrings.overLimit,
+                                  label: l10n.adminOverLimit,
                                 ),
                                 ZcStat(
                                   value: '${state.accounts.length}',
@@ -105,16 +106,16 @@ class _CustomersView extends StatelessWidget {
                               message: state.error!.message,
                               icon: Icons.cloud_off_rounded,
                               tone: IconTone.danger,
-                              actionLabel: AdminStrings.refresh,
+                              actionLabel: l10n.adminRefresh,
                               onAction: () => context.read<AdminAccountsCubit>().refresh(),
                             ),
                           ),
                         if (!state.loading && state.error == null && state.accounts.isEmpty)
-                          const Padding(
+                          Padding(
                             padding: EdgeInsets.symmetric(vertical: Tokens.s6),
                             child: EmptyState(
                               icon: Icons.business_outlined,
-                              title: AdminStrings.noCustomers,
+                              title: l10n.adminNoCustomers,
                               subtitle: 'تظهر الحسابات بعد فتح حساب لشركة أو عميل',
                             ),
                           ),
@@ -147,6 +148,7 @@ class _AccountCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final usage = account.creditUsage;
     final active = account.isActive;
     return Container(
@@ -177,7 +179,7 @@ class _AccountCard extends StatelessWidget {
                     Text(account.name, style: Tokens.h3),
                     const SizedBox(height: 2),
                     Text(
-                      '${_ownerLabel(account.ownerType)}'
+                      '${_ownerLabel(l10n, account.ownerType)}'
                       '${account.code == null ? '' : ' · ${account.code}'}'
                       ' · ${active ? 'نشط' : 'موقوف'}',
                       style: Tokens.caption.copyWith(color: Tokens.inkSoft),
@@ -192,13 +194,13 @@ class _AccountCard extends StatelessWidget {
             stats: [
               ZcStat(
                 value: AdminFormat.thousands(account.receivable ?? 0),
-                label: AdminStrings.receivable,
+                label: l10n.adminReceivable,
               ),
               ZcStat(
                 value: account.creditLimit == null
                     ? '—'
                     : AdminFormat.thousands(account.creditLimit!),
-                label: AdminStrings.creditLimit,
+                label: l10n.adminCreditLimit,
               ),
               ZcStat(
                 value: usage == null ? '—' : AdminFormat.percent(usage * 100),
@@ -222,8 +224,8 @@ class _AccountCard extends StatelessWidget {
           ],
           if (account.overLimit) ...[
             const SizedBox(height: Tokens.s3),
-            const ZcStateStrip(
-              title: AdminStrings.overLimit,
+            ZcStateStrip(
+              title: l10n.adminOverLimit,
               message: 'المستحق تجاوز حد الائتمان المتفق عليه — أوقف الطلبات الجديدة أو ارفع الحد',
               icon: Icons.warning_amber_rounded,
               tone: IconTone.danger,
@@ -234,7 +236,7 @@ class _AccountCard extends StatelessWidget {
             alignment: AlignmentDirectional.centerEnd,
             child: OutlinedButton(
               onPressed: () => _changeStatus(context),
-              child: Text(active ? AdminStrings.suspend : AdminStrings.activate),
+              child: Text(active ? l10n.adminSuspend : l10n.adminActivate),
             ),
           ),
         ],
@@ -242,21 +244,22 @@ class _AccountCard extends StatelessWidget {
     );
   }
 
-  String _ownerLabel(String type) => switch (type) {
-        'client' => AdminStrings.ownerClient,
-        'driver' => AdminStrings.ownerDriver,
-        'platform' => AdminStrings.ownerPlatform,
-        _ => AdminStrings.ownerCompany,
+  String _ownerLabel(AppLocalizations l10n, String type) => switch (type) {
+        'client' => l10n.adminOwnerClient,
+        'driver' => l10n.adminOwnerDriver,
+        'platform' => l10n.adminOwnerPlatform,
+        _ => l10n.adminOwnerCompany,
       };
 
   Future<void> _changeStatus(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
     final cubit = context.read<AdminAccountsCubit>();
     final messenger = ScaffoldMessenger.of(context);
     final next = account.isActive ? 'suspended' : 'active';
     final reason = await askAdminReason(
       context,
-      title: '${account.isActive ? AdminStrings.suspend : AdminStrings.activate} ${account.name}',
-      actionLabel: account.isActive ? AdminStrings.suspend : AdminStrings.activate,
+      title: '${account.isActive ? l10n.adminSuspend : l10n.adminActivate} ${account.name}',
+      actionLabel: account.isActive ? l10n.adminSuspend : l10n.adminActivate,
     );
     if (reason == null) return;
     final error = await cubit.setStatus(account, next, reason);

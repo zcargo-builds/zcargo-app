@@ -12,7 +12,7 @@ import '../model/fleet.dart';
 import 'admin_format.dart';
 import '../../../core/format/refs.dart';
 import 'admin_scope.dart';
-import 'admin_strings.dart';
+import '../../../l10n/app_localizations.dart';
 
 /// يفتح ورقة الطلب. ترجع true إذا نُفِّذ تعيين أو تغيير حالة فعليًا.
 Future<bool?> showAdminOrderSheet(BuildContext context, AdminOrder order) {
@@ -39,13 +39,13 @@ class _AdminOrderSheet extends StatefulWidget {
 }
 
 class _AdminOrderSheetState extends State<_AdminOrderSheet> {
-  static const List<(String, String)> _statusOptions = [
-    ('in_transit', AdminStrings.inTransit),
+  static List<(String, String)> _statusOptions(AppLocalizations l10n) => [
+    ('in_transit', l10n.adminInTransit),
     ('at_dropoff', 'عند التسليم'),
-    ('delivered', AdminStrings.delivered),
+    ('delivered', l10n.adminDelivered),
     ('completed', 'مكتملة'),
     ('failed', 'فاشلة'),
-    ('cancelled', AdminStrings.cancelled),
+    ('cancelled', l10n.adminCancelled),
   ];
 
   final TextEditingController _reason = TextEditingController();
@@ -88,6 +88,7 @@ class _AdminOrderSheetState extends State<_AdminOrderSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final order = widget.order;
     final hasTrip = !order.needsAssignment;
     return Padding(
@@ -148,24 +149,24 @@ class _AdminOrderSheetState extends State<_AdminOrderSheet> {
                     stats: [
                       ZcStat(
                         value: AdminFormat.weight(order.weightKg),
-                        label: AdminStrings.weight,
+                        label: l10n.adminWeight,
                       ),
                       ZcStat(
                         value: AdminFormat.km(order.distanceKm),
-                        label: AdminStrings.distance,
+                        label: l10n.adminDistance,
                       ),
                       ZcStat(
                         value: order.amount == null ? '—' : AdminFormat.thousands(order.amount!),
-                        label: AdminStrings.amount,
+                        label: l10n.adminAmount,
                       ),
                     ],
                   ),
                   const SizedBox(height: Tokens.s3),
                   const Divider(height: 1),
-                  InfoRow(label: AdminStrings.company, value: order.companyName ?? '—'),
-                  InfoRow(label: AdminStrings.truckClass, value: order.truckClass ?? '—'),
-                  InfoRow(label: AdminStrings.plate, value: order.plate ?? '—'),
-                  InfoRow(label: AdminStrings.driver, value: order.driverName ?? '—'),
+                  InfoRow(label: l10n.adminCompany, value: order.companyName ?? '—'),
+                  InfoRow(label: l10n.adminTruckClass, value: order.truckClass ?? '—'),
+                  InfoRow(label: l10n.adminPlate, value: order.plate ?? '—'),
+                  InfoRow(label: l10n.adminDriver, value: order.driverName ?? '—'),
                   InfoRow(
                     label: 'المسار',
                     value: '${order.pickupAddress ?? '—'} → ${order.dropoffAddress ?? '—'}',
@@ -194,9 +195,9 @@ class _AdminOrderSheetState extends State<_AdminOrderSheet> {
               const SizedBox(height: Tokens.s3),
             ],
             if (!hasTrip) ...[
-              const ZcStateStrip(
+              ZcStateStrip(
                 title: 'لا توجد رحلة لهذا الطلب',
-                message: AdminStrings.noTrip,
+                message: l10n.adminNoTrip,
                 icon: Icons.route_outlined,
                 tone: IconTone.warning,
               ),
@@ -212,7 +213,7 @@ class _AdminOrderSheetState extends State<_AdminOrderSheet> {
                     iconSize: 17,
                   ),
                   const SizedBox(width: Tokens.s2),
-                  Text(AdminStrings.assignTitle, style: Tokens.h3),
+                  Text(l10n.adminAssignTitle, style: Tokens.h3),
                 ],
               ),
               const SizedBox(height: Tokens.s3),
@@ -258,7 +259,7 @@ class _AdminOrderSheetState extends State<_AdminOrderSheet> {
                     onPressed: _busy || _truckId == null || _driverId == null
                         ? null
                         : _assign,
-                    child: Text(_busy ? '...' : AdminStrings.confirmAssign),
+                    child: Text(_busy ? '...' : l10n.adminConfirmAssign),
                   ),
                 ),
               ],
@@ -272,7 +273,7 @@ class _AdminOrderSheetState extends State<_AdminOrderSheet> {
                     iconSize: 17,
                   ),
                   const SizedBox(width: Tokens.s2),
-                  Text(AdminStrings.overrideTitle, style: Tokens.h3),
+                  Text(l10n.adminOverrideTitle, style: Tokens.h3),
                 ],
               ),
               const SizedBox(height: Tokens.s3),
@@ -280,7 +281,7 @@ class _AdminOrderSheetState extends State<_AdminOrderSheet> {
                 spacing: Tokens.s2,
                 runSpacing: Tokens.s2,
                 children: [
-                  for (final (value, label) in _statusOptions)
+                  for (final (value, label) in _statusOptions(l10n))
                     _SelectChip(
                       label: label,
                       selected: _status == value,
@@ -294,7 +295,7 @@ class _AdminOrderSheetState extends State<_AdminOrderSheet> {
                 style: Tokens.body,
                 maxLines: 2,
                 decoration: InputDecoration(
-                  hintText: AdminStrings.reason,
+                  hintText: l10n.adminReason,
                   hintStyle: Tokens.caption.copyWith(color: Tokens.inkFaint),
                   filled: true,
                   fillColor: Tokens.surfaceMuted,
@@ -322,7 +323,7 @@ class _AdminOrderSheetState extends State<_AdminOrderSheet> {
                 width: double.infinity,
                 child: OutlinedButton(
                   onPressed: _busy ? null : _override,
-                  child: Text(AdminStrings.apply),
+                  child: Text(l10n.adminApply),
                 ),
               ),
             ],
@@ -360,11 +361,12 @@ class _AdminOrderSheetState extends State<_AdminOrderSheet> {
   }
 
   Future<void> _override() async {
+    final l10n = AppLocalizations.of(context);
     final tripId = widget.order.tripId;
     if (tripId == null) return;
     final reason = _reason.text.trim();
     if (reason.length < 3) {
-      setState(() => _error = AdminStrings.reasonRequired);
+      setState(() => _error = l10n.adminReasonRequired);
       return;
     }
     setState(() {

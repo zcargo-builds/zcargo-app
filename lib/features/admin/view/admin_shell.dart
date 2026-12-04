@@ -16,7 +16,7 @@ import 'admin_fleet_page.dart';
 import 'admin_money_page.dart';
 import 'admin_orders_page.dart';
 import 'admin_scope.dart';
-import 'admin_strings.dart';
+import '../../../l10n/app_localizations.dart';
 
 /// نقطة الدخول لسطح الأدمن. تُركَّب من الغلاف الرئيسي بدلًا من صفحة
 /// `adminDashboard` الفارغة، أو تُفتح مباشرة في اختبار/عرض.
@@ -58,6 +58,7 @@ class _AdminShellState extends State<AdminShell> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: Tokens.canvas,
       body: IndexedStack(
@@ -79,7 +80,7 @@ class _AdminShellState extends State<AdminShell> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: _go,
-        destinations: const [
+        destinations:  [
           NavigationDestination(
             icon: Icon(Icons.insights_outlined),
             selectedIcon: Icon(Icons.insights_rounded),
@@ -88,7 +89,7 @@ class _AdminShellState extends State<AdminShell> {
           NavigationDestination(
             icon: Icon(Icons.list_alt_outlined),
             selectedIcon: Icon(Icons.list_alt_rounded),
-            label: AdminStrings.orders,
+            label: l10n.adminOrders,
           ),
           NavigationDestination(
             icon: Icon(Icons.local_shipping_outlined),
@@ -98,7 +99,7 @@ class _AdminShellState extends State<AdminShell> {
           NavigationDestination(
             icon: Icon(Icons.business_outlined),
             selectedIcon: Icon(Icons.business_rounded),
-            label: AdminStrings.customers,
+            label: l10n.adminCustomers,
           ),
           NavigationDestination(
             icon: Icon(Icons.payments_outlined),

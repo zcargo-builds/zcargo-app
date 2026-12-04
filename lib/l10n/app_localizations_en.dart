@@ -76,7 +76,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dispatcherBoard => 'Dispatch board';
 
   @override
-  String get adminDashboard => 'Dashboard';
+  String get adminDashboard => 'Operations desk';
 
   @override
   String get errorGeneric => 'Something went wrong, try again';
@@ -806,4 +806,309 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get createErrCooling =>
       'The selected truck is not refrigerated. Choose a refrigerated truck or turn cooling off.';
+
+  @override
+  String get adminAccessDenied =>
+      'The operations desk is for platform admins only';
+
+  @override
+  String get adminAccessDeniedHint =>
+      'The role comes from the server with the token; there is no local switch. Check with the account owner if your role should be admin.';
+
+  @override
+  String get adminOrders => 'Orders';
+
+  @override
+  String get adminFleet => 'Fleet';
+
+  @override
+  String get adminCustomers => 'Customers';
+
+  @override
+  String get adminMoney => 'Cash';
+
+  @override
+  String get adminRefresh => 'Refresh';
+
+  @override
+  String get adminTodayRevenue => 'Today\'s revenue';
+
+  @override
+  String get adminTodayVolume => 'Today\'s volume';
+
+  @override
+  String get adminLastSevenDays => 'Last 7 days volume';
+
+  @override
+  String get adminCodTitle => 'Cash on delivery';
+
+  @override
+  String get adminNeedsAttention => 'Needs attention';
+
+  @override
+  String get adminQuickTools => 'Quick tools';
+
+  @override
+  String get adminSystemState => 'System state';
+
+  @override
+  String get adminOrdersLabel => 'orders';
+
+  @override
+  String get adminTripsLabel => 'trips';
+
+  @override
+  String get adminCompletedLabel => 'completed';
+
+  @override
+  String get adminCommissionLabel => 'commission';
+
+  @override
+  String get adminPendingPayoutsLabel => 'payouts';
+
+  @override
+  String get adminOwedToShippers => 'Owed to shippers';
+
+  @override
+  String get adminDriverShortages => 'Driver shortages';
+
+  @override
+  String get adminAwaitingSettlement => 'Awaiting settlement';
+
+  @override
+  String get adminLedgerBalanced => 'Ledger is balanced';
+
+  @override
+  String get adminLedgerImbalance => 'Ledger is not balanced';
+
+  @override
+  String get adminSearchHint =>
+      'Search by order number, plate, driver or route';
+
+  @override
+  String get adminAll => 'All';
+
+  @override
+  String get adminScheduled => 'Scheduled';
+
+  @override
+  String get adminAssigned => 'Assigned';
+
+  @override
+  String get adminInTransit => 'In transit';
+
+  @override
+  String get adminDelivered => 'Delivered';
+
+  @override
+  String get adminCancelled => 'Cancelled';
+
+  @override
+  String get adminNewest => 'Newest';
+
+  @override
+  String get adminHighestValue => 'Highest value';
+
+  @override
+  String get adminVisibleOrders => 'Visible';
+
+  @override
+  String get adminVisibleValue => 'Visible value';
+
+  @override
+  String get adminUnassigned => 'Unassigned';
+
+  @override
+  String get adminNoOrders => 'No orders match this filter';
+
+  @override
+  String get adminNoOrdersHint => 'Change the status or clear the search';
+
+  @override
+  String get adminAssign => 'Assign';
+
+  @override
+  String get adminChangeStatus => 'Change status';
+
+  @override
+  String get adminDetails => 'Details';
+
+  @override
+  String get adminNoTrip =>
+      'This order has no trip yet, so it cannot be assigned or have its status changed';
+
+  @override
+  String get adminAssignTitle => 'Assign a truck and driver';
+
+  @override
+  String get adminTruck => 'Truck';
+
+  @override
+  String get adminDriver => 'Driver';
+
+  @override
+  String get adminConfirmAssign => 'Confirm assignment';
+
+  @override
+  String get adminOverrideTitle => 'Change trip status';
+
+  @override
+  String get adminReason => 'Reason for the change (at least 3 characters)';
+
+  @override
+  String get adminReasonRequired => 'Write a clear reason before applying';
+
+  @override
+  String get adminApply => 'Apply';
+
+  @override
+  String get adminDone => 'Done';
+
+  @override
+  String get adminTrucks => 'Trucks';
+
+  @override
+  String get adminDrivers => 'Drivers';
+
+  @override
+  String get adminTruckClasses => 'Truck classes';
+
+  @override
+  String get adminDocuments => 'Documents';
+
+  @override
+  String get adminUtilisation => 'Utilisation';
+
+  @override
+  String get adminRevenue => 'Revenue';
+
+  @override
+  String get adminOnTime => 'On time';
+
+  @override
+  String get adminEarnings => 'Earnings';
+
+  @override
+  String get adminRating => 'Rating';
+
+  @override
+  String get adminSuspend => 'Suspend';
+
+  @override
+  String get adminActivate => 'Activate';
+
+  @override
+  String get adminNoFleet => 'No trucks in the fleet';
+
+  @override
+  String get adminNoDrivers => 'No drivers';
+
+  @override
+  String get adminNoTypes => 'No truck classes';
+
+  @override
+  String get adminBaseFare => 'Base fare';
+
+  @override
+  String get adminPerKm => 'Per kilometre';
+
+  @override
+  String get adminPerTonOverFirst => 'Per extra tonne';
+
+  @override
+  String get adminCoolingFee => 'Cooling fee';
+
+  @override
+  String get adminCapacity => 'Capacity';
+
+  @override
+  String get adminRefrigerated => 'Refrigerated';
+
+  @override
+  String get adminNoPricing => 'No pricing rule for this class';
+
+  @override
+  String get adminTotalReceivable => 'Total receivable';
+
+  @override
+  String get adminOverLimit => 'Over the limit';
+
+  @override
+  String get adminCreditLimit => 'Credit limit';
+
+  @override
+  String get adminReceivable => 'Receivable';
+
+  @override
+  String get adminNoCustomers => 'No customer accounts';
+
+  @override
+  String get adminOwnerCompany => 'Company';
+
+  @override
+  String get adminOwnerClient => 'Client';
+
+  @override
+  String get adminOwnerDriver => 'Driver';
+
+  @override
+  String get adminOwnerPlatform => 'Platform';
+
+  @override
+  String get adminExpected => 'Expected';
+
+  @override
+  String get adminCollected => 'Collected';
+
+  @override
+  String get adminNet => 'Net';
+
+  @override
+  String get adminSettle => 'Settle';
+
+  @override
+  String get adminShortfall => 'Cash shortfall';
+
+  @override
+  String get adminNoCollections => 'No collections';
+
+  @override
+  String get adminSettleConfirm =>
+      'Settle this collection into the shipper wallet?';
+
+  @override
+  String get adminCancel => 'Cancel';
+
+  @override
+  String get adminPending => 'Being collected';
+
+  @override
+  String get adminSettled => 'Settled';
+
+  @override
+  String get adminShortStatus => 'Short';
+
+  @override
+  String get adminCollectedStatus => 'Collected';
+
+  @override
+  String get adminStatusLabel => 'Status';
+
+  @override
+  String get adminCompany => 'Company';
+
+  @override
+  String get adminDistance => 'Distance';
+
+  @override
+  String get adminWeight => 'Weight';
+
+  @override
+  String get adminAmount => 'Amount';
+
+  @override
+  String get adminPlate => 'Plate';
+
+  @override
+  String get adminTruckClass => 'Class';
 }

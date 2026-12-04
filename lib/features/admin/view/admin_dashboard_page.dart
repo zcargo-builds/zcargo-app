@@ -16,7 +16,7 @@ import 'admin_scope.dart';
 import 'admin_partners_page.dart';
 import 'admin_pricing_page.dart';
 import 'admin_support_page.dart';
-import 'admin_strings.dart';
+import '../../../l10n/app_localizations.dart';
 
 /// أول ما تبدأ شركة جديدة: ترحيب وخطوات بدل لوحة أصفار.
 class _FirstRunCard extends StatelessWidget {
@@ -184,6 +184,7 @@ class _DashboardView extends StatelessWidget {
       backgroundColor: Tokens.canvas,
       body: BlocBuilder<AdminDashboardCubit, AdminDashboardState>(
         builder: (context, state) {
+          final l10n = AppLocalizations.of(context);
           final summary = state.summary;
           return RefreshIndicator(
             color: Tokens.brand,
@@ -197,11 +198,11 @@ class _DashboardView extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         BrandHeader(
-                          title: AdminStrings.dashboard,
+                          title: l10n.adminDashboard,
                           subtitle: AdminFormat.today(today ?? DateTime.now()),
                           action: GlassIconAction(
                             icon: Icons.refresh_rounded,
-                            tooltip: AdminStrings.refresh,
+                            tooltip: l10n.adminRefresh,
                             onTap: () => context.read<AdminDashboardCubit>().refresh(),
                           ),
                         ),
@@ -221,7 +222,7 @@ class _DashboardView extends StatelessWidget {
                               message: state.error!.message,
                               icon: Icons.cloud_off_rounded,
                               tone: IconTone.danger,
-                              actionLabel: AdminStrings.refresh,
+                              actionLabel: l10n.adminRefresh,
                               onAction: () => context.read<AdminDashboardCubit>().refresh(),
                             ),
                           if (summary != null && summary.orders == 0 && summary.trips == 0) ...[
@@ -231,7 +232,7 @@ class _DashboardView extends StatelessWidget {
                               onOpenMoney: onOpenMoney,
                             ),
                             const SizedBox(height: Tokens.s5),
-                            const SectionHeader(title: AdminStrings.quickTools),
+                            SectionHeader(title: l10n.adminQuickTools),
                             _QuickTools(
                               onOpenOrders: onOpenOrders,
                               onOpenFleet: onOpenFleet,
@@ -244,19 +245,19 @@ class _DashboardView extends StatelessWidget {
                             const SizedBox(height: Tokens.s4),
                             _TodayCard(summary: summary),
                             const SizedBox(height: Tokens.s5),
-                            const SectionHeader(title: AdminStrings.lastSevenDays),
+                            SectionHeader(title: l10n.adminLastSevenDays),
                             _VolumeCard(daily: state.daily, peak: state.peakDay),
                             const SizedBox(height: Tokens.s5),
-                            const SectionHeader(title: AdminStrings.codTitle),
+                            SectionHeader(title: l10n.adminCodTitle),
                             _CodCard(exposure: summary.cod, onOpen: onOpenMoney),
                             const SizedBox(height: Tokens.s5),
-                            const SectionHeader(title: AdminStrings.needsAttention),
+                            SectionHeader(title: l10n.adminNeedsAttention),
                             _Attention(summary: summary, onOpenMoney: onOpenMoney),
                             const SizedBox(height: Tokens.s5),
-                            const SectionHeader(title: AdminStrings.systemState),
+                            SectionHeader(title: l10n.adminSystemState),
                             _Flags(flags: summary.flags),
                             const SizedBox(height: Tokens.s5),
-                            const SectionHeader(title: AdminStrings.quickTools),
+                            SectionHeader(title: l10n.adminQuickTools),
                             _QuickTools(
                               onOpenOrders: onOpenOrders,
                               onOpenFleet: onOpenFleet,
@@ -288,12 +289,13 @@ class _RevenueHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return HeroCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            AdminStrings.todayRevenue,
+            l10n.adminTodayRevenue,
             style: Tokens.caption.copyWith(color: Colors.white70),
           ),
           const SizedBox(height: Tokens.s1),
@@ -307,11 +309,11 @@ class _RevenueHero extends StatelessWidget {
           const SizedBox(height: Tokens.s3),
           Row(
             children: [
-              _pill('${summary.trips}', AdminStrings.tripsLabel),
+              _pill('${summary.trips}', l10n.adminTripsLabel),
               const SizedBox(width: Tokens.s2),
-              _pill('${summary.completedTrips}', AdminStrings.completedLabel),
+              _pill('${summary.completedTrips}', l10n.adminCompletedLabel),
               const SizedBox(width: Tokens.s2),
-              _pill(AdminFormat.thousands(summary.commission), AdminStrings.commissionLabel),
+              _pill(AdminFormat.thousands(summary.commission), l10n.adminCommissionLabel),
             ],
           ),
         ],
@@ -358,6 +360,7 @@ class _TodayCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: Tokens.cardPadding,
       decoration: BoxDecoration(
@@ -377,7 +380,7 @@ class _TodayCard extends StatelessWidget {
                 iconSize: 17,
               ),
               const SizedBox(width: Tokens.s2),
-              Text(AdminStrings.todayVolume, style: Tokens.h3),
+              Text(l10n.adminTodayVolume, style: Tokens.h3),
               const Spacer(),
               Text(
                 '${(summary.completionRate * 100).toStringAsFixed(0)}% إنجاز',
@@ -390,16 +393,16 @@ class _TodayCard extends StatelessWidget {
             stats: [
               ZcStat(
                 value: AdminFormat.thousands(summary.orders),
-                label: AdminStrings.ordersLabel,
+                label: l10n.adminOrdersLabel,
               ),
-              ZcStat(value: AdminFormat.thousands(summary.trips), label: AdminStrings.tripsLabel),
+              ZcStat(value: AdminFormat.thousands(summary.trips), label: l10n.adminTripsLabel),
               ZcStat(
                 value: AdminFormat.thousands(summary.completedTrips),
-                label: AdminStrings.completedLabel,
+                label: l10n.adminCompletedLabel,
               ),
               ZcStat(
                 value: '${summary.pendingPayouts}',
-                label: AdminStrings.pendingPayoutsLabel,
+                label: l10n.adminPendingPayoutsLabel,
               ),
             ],
           ),
@@ -543,6 +546,7 @@ class _CodCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: Tokens.cardPadding,
       decoration: BoxDecoration(
@@ -562,7 +566,7 @@ class _CodCard extends StatelessWidget {
                 iconSize: 17,
               ),
               const SizedBox(width: Tokens.s2),
-              Expanded(child: Text(AdminStrings.codTitle, style: Tokens.h3)),
+              Expanded(child: Text(l10n.adminCodTitle, style: Tokens.h3)),
               if (onOpen != null)
                 TextButton(
                   onPressed: onOpen,
@@ -572,7 +576,7 @@ class _CodCard extends StatelessWidget {
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
                   child: Text(
-                    AdminStrings.details,
+                    l10n.adminDetails,
                     style: Tokens.caption.copyWith(
                       color: Tokens.brand,
                       fontWeight: FontWeight.w700,
@@ -586,26 +590,26 @@ class _CodCard extends StatelessWidget {
             stats: [
               ZcStat(
                 value: AdminFormat.thousands(exposure.owedToShippers),
-                label: AdminStrings.owedToShippers,
+                label: l10n.adminOwedToShippers,
               ),
               ZcStat(
                 value: AdminFormat.thousands(exposure.awaitingSettlement),
-                label: AdminStrings.awaitingSettlement,
+                label: l10n.adminAwaitingSettlement,
               ),
               ZcStat(
                 value: AdminFormat.thousands(exposure.driverShortages),
-                label: AdminStrings.driverShortages,
+                label: l10n.adminDriverShortages,
               ),
             ],
           ),
           if (exposure.driverShortages > 0) ...[
             const SizedBox(height: Tokens.s3),
             ZcStateStrip(
-              title: AdminStrings.shortfall,
+              title: l10n.adminShortfall,
               message: '${AdminFormat.money(exposure.driverShortages)} لم تُورَّد بعد من السائقين',
               icon: Icons.report_gmailerrorred_rounded,
               tone: IconTone.danger,
-              actionLabel: AdminStrings.settle,
+              actionLabel: l10n.adminSettle,
               onAction: onOpen,
             ),
           ],
@@ -623,6 +627,7 @@ class _Attention extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final strips = <Widget>[];
     if (summary.cod.driverShortages > 0) {
       strips.add(ZcStateStrip(
@@ -630,7 +635,7 @@ class _Attention extends StatelessWidget {
         message: '${AdminFormat.money(summary.cod.driverShortages)} مستحقة على السائقين',
         icon: Icons.account_balance_wallet_outlined,
         tone: IconTone.danger,
-        actionLabel: AdminStrings.details,
+        actionLabel: l10n.adminDetails,
         onAction: onOpenMoney,
       ));
     }
@@ -640,13 +645,13 @@ class _Attention extends StatelessWidget {
         message: 'بقيمة ${AdminFormat.money(summary.pendingPayoutAmount)} بانتظار الصرف',
         icon: Icons.pending_actions_outlined,
         tone: IconTone.warning,
-        actionLabel: AdminStrings.details,
+        actionLabel: l10n.adminDetails,
         onAction: onOpenMoney,
       ));
     }
     if (summary.ledgerBalance.abs() > 0.005) {
       strips.add(ZcStateStrip(
-        title: AdminStrings.ledgerImbalance,
+        title: l10n.adminLedgerImbalance,
         message: 'فرق ${AdminFormat.money(summary.ledgerBalance.abs())} بين المدين والدائن',
         icon: Icons.balance_outlined,
         tone: IconTone.danger,
@@ -738,12 +743,13 @@ class _QuickTools extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Column(
       children: [
         _row(
           icon: Icons.list_alt_rounded,
           tone: IconTone.brand,
-          title: AdminStrings.orders,
+          title: l10n.adminOrders,
           subtitle: 'تصفية بالحالة، تعيين شاحنة وسائق، وتغيير حالة الرحلة',
           onTap: onOpenOrders,
         ),
@@ -751,7 +757,7 @@ class _QuickTools extends StatelessWidget {
         _row(
           icon: Icons.local_shipping_outlined,
           tone: IconTone.info,
-          title: AdminStrings.fleet,
+          title: l10n.adminFleet,
           subtitle: 'الشاحنات والسائقون وفئات الشاحنات بأسعارها',
           onTap: onOpenFleet,
         ),
@@ -759,7 +765,7 @@ class _QuickTools extends StatelessWidget {
         _row(
           icon: Icons.business_outlined,
           tone: IconTone.success,
-          title: AdminStrings.customers,
+          title: l10n.adminCustomers,
           subtitle: 'حدود الائتمان والمستحقات وتجاوزاتها',
           onTap: onOpenCustomers,
         ),
@@ -767,7 +773,7 @@ class _QuickTools extends StatelessWidget {
         _row(
           icon: Icons.payments_outlined,
           tone: IconTone.warning,
-          title: AdminStrings.money,
+          title: l10n.adminMoney,
           subtitle: 'تحصيلات COD، النقص، والتسوية',
           onTap: onOpenMoney,
         ),
