@@ -10,6 +10,7 @@ import '../../cod/view/cod_page.dart';
 import '../../driver/view/driver_trips_page.dart';
 import '../../client/view/client_home_page.dart';
 import '../../client/view/client_tracking_tab.dart';
+import 'client_tab_bar.dart';
 import '../../orders/view/orders_page.dart';
 import '../../profile/view/profile_page.dart';
 import '../../wallet/view/wallet_page.dart';
@@ -35,6 +36,25 @@ class _HomeShellState extends State<HomeShell> {
     if (role == UserRole.platformAdmin) return const AdminSurface();
     final tabs = NavigationPolicy.tabsFor(role);
     final safeIndex = _index.clamp(0, tabs.length - 1);
+    // العميل له شريط كحلي بكبسولة برتقالية (هوية زد كارجو)، والباقي على الشريط القياسي.
+    if (role == UserRole.client) {
+      return Scaffold(
+        body: IndexedStack(
+          index: safeIndex,
+          children: tabs.map(_pageFor).toList(growable: false),
+        ),
+        bottomNavigationBar: ClientTabBar(
+          index: safeIndex,
+          onSelected: (i) => setState(() => _index = i),
+          items: const [
+            (icon: Icons.home_outlined, activeIcon: Icons.home_rounded, label: 'الرئيسية'),
+            (icon: Icons.list_alt_outlined, activeIcon: Icons.list_alt_rounded, label: 'الطلبات'),
+            (icon: Icons.map_outlined, activeIcon: Icons.map_rounded, label: 'تتبع الشحنة'),
+            (icon: Icons.person_outline, activeIcon: Icons.person_rounded, label: 'حسابي'),
+          ],
+        ),
+      );
+    }
     return Scaffold(
       body: IndexedStack(
         index: safeIndex,

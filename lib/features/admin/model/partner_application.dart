@@ -42,3 +42,51 @@ class PartnerApplication {
         createdAt: DateTime.tryParse('${json['created_at']}'),
       );
 }
+
+/// وثيقة مرفوعة مع طلب الشراكة.
+class PartnerDocument {
+  const PartnerDocument({
+    required this.id,
+    required this.status,
+    this.docType,
+    this.fileName,
+    this.mimeType,
+    this.sizeBytes,
+  });
+
+  final String id;
+  final String status;
+  final String? docType;
+  final String? fileName;
+  final String? mimeType;
+  final int? sizeBytes;
+
+  bool get isImage => (mimeType ?? '').startsWith('image/');
+
+  static PartnerDocument fromJson(Map<String, dynamic> json) => PartnerDocument(
+        id: '${json['id']}',
+        status: '${json['status'] ?? ''}',
+        docType: json['doc_type'] as String?,
+        fileName: json['file_name'] as String?,
+        mimeType: json['mime_type'] as String?,
+        sizeBytes: (json['size_bytes'] as num?)?.toInt(),
+      );
+}
+
+/// الطلب كامل كما يراه الأدمن: البيانات + الوثائق.
+class PartnerApplicationDetails {
+  const PartnerApplicationDetails({required this.application, required this.documents});
+
+  final PartnerApplication application;
+  final List<PartnerDocument> documents;
+
+  static PartnerApplicationDetails fromJson(Map<String, dynamic> json) {
+    final app = Map<String, dynamic>.from(json['application'] as Map);
+    return PartnerApplicationDetails(
+      application: PartnerApplication.fromJson(app),
+      documents: (json['documents'] as List? ?? const [])
+          .map((d) => PartnerDocument.fromJson(Map<String, dynamic>.from(d as Map)))
+          .toList(growable: false),
+    );
+  }
+}

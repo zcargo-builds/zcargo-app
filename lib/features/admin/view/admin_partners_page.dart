@@ -7,6 +7,7 @@ import '../../../core/widgets/state_strip.dart';
 import '../cubit/admin_partners_cubit.dart';
 import '../data/admin_repository.dart';
 import '../model/partner_application.dart';
+import 'admin_partner_details_page.dart';
 import 'admin_reason_dialog.dart';
 
 /// طابور موافقة طلبات الشراكة (السواق): موافقة تفعّل الحساب، ورفض بحفظ السبب.
@@ -32,6 +33,20 @@ class _AdminPartnersView extends StatelessWidget {
     ('approved', 'مقبول'),
     ('rejected', 'مرفوض'),
   ];
+
+  Future<void> _openDetails(BuildContext context, PartnerApplication app) async {
+    final changed = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) => AdminPartnerDetailsPage(
+          repository: context.read<AdminPartnersCubit>().repository,
+          applicationId: app.id,
+        ),
+      ),
+    );
+    if (changed == true && context.mounted) {
+      await context.read<AdminPartnersCubit>().load();
+    }
+  }
 
   Future<void> _reject(BuildContext context, PartnerApplication app) async {
     final reason = await askAdminReason(
@@ -110,6 +125,7 @@ class _AdminPartnersView extends StatelessWidget {
                         child: _ApplicationCard(
                           app: app,
                           busy: state.busyId == app.id,
+                          onDetails: () => _openDetails(context, app),
                           onApprove: app.isPending
                               ? () => context.read<AdminPartnersCubit>().approve(app)
                               : null,
@@ -126,10 +142,11 @@ class _AdminPartnersView extends StatelessWidget {
 }
 
 class _ApplicationCard extends StatelessWidget {
-  const _ApplicationCard({required this.app, required this.busy, this.onApprove, this.onReject});
+  const _ApplicationCard({required this.app, required this.busy, this.onDetails, this.onApprove, this.onReject});
 
   final PartnerApplication app;
   final bool busy;
+  final VoidCallback? onDetails;
   final VoidCallback? onApprove;
   final VoidCallback? onReject;
 
@@ -175,8 +192,17 @@ class _ApplicationCard extends StatelessWidget {
             const SizedBox(height: Tokens.s2),
             Text('سبب الرفض: ${app.rejectReason}', style: Tokens.caption.copyWith(color: Tokens.danger)),
           ],
+          const SizedBox(height: Tokens.s3),
+          SizedBox(
+            height: 44,
+            child: OutlinedButton.icon(
+              onPressed: busy ? null : onDetails,
+              icon: const Icon(Icons.description_outlined, size: 18),
+              label: const Text('كل التفاصيل والوثائق'),
+            ),
+          ),
           if (app.isPending) ...[
-            const SizedBox(height: Tokens.s3),
+            const SizedBox(height: Tokens.s2),
             Row(
               children: [
                 Expanded(

@@ -81,6 +81,12 @@ abstract class AdminRepository {
   /// طلبات الشراكة (السواق) في طابور المراجعة.
   Future<Result<List<PartnerApplication>>> partnerApplications({String status = 'pending'});
 
+  /// الطلب كامل: البيانات + الوثائق المرفوعة.
+  Future<Result<PartnerApplicationDetails>> partnerApplicationDetails(String applicationId);
+
+  /// رابط موقّع لعرض وثيقة طلب شراكة (للأدمن).
+  Future<Result<String>> partnerDocumentUrl(String fileId);
+
   /// الموافقة على طلب شريك: الحساب يتفعّل ويُنشأ له صف سائق.
   Future<Result<void>> approvePartner(String applicationId);
 
@@ -344,6 +350,24 @@ class ApiAdminRepository implements AdminRepository {
     return result.fold(
       (json) => Success(asList(json, ['applications']).map(PartnerApplication.fromJson).toList(growable: false)),
       (error) => Err<List<PartnerApplication>>(error),
+    );
+  }
+
+  @override
+  Future<Result<PartnerApplicationDetails>> partnerApplicationDetails(String applicationId) async {
+    final result = await _api.getJson('${AdminEndpoints.partnerApplications}/$applicationId');
+    return result.fold(
+      (json) => Success(PartnerApplicationDetails.fromJson(json)),
+      (error) => Err<PartnerApplicationDetails>(error),
+    );
+  }
+
+  @override
+  Future<Result<String>> partnerDocumentUrl(String fileId) async {
+    final result = await _api.getJson('/v1/uploads/$fileId/url');
+    return result.fold(
+      (json) => Success('${json['url']}'),
+      (error) => Err<String>(error),
     );
   }
 

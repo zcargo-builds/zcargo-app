@@ -7,11 +7,12 @@ import 'api_client.dart';
 import 'api_exception.dart';
 
 /// أنواع الملفات المدعومة في الـAPI.
-enum UploadKind { driverDocument, truckDocument, pickupPhoto, pickupVideo }
+enum UploadKind { driverDocument, truckDocument, partnerDocument, pickupPhoto, pickupVideo }
 
 const _kindNames = {
   UploadKind.driverDocument: 'driver_document',
   UploadKind.truckDocument: 'truck_document',
+  UploadKind.partnerDocument: 'partner_document',
   UploadKind.pickupPhoto: 'pickup_photo',
   UploadKind.pickupVideo: 'pickup_video',
 };
@@ -169,6 +170,14 @@ class UploadsApi {
 }
 
 /// نوع المستند العربي ↔ رمز الـAPI.
+/// وثائق طلب الشراكة: ما يُطلب من الشريك قبل الموافقة.
+const partnerDocTypes = <String, String>{
+  'license': 'رخصة القيادة',
+  'national_id': 'البطاقة الوطنية',
+  'registration': 'رخصة/ملكية المركبة',
+  'vehicle_photo': 'صور المركبة',
+};
+
 const driverDocTypes = <String, String>{
   'license': 'رخصة القيادة',
   'registration': 'رخصة السيارة',

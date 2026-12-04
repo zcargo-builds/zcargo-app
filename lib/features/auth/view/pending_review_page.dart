@@ -5,6 +5,7 @@ import '../../../core/auth/session_cubit.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/icon_tile.dart';
 import '../../../core/widgets/state_strip.dart';
+import '../../client/view/partner_documents_page.dart';
 
 /// حساب الشريك قبل قرار الأدمن: مفيش وصول للتطبيق، ومفيش رفض صامت.
 class PendingReviewPage extends StatelessWidget {
@@ -39,6 +40,17 @@ class PendingReviewPage extends StatelessWidget {
                 tone: IconTone.neutral,
               ),
               const Spacer(),
+              SizedBox(
+                height: 52,
+                child: FilledButton.icon(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => const PartnerDocumentsPage()),
+                  ),
+                  icon: const Icon(Icons.upload_file_outlined, size: 20),
+                  label: const Text('ارفع وثائق الطلب'),
+                ),
+              ),
+              const SizedBox(height: Tokens.s2),
               OutlinedButton(
                 onPressed: () => context.read<SessionCubit>().recheckRegistration(),
                 child: const Text('تحديث الحالة'),

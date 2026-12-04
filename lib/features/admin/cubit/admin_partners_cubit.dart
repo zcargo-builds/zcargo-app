@@ -33,6 +33,8 @@ class AdminPartnersCubit extends Cubit<AdminPartnersState> {
 
   final AdminRepository _repo;
 
+  AdminRepository get repository => _repo;
+
   Future<void> load({String? status}) async {
     final next = status ?? state.status;
     emit(AdminPartnersState(loading: true, status: next, applications: state.applications));

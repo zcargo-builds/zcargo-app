@@ -359,6 +359,21 @@ class DemoAdminRepository implements AdminRepository {
   }
 
   @override
+  Future<Result<PartnerApplicationDetails>> partnerApplicationDetails(String applicationId) async {
+    await _wait();
+    return Success(PartnerApplicationDetails(
+      application: AdminDemoData.partnerApplications().first,
+      documents: const <PartnerDocument>[],
+    ));
+  }
+
+  @override
+  Future<Result<String>> partnerDocumentUrl(String fileId) async {
+    await _wait();
+    return const Success('https://example.invalid/doc');
+  }
+
+  @override
   Future<Result<void>> approvePartner(String applicationId) async {
     await _wait();
     return const Success(null);
