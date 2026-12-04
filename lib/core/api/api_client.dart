@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 
 import '../result/result.dart';
@@ -63,6 +65,29 @@ class ApiClient {
     String? idempotencyKey,
   }) =>
       _send(() => _dio.put<dynamic>(path, data: body, options: _options(idempotencyKey)));
+
+  /// بايتات خام (صور/ملفات) من نفس أصل الـAPI — تمر بنفس التوكين وإعادة المحاولة.
+  Future<Result<Uint8List>> getBytes(String path) async {
+    final token = await _tokenProvider();
+    if (token != null && token.isNotEmpty) {
+      _dio.options.headers['Authorization'] = 'Bearer $token';
+    } else {
+      _dio.options.headers.remove('Authorization');
+    }
+    try {
+      final res = await _dio.get<List<int>>(
+        path,
+        options: Options(responseType: ResponseType.bytes),
+      );
+      final data = res.data;
+      if (data == null) return Err(ApiException.network('empty_body'));
+      return Success(Uint8List.fromList(data));
+    } on DioException catch (e) {
+      final status = e.response?.statusCode;
+      if (status == null) return Err(ApiException.network(e.message ?? 'network_unavailable'));
+      return Err(ApiException.fromBody(e.response?.data, status));
+    }
+  }
 
   Future<Result<Map<String, dynamic>>> deleteJson(String path) =>
       _send(() => _dio.delete<dynamic>(path));

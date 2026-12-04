@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
 import '../../../core/api/api_exception.dart';
@@ -30,6 +32,7 @@ class _AdminPartnerDetailsPageState extends State<AdminPartnerDetailsPage> {
 
   PartnerApplicationDetails? _details;
   final Map<String, String> _urls = <String, String>{};
+  final Map<String, Uint8List> _images = <String, Uint8List>{};
   ApiException? _error;
   bool _loading = true;
   bool _busy = false;
@@ -69,6 +72,11 @@ class _AdminPartnerDetailsPageState extends State<AdminPartnerDetailsPage> {
       final url = await widget.repository.partnerDocumentUrl(doc.id);
       final value = url.valueOrNull;
       if (value != null && mounted) setState(() => _urls[doc.id] = value);
+      if (doc.isImage) {
+        final bytes = await widget.repository.partnerDocumentBytes(doc.id);
+        final data = bytes.valueOrNull;
+        if (data != null && mounted) setState(() => _images[doc.id] = data);
+      }
     }
   }
 
@@ -240,11 +248,13 @@ class _AdminPartnerDetailsPageState extends State<AdminPartnerDetailsPage> {
             ],
           ),
           const SizedBox(height: Tokens.s2),
-          if (url != null && doc.isImage)
-            ClipRRect(
-              borderRadius: BorderRadius.circular(Tokens.rMd),
-              child: Image.network(url, height: 220, fit: BoxFit.contain),
-            )
+          if (doc.isImage)
+            _images[doc.id] != null
+                ? ClipRRect(
+                    borderRadius: BorderRadius.circular(Tokens.rMd),
+                    child: Image.memory(_images[doc.id]!, height: 240, fit: BoxFit.contain),
+                  )
+                : Text('جاري تجهيز الصورة…', style: Tokens.caption.copyWith(color: Tokens.inkSoft))
           else if (url != null)
             Text('PDF مرفوع — افتحه من رابط موقّع على الخادم.',
                 style: Tokens.caption.copyWith(color: Tokens.inkSoft))

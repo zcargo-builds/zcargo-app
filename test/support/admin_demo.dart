@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:zcargo_app/core/api/api_exception.dart';
 import 'package:zcargo_app/core/result/result.dart';
 import 'package:zcargo_app/features/admin/data/admin_repository.dart';
@@ -371,6 +373,12 @@ class DemoAdminRepository implements AdminRepository {
   Future<Result<String>> partnerDocumentUrl(String fileId) async {
     await _wait();
     return const Success('https://example.invalid/doc');
+  }
+
+  @override
+  Future<Result<Uint8List>> partnerDocumentBytes(String fileId) async {
+    await _wait();
+    return Success(Uint8List(0));
   }
 
   @override

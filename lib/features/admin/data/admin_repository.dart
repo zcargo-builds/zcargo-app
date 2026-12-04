@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../../../core/api/api_client.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/api/json_util.dart';
@@ -86,6 +88,9 @@ abstract class AdminRepository {
 
   /// رابط موقّع لعرض وثيقة طلب شراكة (للأدمن).
   Future<Result<String>> partnerDocumentUrl(String fileId);
+
+  /// بايتات وثيقة الشريك لعرضها داخل الصفحة (الويب مايرسمش رابط R2 موقّع بسبب CORS).
+  Future<Result<Uint8List>> partnerDocumentBytes(String fileId);
 
   /// الموافقة على طلب شريك: الحساب يتفعّل ويُنشأ له صف سائق.
   Future<Result<void>> approvePartner(String applicationId);
@@ -361,6 +366,11 @@ class ApiAdminRepository implements AdminRepository {
       (error) => Err<PartnerApplicationDetails>(error),
     );
   }
+
+  @override
+  @override
+  Future<Result<Uint8List>> partnerDocumentBytes(String fileId) =>
+      _api.getBytes('/v1/uploads/$fileId/content');
 
   @override
   Future<Result<String>> partnerDocumentUrl(String fileId) async {
