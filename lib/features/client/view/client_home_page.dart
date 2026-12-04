@@ -93,10 +93,17 @@ class _Header extends StatelessWidget {
               child: Container(
                 height: 164,
                 decoration: const BoxDecoration(
+                  color: zNavy,
+                  image: DecorationImage(
+                    image: AssetImage('assets/images/hero_terminal.jpg'),
+                    fit: BoxFit.cover,
+                  ),
+                ),
+                foregroundDecoration: BoxDecoration(
                   gradient: LinearGradient(
-                    begin: Alignment.topRight,
-                    end: Alignment.bottomLeft,
-                    colors: [zNavySoft, zNavy],
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [zNavy.withValues(alpha: 0.55), zNavy.withValues(alpha: 0.85)],
                   ),
                 ),
               ),

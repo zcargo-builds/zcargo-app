@@ -6,6 +6,37 @@ import '../theme/tokens.dart';
 const Color zNavy = Color(0xFF0E1B2C);
 const Color zNavySoft = Color(0xFF1B2E47);
 
+/// صور الهيدر: كل شاشة بصورة مختلفة من صور البراند، وفوقها تدرّج كحلي لقراءة العنوان.
+class BrandPhotos {
+  static const List<String> all = <String>[
+    'assets/images/hero_terminal.jpg',
+    'assets/images/suez_canal.jpg',
+    'assets/images/reach_stacker.jpg',
+    'assets/images/terminal_bay.jpg',
+    'assets/images/distribution_center.jpg',
+    'assets/photos/routes/route_desert_highway.jpg',
+    'assets/photos/routes/route_dawn_road.jpg',
+  ];
+
+  static const Map<String, int> _byTitle = <String, int>{
+    'الطلبات': 0,
+    'تتبع الشحنة': 5,
+    'حسابي': 4,
+    'لوحة العمليات': 2,
+    'رحلاتي': 6,
+    'الدعم': 3,
+    'طلبات الشراكة': 1,
+    'أسعار الشحن': 4,
+  };
+
+  static String forTitle(String title) {
+    final i =
+        _byTitle[title] ??
+        (title.codeUnits.fold<int>(0, (a, b) => a + b) % all.length);
+    return all[i];
+  }
+}
+
 /// هيدر كحلي منحني موحّد لكل الشاشات: تبويبات العميل ولوحات الإدارة.
 class BrandHeader extends StatelessWidget {
   const BrandHeader({
@@ -14,6 +45,8 @@ class BrandHeader extends StatelessWidget {
     this.subtitle,
     this.subtitleWidget,
     this.action,
+    this.showBack = false,
+    this.photo,
     this.height = 128,
   });
 
@@ -21,6 +54,10 @@ class BrandHeader extends StatelessWidget {
   final String? subtitle;
   final Widget? subtitleWidget;
   final Widget? action;
+  final bool showBack;
+
+  /// صورة خلفية؛ لو فاضية تتختار صورة من مكتبة البراند حسب العنوان.
+  final String? photo;
   final double height;
 
   @override
@@ -30,40 +67,83 @@ class BrandHeader extends StatelessWidget {
       clipper: _HeaderClipper(),
       child: Container(
         height: height + top,
-        padding: EdgeInsets.fromLTRB(Tokens.s4, top + Tokens.s3, Tokens.s4, Tokens.s4),
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topRight,
-            end: Alignment.bottomLeft,
-            colors: [zNavySoft, zNavy],
+        decoration: BoxDecoration(
+          color: zNavy,
+          image: DecorationImage(
+            image: AssetImage(photo ?? BrandPhotos.forTitle(title)),
+            fit: BoxFit.cover,
+            alignment: Alignment.center,
           ),
         ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
+        child: Stack(
           children: [
-            Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      zNavy.withValues(alpha: 0.62),
+                      zNavy.withValues(alpha: 0.88),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                Tokens.s4,
+                top + Tokens.s3,
+                Tokens.s4,
+                Tokens.s4,
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Text(title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Tokens.h1.copyWith(color: Colors.white, fontWeight: FontWeight.w800)),
-                  if (subtitleWidget != null) ...[
-                    const SizedBox(height: 2),
-                    subtitleWidget!,
-                  ] else if (subtitle != null) ...[
-                    const SizedBox(height: 2),
-                    Text(subtitle!,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Tokens.caption.copyWith(color: const Color(0xFFB9C7DA))),
+                  if (showBack) ...[
+                    GlassIconAction(
+                      icon: Icons.arrow_forward_rounded,
+                      tooltip: 'رجوع',
+                      onTap: () => Navigator.of(context).maybePop(),
+                    ),
+                    const SizedBox(width: Tokens.s3),
                   ],
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Tokens.h1.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        if (subtitleWidget != null) ...[
+                          const SizedBox(height: 2),
+                          subtitleWidget!,
+                        ] else if (subtitle != null) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            subtitle!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Tokens.caption.copyWith(
+                              color: const Color(0xFFB9C7DA),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  if (action != null) action!,
                 ],
               ),
             ),
-            if (action != null) action!,
           ],
         ),
       ),
@@ -73,7 +153,12 @@ class BrandHeader extends StatelessWidget {
 
 /// زر زجاجي دائري على الهيدر الكحلي.
 class GlassIconAction extends StatelessWidget {
-  const GlassIconAction({super.key, required this.icon, required this.tooltip, required this.onTap});
+  const GlassIconAction({
+    super.key,
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+  });
 
   final IconData icon;
   final String tooltip;
@@ -105,7 +190,12 @@ class _HeaderClipper extends CustomClipper<Path> {
   Path getClip(Size size) {
     final path = Path()
       ..lineTo(0, size.height - 22)
-      ..quadraticBezierTo(size.width / 2, size.height + 18, size.width, size.height - 22)
+      ..quadraticBezierTo(
+        size.width / 2,
+        size.height + 18,
+        size.width,
+        size.height - 22,
+      )
       ..lineTo(size.width, 0)
       ..close();
     return path;
@@ -136,7 +226,12 @@ class BrandScaffold extends StatelessWidget {
       backgroundColor: Tokens.surfaceMuted,
       body: Column(
         children: [
-          BrandHeader(title: title, subtitle: subtitle, action: action),
+          BrandHeader(
+            title: title,
+            subtitle: subtitle,
+            action: action,
+            showBack: Navigator.of(context).canPop(),
+          ),
           Expanded(child: body),
         ],
       ),
