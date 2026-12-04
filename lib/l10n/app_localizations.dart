@@ -607,6 +607,162 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'التفاصيل'**
   String get details;
+
+  /// No description provided for @statusDraft.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسودة'**
+  String get statusDraft;
+
+  /// No description provided for @statusQuoted.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم التسعير'**
+  String get statusQuoted;
+
+  /// No description provided for @statusConfirmed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مؤكد'**
+  String get statusConfirmed;
+
+  /// No description provided for @statusScheduled.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجدولة'**
+  String get statusScheduled;
+
+  /// No description provided for @statusAssigned.
+  ///
+  /// In ar, this message translates to:
+  /// **'مُعيّن لشاحنة'**
+  String get statusAssigned;
+
+  /// No description provided for @statusInProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد التنفيذ'**
+  String get statusInProgress;
+
+  /// No description provided for @statusDriverEnRoute.
+  ///
+  /// In ar, this message translates to:
+  /// **'السائق في الطريق للاستلام'**
+  String get statusDriverEnRoute;
+
+  /// No description provided for @statusAtPickup.
+  ///
+  /// In ar, this message translates to:
+  /// **'عند نقطة الاستلام'**
+  String get statusAtPickup;
+
+  /// No description provided for @statusLoaded.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم التحميل'**
+  String get statusLoaded;
+
+  /// No description provided for @statusInTransit.
+  ///
+  /// In ar, this message translates to:
+  /// **'في الطريق'**
+  String get statusInTransit;
+
+  /// No description provided for @statusAtDropoff.
+  ///
+  /// In ar, this message translates to:
+  /// **'عند نقطة التسليم'**
+  String get statusAtDropoff;
+
+  /// No description provided for @statusDelivered.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم التسليم'**
+  String get statusDelivered;
+
+  /// No description provided for @statusCompleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكتملة'**
+  String get statusCompleted;
+
+  /// No description provided for @statusFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّرت'**
+  String get statusFailed;
+
+  /// No description provided for @statusClosed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مغلق'**
+  String get statusClosed;
+
+  /// No description provided for @statusCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملغي'**
+  String get statusCancelled;
+
+  /// No description provided for @statusPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار التحصيل'**
+  String get statusPending;
+
+  /// No description provided for @statusCollected.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم التحصيل'**
+  String get statusCollected;
+
+  /// No description provided for @statusSettled.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت التسوية'**
+  String get statusSettled;
+
+  /// No description provided for @statusShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقص في النقدية'**
+  String get statusShort;
+
+  /// No description provided for @statusRefused.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرفوض'**
+  String get statusRefused;
+
+  /// No description provided for @statusReturned.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرتجع'**
+  String get statusReturned;
+
+  /// No description provided for @statusUnknown.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير معروف'**
+  String get statusUnknown;
+
+  /// No description provided for @ticketOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفتوحة'**
+  String get ticketOpen;
+
+  /// No description provided for @ticketAnswered.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الرد'**
+  String get ticketAnswered;
+
+  /// No description provided for @ticketClosed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقفولة'**
+  String get ticketClosed;
 }
 
 class _AppLocalizationsDelegate

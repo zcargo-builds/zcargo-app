@@ -107,7 +107,7 @@ class _OrderDetailView extends StatelessWidget {
                                   children: [
                                     _BackButton(onBack: () => Navigator.of(context).maybePop()),
                                     const Spacer(),
-                                    _GlassPill(text: statusLabelAr(order.status)),
+                                    _GlassPill(text: statusLabelOf(context, order.status)),
                                   ],
                                 ),
                                 const Spacer(),

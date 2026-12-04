@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/l10n/status_labels.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/icon_tile.dart';
@@ -138,7 +139,7 @@ class _SupportView extends StatelessWidget {
                                           [
                                             if (t.requesterName != null) t.requesterName!,
                                             if (t.companyName != null) t.companyName!,
-                                            t.statusLabelAr,
+                                            ticketStatusLabelOf(context, t.status),
                                           ].join(' · '),
                                           style: Tokens.caption.copyWith(color: Tokens.inkSoft),
                                           overflow: TextOverflow.ellipsis,
@@ -190,7 +191,7 @@ class _TicketSheet extends StatelessWidget {
               [
                 if (ticket.requesterName != null) ticket.requesterName!,
                 if (ticket.companyName != null) ticket.companyName!,
-                ticket.statusLabelAr,
+                ticketStatusLabelOf(context, ticket.status),
               ].join(' · '),
               style: Tokens.caption.copyWith(color: Tokens.inkSoft),
             ),

@@ -167,7 +167,7 @@ class _TrackingViewState extends State<_TrackingView> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  tracking == null ? l10n.tracking : statusLabelAr(tracking.status),
+                                  tracking == null ? l10n.tracking : statusLabel(l10n, tracking.status),
                                   style: Tokens.h1,
                                 ),
                                 const SizedBox(height: 2),

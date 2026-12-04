@@ -16,7 +16,7 @@ class StatusBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(Tokens.rPill)),
       child: Text(
-        statusLabelAr(status),
+        statusLabelOf(context, status),
         style: Tokens.caption.copyWith(color: fg, fontWeight: FontWeight.w700, fontSize: 11.5),
       ),
     );

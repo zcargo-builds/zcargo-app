@@ -263,4 +263,82 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get details => 'التفاصيل';
+
+  @override
+  String get statusDraft => 'مسودة';
+
+  @override
+  String get statusQuoted => 'تم التسعير';
+
+  @override
+  String get statusConfirmed => 'مؤكد';
+
+  @override
+  String get statusScheduled => 'مجدولة';
+
+  @override
+  String get statusAssigned => 'مُعيّن لشاحنة';
+
+  @override
+  String get statusInProgress => 'قيد التنفيذ';
+
+  @override
+  String get statusDriverEnRoute => 'السائق في الطريق للاستلام';
+
+  @override
+  String get statusAtPickup => 'عند نقطة الاستلام';
+
+  @override
+  String get statusLoaded => 'تم التحميل';
+
+  @override
+  String get statusInTransit => 'في الطريق';
+
+  @override
+  String get statusAtDropoff => 'عند نقطة التسليم';
+
+  @override
+  String get statusDelivered => 'تم التسليم';
+
+  @override
+  String get statusCompleted => 'مكتملة';
+
+  @override
+  String get statusFailed => 'تعذّرت';
+
+  @override
+  String get statusClosed => 'مغلق';
+
+  @override
+  String get statusCancelled => 'ملغي';
+
+  @override
+  String get statusPending => 'بانتظار التحصيل';
+
+  @override
+  String get statusCollected => 'تم التحصيل';
+
+  @override
+  String get statusSettled => 'تمت التسوية';
+
+  @override
+  String get statusShort => 'نقص في النقدية';
+
+  @override
+  String get statusRefused => 'مرفوض';
+
+  @override
+  String get statusReturned => 'مرتجع';
+
+  @override
+  String get statusUnknown => 'غير معروف';
+
+  @override
+  String get ticketOpen => 'مفتوحة';
+
+  @override
+  String get ticketAnswered => 'تم الرد';
+
+  @override
+  String get ticketClosed => 'مقفولة';
 }

@@ -22,13 +22,6 @@ class AdminTicket {
 
   bool get isOpen => status == 'open';
 
-  String get statusLabelAr => switch (status) {
-        'open' => 'مفتوحة',
-        'answered' => 'تم الرد',
-        'closed' => 'مقفولة',
-        _ => status,
-      };
-
   factory AdminTicket.fromJson(Map<String, dynamic> json) => AdminTicket(
         id: '${json['id'] ?? ''}',
         subject: '${json['subject'] ?? ''}',

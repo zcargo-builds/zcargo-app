@@ -264,4 +264,82 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get details => 'Details';
+
+  @override
+  String get statusDraft => 'Draft';
+
+  @override
+  String get statusQuoted => 'Quoted';
+
+  @override
+  String get statusConfirmed => 'Confirmed';
+
+  @override
+  String get statusScheduled => 'Scheduled';
+
+  @override
+  String get statusAssigned => 'Assigned to truck';
+
+  @override
+  String get statusInProgress => 'In progress';
+
+  @override
+  String get statusDriverEnRoute => 'Driver en route to pickup';
+
+  @override
+  String get statusAtPickup => 'At pickup';
+
+  @override
+  String get statusLoaded => 'Loaded';
+
+  @override
+  String get statusInTransit => 'In transit';
+
+  @override
+  String get statusAtDropoff => 'At drop-off';
+
+  @override
+  String get statusDelivered => 'Delivered';
+
+  @override
+  String get statusCompleted => 'Completed';
+
+  @override
+  String get statusFailed => 'Failed';
+
+  @override
+  String get statusClosed => 'Closed';
+
+  @override
+  String get statusCancelled => 'Cancelled';
+
+  @override
+  String get statusPending => 'Awaiting collection';
+
+  @override
+  String get statusCollected => 'Collected';
+
+  @override
+  String get statusSettled => 'Settled';
+
+  @override
+  String get statusShort => 'Cash shortfall';
+
+  @override
+  String get statusRefused => 'Refused';
+
+  @override
+  String get statusReturned => 'Returned';
+
+  @override
+  String get statusUnknown => 'Unknown';
+
+  @override
+  String get ticketOpen => 'Open';
+
+  @override
+  String get ticketAnswered => 'Answered';
+
+  @override
+  String get ticketClosed => 'Closed';
 }
