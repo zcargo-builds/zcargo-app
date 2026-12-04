@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/l10n/status_labels.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/brand_header.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/icon_tile.dart';
 import '../../../core/widgets/state_strip.dart';
@@ -54,13 +55,9 @@ class _SupportView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Tokens.canvas,
-      appBar: AppBar(
-        backgroundColor: Tokens.canvas,
-        title: const Text('الدعم'),
-        centerTitle: false,
-      ),
+    return BrandScaffold(
+      title: 'الدعم',
+      subtitle: 'تذاكر العملاء والسواقين',
       body: BlocBuilder<AdminSupportCubit, AdminSupportState>(
         builder: (context, state) {
           if (state.loading && state.tickets.isEmpty) {

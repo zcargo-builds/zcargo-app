@@ -3,13 +3,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/di/locator.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/brand_header.dart';
 import '../../../core/widgets/chip_row.dart';
 import '../../../core/widgets/icon_tile.dart';
-import '../../../core/widgets/image_slot.dart';
 import '../../../core/widgets/stat_strip.dart';
 import '../../../core/widgets/state_strip.dart';
 import '../cubit/driver_trips_cubit.dart';
-import '../model/driver_photos.dart';
 import '../model/driver_trip.dart';
 import 'driver_gate.dart';
 import 'driver_trip_detail_page.dart';
@@ -121,48 +120,33 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
+    return Column(
       children: [
-        ZcImageSlot(
-          image: DriverPhotos.highway,
-          height: 210,
-          radius: 0,
+        BrandHeader(
+          title: 'رحلاتي',
+          subtitle: state.activeCount == 0
+              ? 'لا توجد رحلات جارية الآن'
+              : '${state.activeCount} رحلة جارية من ${state.trips.length}',
+        ),
+        Transform.translate(
+          offset: const Offset(0, -22),
           child: Padding(
-            padding: const EdgeInsets.only(bottom: 44),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('رحلاتي', style: Tokens.display.copyWith(color: Colors.white)),
-                const SizedBox(height: 2),
-                Text(
-                  state.activeCount == 0
-                      ? 'لا توجد رحلات جارية الآن'
-                      : '${state.activeCount} رحلة جارية من ${state.trips.length}',
-                  style: Tokens.body.copyWith(color: Colors.white70),
-                ),
-              ],
+            padding: const EdgeInsets.symmetric(horizontal: Tokens.s4),
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: Tokens.s4, horizontal: Tokens.s2),
+              decoration: BoxDecoration(
+                color: Tokens.surface,
+                borderRadius: BorderRadius.circular(Tokens.rLg),
+                boxShadow: Tokens.shadowLifted,
+              ),
+              child: ZcStatStrip(stats: [
+                ZcStat(value: '${state.activeCount}', label: 'جارية', icon: Icons.local_shipping_outlined),
+                ZcStat(value: '${state.doneCount}', label: 'مسلَّمة', icon: Icons.check_circle_outline),
+                ZcStat(value: fmtMoney(state.codPending), label: 'تحصيل متوقع', icon: Icons.payments_outlined),
+              ]),
             ),
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.only(top: 172, left: Tokens.s4, right: Tokens.s4),
-          child: Container(
-            padding: const EdgeInsets.symmetric(vertical: Tokens.s4, horizontal: Tokens.s2),
-            decoration: BoxDecoration(
-              color: Tokens.surface,
-              borderRadius: BorderRadius.circular(Tokens.rLg),
-              boxShadow: Tokens.shadowLifted,
-            ),
-            child: ZcStatStrip(stats: [
-              ZcStat(value: '${state.activeCount}', label: 'جارية', icon: Icons.local_shipping_outlined),
-              ZcStat(value: '${state.doneCount}', label: 'مسلَّمة', icon: Icons.check_circle_outline),
-              ZcStat(value: fmtMoney(state.codPending), label: 'تحصيل متوقع', icon: Icons.payments_outlined),
-            ]),
-          ),
-        ),
-        // يحجز ارتفاع البطاقة المتداخلة داخل الـStack.
-        const SizedBox(height: 262, width: double.infinity),
       ],
     );
   }

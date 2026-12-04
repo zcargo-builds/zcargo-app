@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/brand_header.dart';
 import '../../../core/widgets/icon_tile.dart';
 import '../../../core/widgets/state_strip.dart';
 import '../cubit/admin_partners_cubit.dart';
@@ -60,13 +61,9 @@ class _AdminPartnersView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Tokens.canvas,
-      appBar: AppBar(
-        backgroundColor: Tokens.canvas,
-        elevation: 0,
-        title: Text('طلبات الشراكة', style: Tokens.h2),
-      ),
+    return BrandScaffold(
+      title: 'طلبات الشراكة',
+      subtitle: 'مراجعة طلبات الشراكة والتفعيل',
       body: BlocBuilder<AdminPartnersCubit, AdminPartnersState>(
         builder: (context, state) {
           return RefreshIndicator(

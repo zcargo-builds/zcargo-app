@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/brand_header.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../cubit/admin_pricing_cubit.dart';
 import '../data/admin_repository.dart';
@@ -88,9 +89,9 @@ class _PricingViewState extends State<_PricingView> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Tokens.surfaceMuted,
-      appBar: AppBar(title: const Text('أسعار الشحن'), backgroundColor: Tokens.surface),
+    return BrandScaffold(
+      title: 'أسعار الشحن',
+      subtitle: 'التسعير لكل شركة',
       body: BlocConsumer<AdminPricingCubit, AdminPricingState>(
         listener: (context, state) {
           if (state.savedAt != null && !state.saving) {

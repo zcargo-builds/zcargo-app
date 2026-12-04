@@ -114,3 +114,32 @@ class _HeaderClipper extends CustomClipper<Path> {
   @override
   bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
 }
+
+/// صفحة كاملة بهيدر البراند الكحلي: نفس لغة تبويبات العميل على الشاشات الداخلية.
+class BrandScaffold extends StatelessWidget {
+  const BrandScaffold({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.action,
+    required this.body,
+  });
+
+  final String title;
+  final String? subtitle;
+  final Widget? action;
+  final Widget body;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Tokens.surfaceMuted,
+      body: Column(
+        children: [
+          BrandHeader(title: title, subtitle: subtitle, action: action),
+          Expanded(child: body),
+        ],
+      ),
+    );
+  }
+}

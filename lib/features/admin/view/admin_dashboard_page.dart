@@ -18,6 +18,117 @@ import 'admin_pricing_page.dart';
 import 'admin_support_page.dart';
 import 'admin_strings.dart';
 
+/// أول ما تبدأ شركة جديدة: ترحيب وخطوات بدل لوحة أصفار.
+class _FirstRunCard extends StatelessWidget {
+  const _FirstRunCard({this.onOpenOrders, this.onOpenCustomers, this.onOpenMoney});
+
+  final VoidCallback? onOpenOrders;
+  final VoidCallback? onOpenCustomers;
+  final VoidCallback? onOpenMoney;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(Tokens.s5),
+      decoration: BoxDecoration(
+        color: Tokens.surface,
+        borderRadius: BorderRadius.circular(Tokens.rXl),
+        border: Border.all(color: Tokens.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const ZcIconTile(icon: Icons.rocket_launch_outlined, tone: IconTone.brand),
+              const SizedBox(width: Tokens.s3),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('أهلاً بيك في زد كارجو', style: Tokens.h2),
+                    const SizedBox(height: 2),
+                    Text('شغلك لسه بدري. ثلاث خطوات وتلاقي اللوحة بتتحرك.',
+                        style: Tokens.caption.copyWith(color: Tokens.inkSoft)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: Tokens.s4),
+          _FirstRunStep(
+            n: '1',
+            title: 'أضف أول عميل',
+            subtitle: 'شركة أو عميل فردي، وحدد بيانات التواصل.',
+            onTap: onOpenCustomers,
+          ),
+          const SizedBox(height: Tokens.s2),
+          _FirstRunStep(
+            n: '2',
+            title: 'أنشئ أول طلب',
+            subtitle: 'نوع الشاحنة، المسار، والوزن. الطلب يظهر في قائمة الطلبات.',
+            onTap: onOpenOrders,
+          ),
+          const SizedBox(height: Tokens.s2),
+          _FirstRunStep(
+            n: '3',
+            title: 'راجع الأسعار',
+            subtitle: 'حدد سعر الكيلو والأرضية لكل شركة قبل أول تسعير.',
+            onTap: onOpenMoney,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FirstRunStep extends StatelessWidget {
+  const _FirstRunStep({required this.n, required this.title, required this.subtitle, this.onTap});
+
+  final String n;
+  final String title;
+  final String subtitle;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(Tokens.rMd),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: Tokens.s3, vertical: Tokens.s3),
+        decoration: BoxDecoration(
+          color: Tokens.surfaceMuted,
+          borderRadius: BorderRadius.circular(Tokens.rMd),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 26,
+              height: 26,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: Tokens.brandSoft, borderRadius: BorderRadius.circular(999)),
+              child: Text(n,
+                  style: Tokens.caption.copyWith(color: Tokens.brandDeep, fontWeight: FontWeight.w800)),
+            ),
+            const SizedBox(width: Tokens.s3),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: Tokens.body.copyWith(fontWeight: FontWeight.w700)),
+                  Text(subtitle, style: Tokens.caption.copyWith(color: Tokens.inkSoft)),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_left_rounded, color: Tokens.inkFaint),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// لوحة العمليات: إيراد اليوم، حجم الأسبوع، تعرّض النقدية، والاستثناءات.
 class AdminDashboardPage extends StatelessWidget {
   const AdminDashboardPage({
@@ -113,7 +224,22 @@ class _DashboardView extends StatelessWidget {
                               actionLabel: AdminStrings.refresh,
                               onAction: () => context.read<AdminDashboardCubit>().refresh(),
                             ),
-                          if (summary != null) ...[
+                          if (summary != null && summary.orders == 0 && summary.trips == 0) ...[
+                            _FirstRunCard(
+                              onOpenOrders: onOpenOrders,
+                              onOpenCustomers: onOpenCustomers,
+                              onOpenMoney: onOpenMoney,
+                            ),
+                            const SizedBox(height: Tokens.s5),
+                            const SectionHeader(title: AdminStrings.quickTools),
+                            _QuickTools(
+                              onOpenOrders: onOpenOrders,
+                              onOpenFleet: onOpenFleet,
+                              onOpenMoney: onOpenMoney,
+                              onOpenCustomers: onOpenCustomers,
+                            ),
+                            const SizedBox(height: Tokens.s6),
+                          ] else if (summary != null) ...[
                             _RevenueHero(summary: summary),
                             const SizedBox(height: Tokens.s4),
                             _TodayCard(summary: summary),
