@@ -1111,4 +1111,77 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminTruckClass => 'Class';
+
+  @override
+  String get sheetDeliveryProof => 'Proof of delivery';
+
+  @override
+  String get sheetReceiverName => 'Receiver name';
+
+  @override
+  String get sheetNoteOptional => 'Note (optional)';
+
+  @override
+  String get sheetOpeningCamera => 'Opening the camera...';
+
+  @override
+  String get sheetTakePhoto => 'Take a delivery photo';
+
+  @override
+  String get sheetPhotoTaken => 'Photo taken, tap to retake';
+
+  @override
+  String get sheetConfirmDelivery => 'Confirm delivery';
+
+  @override
+  String get sheetRoadIssue => 'Problem on the road';
+
+  @override
+  String get sheetDetailsOptional => 'Details (optional)';
+
+  @override
+  String get sheetSendOperator => 'Send to the operator';
+
+  @override
+  String get sheetTripFailed => 'Trip could not be completed';
+
+  @override
+  String get sheetPickReason =>
+      'Pick the reason. Closing is final and cannot be undone from the app.';
+
+  @override
+  String get sheetConfirmFailure => 'Confirm failure';
+
+  @override
+  String get sheetCashCollection => 'Cash collection';
+
+  @override
+  String get sheetAmountDue => 'Amount to collect';
+
+  @override
+  String get sheetAmountReceived => 'Amount received (EGP)';
+
+  @override
+  String get sheetAmountMatches => 'Amount matches';
+
+  @override
+  String sheetShortTitle(String amount) {
+    return 'Short by $amount';
+  }
+
+  @override
+  String get sheetShortMsg =>
+      'The collection will be recorded as a cash shortfall and reviewed by the operator.';
+
+  @override
+  String sheetOverTitle(String amount) {
+    return 'Over the amount due by $amount';
+  }
+
+  @override
+  String get sheetOverMsg =>
+      'You cannot record more than the amount due. Count again.';
+
+  @override
+  String get sheetConfirmCollection => 'Confirm collection';
 }

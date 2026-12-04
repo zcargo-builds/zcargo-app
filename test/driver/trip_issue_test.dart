@@ -1,3 +1,4 @@
+import 'package:zcargo_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zcargo_app/features/driver/view/driver_sheets.dart';
@@ -25,6 +26,9 @@ void main() {
   testWidgets('the sheet needs a reason before it sends', (tester) async {
     TripIssue? result;
     await tester.pumpWidget(MaterialApp(
+      locale: const Locale('ar'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: Builder(
         builder: (context) => Scaffold(
           body: Center(

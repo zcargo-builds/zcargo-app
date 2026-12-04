@@ -2227,6 +2227,138 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الفئة'**
   String get adminTruckClass;
+
+  /// No description provided for @sheetDeliveryProof.
+  ///
+  /// In ar, this message translates to:
+  /// **'إثبات التسليم'**
+  String get sheetDeliveryProof;
+
+  /// No description provided for @sheetReceiverName.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم المستلم'**
+  String get sheetReceiverName;
+
+  /// No description provided for @sheetNoteOptional.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة (اختياري)'**
+  String get sheetNoteOptional;
+
+  /// No description provided for @sheetOpeningCamera.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنفتح الكاميرا...'**
+  String get sheetOpeningCamera;
+
+  /// No description provided for @sheetTakePhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'التقط صورة التسليم'**
+  String get sheetTakePhoto;
+
+  /// No description provided for @sheetPhotoTaken.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة اتالتقطت — غيّرها'**
+  String get sheetPhotoTaken;
+
+  /// No description provided for @sheetConfirmDelivery.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد التسليم'**
+  String get sheetConfirmDelivery;
+
+  /// No description provided for @sheetRoadIssue.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشكلة في الطريق'**
+  String get sheetRoadIssue;
+
+  /// No description provided for @sheetDetailsOptional.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل (اختياري)'**
+  String get sheetDetailsOptional;
+
+  /// No description provided for @sheetSendOperator.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال للمشغّل'**
+  String get sheetSendOperator;
+
+  /// No description provided for @sheetTripFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّرت الرحلة'**
+  String get sheetTripFailed;
+
+  /// No description provided for @sheetPickReason.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر السبب. الإغلاق نهائي ولا يمكن الرجوع عنه من التطبيق.'**
+  String get sheetPickReason;
+
+  /// No description provided for @sheetConfirmFailure.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد التعذّر'**
+  String get sheetConfirmFailure;
+
+  /// No description provided for @sheetCashCollection.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحصيل نقدي'**
+  String get sheetCashCollection;
+
+  /// No description provided for @sheetAmountDue.
+  ///
+  /// In ar, this message translates to:
+  /// **'المطلوب تحصيله'**
+  String get sheetAmountDue;
+
+  /// No description provided for @sheetAmountReceived.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ المستلم (ج.م)'**
+  String get sheetAmountReceived;
+
+  /// No description provided for @sheetAmountMatches.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ مطابق'**
+  String get sheetAmountMatches;
+
+  /// No description provided for @sheetShortTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقص {amount}'**
+  String sheetShortTitle(String amount);
+
+  /// No description provided for @sheetShortMsg.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيُسجَّل التحصيل كنقص في النقدية ويراجعه المشغّل.'**
+  String get sheetShortMsg;
+
+  /// No description provided for @sheetOverTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكبر من المطلوب بـ {amount}'**
+  String sheetOverTitle(String amount);
+
+  /// No description provided for @sheetOverMsg.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن تسجيل أكثر من المبلغ المطلوب. أعد العدّ.'**
+  String get sheetOverMsg;
+
+  /// No description provided for @sheetConfirmCollection.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد التحصيل'**
+  String get sheetConfirmCollection;
 }
 
 class _AppLocalizationsDelegate

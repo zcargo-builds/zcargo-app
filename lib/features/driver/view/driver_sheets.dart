@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/icon_tile.dart';
 import '../../../core/widgets/state_strip.dart';
+import '../../../l10n/app_localizations.dart';
 import 'driver_widgets.dart';
 
 Future<T?> _sheet<T>(BuildContext context, Widget child) => showModalBottomSheet<T>(
@@ -105,6 +106,7 @@ class _DeliveryProofSheetState extends State<DeliveryProofSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final ready = _name.text.trim().isNotEmpty;
     return Padding(
       padding: const EdgeInsets.fromLTRB(Tokens.s4, 0, Tokens.s4, Tokens.s4),
@@ -121,7 +123,7 @@ class _DeliveryProofSheetState extends State<DeliveryProofSheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('إثبات التسليم', style: Tokens.h2),
+                    Text(l10n.sheetDeliveryProof, style: Tokens.h2),
                     if (widget.reference != null)
                       Text(widget.reference!,
                           style: Tokens.caption.copyWith(color: Tokens.inkSoft), textDirection: TextDirection.ltr),
@@ -134,13 +136,13 @@ class _DeliveryProofSheetState extends State<DeliveryProofSheet> {
           TextField(
             controller: _name,
             onChanged: (_) => setState(() {}),
-            decoration: const InputDecoration(labelText: 'اسم المستلم', prefixIcon: Icon(Icons.person_outline)),
+            decoration: InputDecoration(labelText: l10n.sheetReceiverName, prefixIcon: const Icon(Icons.person_outline)),
           ),
           const SizedBox(height: Tokens.s3),
           TextField(
             controller: _note,
             maxLines: 2,
-            decoration: const InputDecoration(labelText: 'ملاحظة (اختياري)', prefixIcon: Icon(Icons.notes_outlined)),
+            decoration: InputDecoration(labelText: l10n.sheetNoteOptional, prefixIcon: const Icon(Icons.notes_outlined)),
           ),
           const SizedBox(height: Tokens.s3),
           Row(
@@ -151,10 +153,10 @@ class _DeliveryProofSheetState extends State<DeliveryProofSheet> {
                   icon: Icon(_photo == null ? Icons.photo_camera_outlined : Icons.check_circle_outline, size: 18),
                   label: Text(
                     _picking
-                        ? 'بنفتح الكاميرا...'
+                        ? l10n.sheetOpeningCamera
                         : _photo == null
-                            ? 'التقط صورة التسليم'
-                            : 'صورة اتالتقطت — غيّرها',
+                            ? l10n.sheetTakePhoto
+                            : l10n.sheetPhotoTaken,
                   ),
                 ),
               ),
@@ -174,7 +176,7 @@ class _DeliveryProofSheetState extends State<DeliveryProofSheet> {
             width: double.infinity,
             child: FilledButton(
               onPressed: ready ? _confirm : null,
-              child: const Text('تأكيد التسليم'),
+              child: Text(l10n.sheetConfirmDelivery),
             ),
           ),
         ],
@@ -242,6 +244,7 @@ class _TripIssueSheetState extends State<_TripIssueSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(Tokens.s4, 0, Tokens.s4, Tokens.s4),
       child: Column(
@@ -257,7 +260,7 @@ class _TripIssueSheetState extends State<_TripIssueSheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('مشكلة في الطريق', style: Tokens.h2),
+                    Text(l10n.sheetRoadIssue, style: Tokens.h2),
                     Text(
                       widget.reference ?? '',
                       style: Tokens.caption.copyWith(color: Tokens.inkSoft),
@@ -285,7 +288,7 @@ class _TripIssueSheetState extends State<_TripIssueSheet> {
           TextField(
             controller: _note,
             maxLines: 2,
-            decoration: const InputDecoration(labelText: 'تفاصيل (اختياري)', prefixIcon: Icon(Icons.notes_outlined)),
+            decoration: InputDecoration(labelText: l10n.sheetDetailsOptional, prefixIcon: const Icon(Icons.notes_outlined)),
           ),
           const SizedBox(height: Tokens.s4),
           SizedBox(
@@ -294,7 +297,7 @@ class _TripIssueSheetState extends State<_TripIssueSheet> {
               onPressed: _reason == null
                   ? null
                   : () => Navigator.of(context).pop(TripIssue(reason: _reason!, note: _note.text)),
-              child: const Text('إرسال للمشغّل'),
+              child: Text(l10n.sheetSendOperator),
             ),
           ),
         ],
@@ -325,6 +328,7 @@ class _FailureSheetState extends State<_FailureSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(Tokens.s4, 0, Tokens.s4, Tokens.s4),
       child: Column(
@@ -336,11 +340,11 @@ class _FailureSheetState extends State<_FailureSheet> {
             children: [
               const ZcIconTile(icon: Icons.report_gmailerrorred_outlined, tone: IconTone.danger),
               const SizedBox(width: Tokens.s3),
-              Text('تعذّرت الرحلة', style: Tokens.h2),
+              Text(l10n.sheetTripFailed, style: Tokens.h2),
             ],
           ),
           const SizedBox(height: Tokens.s2),
-          Text('اختر السبب. الإغلاق نهائي ولا يمكن الرجوع عنه من التطبيق.',
+          Text(l10n.sheetPickReason,
               style: Tokens.caption.copyWith(color: Tokens.inkSoft)),
           const SizedBox(height: Tokens.s3),
           for (final r in _reasons)
@@ -359,7 +363,7 @@ class _FailureSheetState extends State<_FailureSheet> {
             child: OutlinedButton(
               style: OutlinedButton.styleFrom(foregroundColor: Tokens.danger, side: const BorderSide(color: Tokens.danger)),
               onPressed: _picked == null ? null : () => Navigator.of(context).pop('تعذّرت: $_picked'),
-              child: const Text('تأكيد التعذّر'),
+              child: Text(l10n.sheetConfirmFailure),
             ),
           ),
         ],
@@ -396,6 +400,7 @@ class _CodCollectSheetState extends State<CodCollectSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final v = _value;
     final diff = v == null ? null : v - widget.expected;
     return Padding(
@@ -413,7 +418,7 @@ class _CodCollectSheetState extends State<CodCollectSheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('تحصيل نقدي', style: Tokens.h2),
+                    Text(l10n.sheetCashCollection, style: Tokens.h2),
                     if (widget.reference != null)
                       Text(widget.reference!,
                           style: Tokens.caption.copyWith(color: Tokens.inkSoft), textDirection: TextDirection.ltr),
@@ -431,7 +436,7 @@ class _CodCollectSheetState extends State<CodCollectSheet> {
             ),
             child: Row(
               children: [
-                Expanded(child: Text('المطلوب تحصيله', style: Tokens.body.copyWith(color: Tokens.inkSoft))),
+                Expanded(child: Text(l10n.sheetAmountDue, style: Tokens.body.copyWith(color: Tokens.inkSoft))),
                 Text(fmtMoney(widget.expected), style: Tokens.h1, textDirection: TextDirection.ltr),
               ],
             ),
@@ -442,23 +447,23 @@ class _CodCollectSheetState extends State<CodCollectSheet> {
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             onChanged: (_) => setState(() {}),
             textDirection: TextDirection.ltr,
-            decoration: const InputDecoration(labelText: 'المبلغ المستلم (ج.م)', prefixIcon: Icon(Icons.edit_outlined)),
+            decoration: InputDecoration(labelText: l10n.sheetAmountReceived, prefixIcon: const Icon(Icons.edit_outlined)),
           ),
           const SizedBox(height: Tokens.s3),
           if (diff != null && diff.abs() < 0.005)
-            const ZcStateStrip(
-                title: 'المبلغ مطابق', icon: Icons.check_circle_outline, tone: IconTone.success)
+            ZcStateStrip(
+                title: l10n.sheetAmountMatches, icon: Icons.check_circle_outline, tone: IconTone.success)
           else if (diff != null && diff < 0)
             ZcStateStrip(
-              title: 'نقص ${fmtMoney(-diff)}',
-              message: 'سيُسجَّل التحصيل كنقص في النقدية ويراجعه المشغّل.',
+              title: l10n.sheetShortTitle(fmtMoney(-diff)),
+              message: l10n.sheetShortMsg,
               icon: Icons.warning_amber_rounded,
               tone: IconTone.danger,
             )
           else if (diff != null)
             ZcStateStrip(
-              title: 'أكبر من المطلوب بـ ${fmtMoney(diff)}',
-              message: 'لا يمكن تسجيل أكثر من المبلغ المطلوب. أعد العدّ.',
+              title: l10n.sheetOverTitle(fmtMoney(diff)),
+              message: l10n.sheetOverMsg,
               icon: Icons.block,
               tone: IconTone.danger,
             ),
@@ -467,7 +472,7 @@ class _CodCollectSheetState extends State<CodCollectSheet> {
             width: double.infinity,
             child: FilledButton(
               onPressed: v == null || v <= 0 || (diff ?? 0) > 0.005 ? null : () => Navigator.of(context).pop(v),
-              child: const Text('تأكيد التحصيل'),
+              child: Text(l10n.sheetConfirmCollection),
             ),
           ),
         ],

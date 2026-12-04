@@ -427,5 +427,41 @@
   "adminWeight": "الوزن",
   "adminAmount": "المبلغ",
   "adminPlate": "اللوحة",
-  "adminTruckClass": "الفئة"
+  "adminTruckClass": "الفئة",
+  "sheetDeliveryProof": "إثبات التسليم",
+  "sheetReceiverName": "اسم المستلم",
+  "sheetNoteOptional": "ملاحظة (اختياري)",
+  "sheetOpeningCamera": "بنفتح الكاميرا...",
+  "sheetTakePhoto": "التقط صورة التسليم",
+  "sheetPhotoTaken": "صورة اتالتقطت — غيّرها",
+  "sheetConfirmDelivery": "تأكيد التسليم",
+  "sheetRoadIssue": "مشكلة في الطريق",
+  "sheetDetailsOptional": "تفاصيل (اختياري)",
+  "sheetSendOperator": "إرسال للمشغّل",
+  "sheetTripFailed": "تعذّرت الرحلة",
+  "sheetPickReason": "اختر السبب. الإغلاق نهائي ولا يمكن الرجوع عنه من التطبيق.",
+  "sheetConfirmFailure": "تأكيد التعذّر",
+  "sheetCashCollection": "تحصيل نقدي",
+  "sheetAmountDue": "المطلوب تحصيله",
+  "sheetAmountReceived": "المبلغ المستلم (ج.م)",
+  "sheetAmountMatches": "المبلغ مطابق",
+  "sheetShortTitle": "نقص {amount}",
+  "@sheetShortTitle": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "sheetShortMsg": "سيُسجَّل التحصيل كنقص في النقدية ويراجعه المشغّل.",
+  "sheetOverTitle": "أكبر من المطلوب بـ {amount}",
+  "@sheetOverTitle": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "sheetOverMsg": "لا يمكن تسجيل أكثر من المبلغ المطلوب. أعد العدّ.",
+  "sheetConfirmCollection": "تأكيد التحصيل"
 }

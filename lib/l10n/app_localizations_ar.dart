@@ -1105,4 +1105,76 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get adminTruckClass => 'الفئة';
+
+  @override
+  String get sheetDeliveryProof => 'إثبات التسليم';
+
+  @override
+  String get sheetReceiverName => 'اسم المستلم';
+
+  @override
+  String get sheetNoteOptional => 'ملاحظة (اختياري)';
+
+  @override
+  String get sheetOpeningCamera => 'بنفتح الكاميرا...';
+
+  @override
+  String get sheetTakePhoto => 'التقط صورة التسليم';
+
+  @override
+  String get sheetPhotoTaken => 'صورة اتالتقطت — غيّرها';
+
+  @override
+  String get sheetConfirmDelivery => 'تأكيد التسليم';
+
+  @override
+  String get sheetRoadIssue => 'مشكلة في الطريق';
+
+  @override
+  String get sheetDetailsOptional => 'تفاصيل (اختياري)';
+
+  @override
+  String get sheetSendOperator => 'إرسال للمشغّل';
+
+  @override
+  String get sheetTripFailed => 'تعذّرت الرحلة';
+
+  @override
+  String get sheetPickReason =>
+      'اختر السبب. الإغلاق نهائي ولا يمكن الرجوع عنه من التطبيق.';
+
+  @override
+  String get sheetConfirmFailure => 'تأكيد التعذّر';
+
+  @override
+  String get sheetCashCollection => 'تحصيل نقدي';
+
+  @override
+  String get sheetAmountDue => 'المطلوب تحصيله';
+
+  @override
+  String get sheetAmountReceived => 'المبلغ المستلم (ج.م)';
+
+  @override
+  String get sheetAmountMatches => 'المبلغ مطابق';
+
+  @override
+  String sheetShortTitle(String amount) {
+    return 'نقص $amount';
+  }
+
+  @override
+  String get sheetShortMsg =>
+      'سيُسجَّل التحصيل كنقص في النقدية ويراجعه المشغّل.';
+
+  @override
+  String sheetOverTitle(String amount) {
+    return 'أكبر من المطلوب بـ $amount';
+  }
+
+  @override
+  String get sheetOverMsg => 'لا يمكن تسجيل أكثر من المبلغ المطلوب. أعد العدّ.';
+
+  @override
+  String get sheetConfirmCollection => 'تأكيد التحصيل';
 }
