@@ -361,4 +361,64 @@ class AppLocalizationsEn extends AppLocalizations {
   String collectionsCount(int count) {
     return '$count collections';
   }
+
+  @override
+  String get driverStageScheduled => 'Scheduled';
+
+  @override
+  String get driverStageAssigned => 'Assigned to you';
+
+  @override
+  String get driverStageEnRoute => 'Heading to pickup';
+
+  @override
+  String get driverStageAtPickup => 'At pickup';
+
+  @override
+  String get driverStageLoaded => 'Loaded';
+
+  @override
+  String get driverStageInTransit => 'In transit';
+
+  @override
+  String get driverStageAtDropoff => 'At drop-off';
+
+  @override
+  String get driverStageDelivered => 'Delivered';
+
+  @override
+  String get driverStageCompleted => 'Completed';
+
+  @override
+  String get driverStageClosed => 'Closed';
+
+  @override
+  String get driverStageCancelled => 'Cancelled';
+
+  @override
+  String get driverStageFailed => 'Failed';
+
+  @override
+  String get driverActionEnRoute => 'Accept and move';
+
+  @override
+  String get driverActionAtPickup => 'Reached pickup';
+
+  @override
+  String get driverActionLoaded => 'Loaded';
+
+  @override
+  String get driverActionStart => 'Start trip';
+
+  @override
+  String get driverActionAtDropoff => 'Reached drop-off';
+
+  @override
+  String get driverActionDelivered => 'Confirm delivery';
+
+  @override
+  String get driverActionFailed => 'Trip failed';
+
+  @override
+  String get driverActionCancel => 'Cancel';
 }

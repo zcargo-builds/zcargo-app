@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/icon_tile.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../core/widgets/route_line.dart';
 import '../../../core/widgets/stat_strip.dart';
 import '../../../core/widgets/status_badge.dart';
@@ -166,7 +167,7 @@ class TripCard extends StatelessWidget {
                 const SizedBox(height: Tokens.s4),
                 SizedBox(
                   width: double.infinity,
-                  child: FilledButton(onPressed: onAction, child: Text(DriverStage.actionLabel(next))),
+                  child: FilledButton(onPressed: onAction, child: Text(DriverStage.actionLabel(AppLocalizations.of(context), next))),
                 ),
               ],
             ],
@@ -194,6 +195,7 @@ class StageStepper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final cur = DriverStage.order.indexOf(status);
     final done = status == 'completed' || status == 'closed';
     return Column(
@@ -201,6 +203,7 @@ class StageStepper extends StatelessWidget {
         for (var i = 0; i < _steps.length; i++)
           _row(
             _steps[i],
+            l10n: l10n,
             isLast: i == _steps.length - 1,
             state: done || DriverStage.order.indexOf(_steps[i]) < cur
                 ? _S.done
@@ -212,7 +215,7 @@ class StageStepper extends StatelessWidget {
     );
   }
 
-  Widget _row(String step, {required bool isLast, required _S state}) {
+  Widget _row(String step, {required bool isLast, required _S state, required AppLocalizations l10n}) {
     final color = switch (state) {
       _S.done => Tokens.success,
       _S.current => Tokens.ink,
@@ -244,7 +247,7 @@ class StageStepper extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(bottom: Tokens.s4),
             child: Text(
-              DriverStage.label(step),
+              DriverStage.label(l10n, step),
               style: Tokens.body.copyWith(
                 fontWeight: state == _S.current ? FontWeight.w700 : FontWeight.w500,
                 color: state == _S.todo ? Tokens.inkFaint : Tokens.ink,

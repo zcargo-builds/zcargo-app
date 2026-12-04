@@ -360,4 +360,64 @@ class AppLocalizationsAr extends AppLocalizations {
   String collectionsCount(int count) {
     return '$count تحصيل';
   }
+
+  @override
+  String get driverStageScheduled => 'مجدولة';
+
+  @override
+  String get driverStageAssigned => 'مُسندة لك';
+
+  @override
+  String get driverStageEnRoute => 'في الطريق للاستلام';
+
+  @override
+  String get driverStageAtPickup => 'عند الاستلام';
+
+  @override
+  String get driverStageLoaded => 'تم التحميل';
+
+  @override
+  String get driverStageInTransit => 'في الطريق';
+
+  @override
+  String get driverStageAtDropoff => 'عند التسليم';
+
+  @override
+  String get driverStageDelivered => 'تم التسليم';
+
+  @override
+  String get driverStageCompleted => 'مكتملة';
+
+  @override
+  String get driverStageClosed => 'مغلقة';
+
+  @override
+  String get driverStageCancelled => 'ملغاة';
+
+  @override
+  String get driverStageFailed => 'تعذّرت';
+
+  @override
+  String get driverActionEnRoute => 'قبول الرحلة والتحرك';
+
+  @override
+  String get driverActionAtPickup => 'وصلت نقطة الاستلام';
+
+  @override
+  String get driverActionLoaded => 'تم التحميل';
+
+  @override
+  String get driverActionStart => 'بدء الرحلة';
+
+  @override
+  String get driverActionAtDropoff => 'وصلت نقطة التسليم';
+
+  @override
+  String get driverActionDelivered => 'تأكيد التسليم';
+
+  @override
+  String get driverActionFailed => 'تعذّرت الرحلة';
+
+  @override
+  String get driverActionCancel => 'إلغاء';
 }

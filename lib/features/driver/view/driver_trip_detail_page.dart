@@ -9,6 +9,7 @@ import '../../../core/api/uploads_api.dart';
 import '../../../core/result/result.dart';
 import '../../../core/di/locator.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../core/widgets/icon_tile.dart';
 import '../../../core/widgets/image_slot.dart';
 import '../../../core/widgets/route_line.dart';
@@ -567,7 +568,7 @@ class _ActionBar extends StatelessWidget {
                 onPressed: busy ? null : (needsCollect ? onCollect : () => onAdvance(next!)),
                 child: busy
                     ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                    : Text(needsCollect ? 'تسجيل التحصيل ${fmtMoney(trip.codAmount)}' : DriverStage.actionLabel(next!)),
+                    : Text(needsCollect ? 'تسجيل التحصيل ${fmtMoney(trip.codAmount)}' : DriverStage.actionLabel(AppLocalizations.of(context), next!)),
               ),
             ),
             if (needsCollect)

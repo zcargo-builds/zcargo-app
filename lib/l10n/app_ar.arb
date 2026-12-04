@@ -122,5 +122,25 @@
         "type": "int"
       }
     }
-  }
+  },
+  "driverStageScheduled": "مجدولة",
+  "driverStageAssigned": "مُسندة لك",
+  "driverStageEnRoute": "في الطريق للاستلام",
+  "driverStageAtPickup": "عند الاستلام",
+  "driverStageLoaded": "تم التحميل",
+  "driverStageInTransit": "في الطريق",
+  "driverStageAtDropoff": "عند التسليم",
+  "driverStageDelivered": "تم التسليم",
+  "driverStageCompleted": "مكتملة",
+  "driverStageClosed": "مغلقة",
+  "driverStageCancelled": "ملغاة",
+  "driverStageFailed": "تعذّرت",
+  "driverActionEnRoute": "قبول الرحلة والتحرك",
+  "driverActionAtPickup": "وصلت نقطة الاستلام",
+  "driverActionLoaded": "تم التحميل",
+  "driverActionStart": "بدء الرحلة",
+  "driverActionAtDropoff": "وصلت نقطة التسليم",
+  "driverActionDelivered": "تأكيد التسليم",
+  "driverActionFailed": "تعذّرت الرحلة",
+  "driverActionCancel": "إلغاء"
 }

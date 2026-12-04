@@ -793,6 +793,126 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{count} تحصيل'**
   String collectionsCount(int count);
+
+  /// No description provided for @driverStageScheduled.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجدولة'**
+  String get driverStageScheduled;
+
+  /// No description provided for @driverStageAssigned.
+  ///
+  /// In ar, this message translates to:
+  /// **'مُسندة لك'**
+  String get driverStageAssigned;
+
+  /// No description provided for @driverStageEnRoute.
+  ///
+  /// In ar, this message translates to:
+  /// **'في الطريق للاستلام'**
+  String get driverStageEnRoute;
+
+  /// No description provided for @driverStageAtPickup.
+  ///
+  /// In ar, this message translates to:
+  /// **'عند الاستلام'**
+  String get driverStageAtPickup;
+
+  /// No description provided for @driverStageLoaded.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم التحميل'**
+  String get driverStageLoaded;
+
+  /// No description provided for @driverStageInTransit.
+  ///
+  /// In ar, this message translates to:
+  /// **'في الطريق'**
+  String get driverStageInTransit;
+
+  /// No description provided for @driverStageAtDropoff.
+  ///
+  /// In ar, this message translates to:
+  /// **'عند التسليم'**
+  String get driverStageAtDropoff;
+
+  /// No description provided for @driverStageDelivered.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم التسليم'**
+  String get driverStageDelivered;
+
+  /// No description provided for @driverStageCompleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكتملة'**
+  String get driverStageCompleted;
+
+  /// No description provided for @driverStageClosed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مغلقة'**
+  String get driverStageClosed;
+
+  /// No description provided for @driverStageCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملغاة'**
+  String get driverStageCancelled;
+
+  /// No description provided for @driverStageFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّرت'**
+  String get driverStageFailed;
+
+  /// No description provided for @driverActionEnRoute.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبول الرحلة والتحرك'**
+  String get driverActionEnRoute;
+
+  /// No description provided for @driverActionAtPickup.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلت نقطة الاستلام'**
+  String get driverActionAtPickup;
+
+  /// No description provided for @driverActionLoaded.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم التحميل'**
+  String get driverActionLoaded;
+
+  /// No description provided for @driverActionStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدء الرحلة'**
+  String get driverActionStart;
+
+  /// No description provided for @driverActionAtDropoff.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلت نقطة التسليم'**
+  String get driverActionAtDropoff;
+
+  /// No description provided for @driverActionDelivered.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد التسليم'**
+  String get driverActionDelivered;
+
+  /// No description provided for @driverActionFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّرت الرحلة'**
+  String get driverActionFailed;
+
+  /// No description provided for @driverActionCancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء'**
+  String get driverActionCancel;
 }
 
 class _AppLocalizationsDelegate

@@ -5,9 +5,9 @@
 ## الحالة الحالية
 
 - البنية شغالة: `l10n.yaml` + `lib/l10n/app_ar.arb` + `lib/l10n/app_en.arb`، والتوليد بـ`flutter gen-l10n` (الملفات المولّدة متتبَّعة في git).
-- مفاتيح الترجمة: **111 مفتاح** في كل لغة، ومتطابقة (نفس المفاتيح، ولا نص فارغ) — محروس باختبار.
+- مفاتيح الترجمة: **136 مفتاح** في كل لغة، ومتطابقة (نفس المفاتيح، ولا نص فارغ) — محروس باختبار.
 - التطبيق مقفول على العربية: `lib/app.dart` يمرر `Locale('ar')` و`TextDirection.rtl`. ده مقصود لحد ما تغطية الإنجليزية تبقى كافية.
-- اللي لسه جوّه الكود: **1134 سطر فيه نص عربي** في **120 ملف**. يعني الترجمة الحقيقية لسه في أولها، والبنية بس جاهزة.
+- اللي لسه جوّه الكود: **1416 سطر فيه نص عربي** في **139 ملف** (بعد ترحيل مراحل السواق وأزرار إجراءاته، وحالة COD المتوقعة). الترجمة الحقيقية لسه في أولها، والبنية جاهزة.
 
 ## القاموس المشترك
 
@@ -44,7 +44,7 @@ dart run tool/i18n_coverage.dart
 | `features/driver/view/driver_sheets.dart` | 46 |
 | `features/driver/view/driver_trip_detail_page.dart` | 44 |
 | `features/driver/view/driver_trips_page.dart` | 32 |
-| `features/driver/model/driver_stage.dart` | 23 |
+| `features/driver/model/driver_stage.dart` | ✅ اترحّل |
 | `core/offline/offline_queue.dart` | 22 |
 
 `admin_strings.dart` هو أول واحد: كل نصوص لوحة الأدمن مجمّعة فيه أصلاً، فتحويله لـarb خطوة واحدة كبيرة وواضحة.

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/widgets/icon_tile.dart';
+import '../../../l10n/app_localizations.dart';
 
 /// مراحل رحلة السائق بالترتيب الذي يفرضه الباكند (tripStateMachine).
 class DriverStage {
@@ -31,32 +32,33 @@ class DriverStage {
         'assigned', 'driver_en_route', 'at_pickup', 'loaded', 'in_transit', 'at_dropoff',
       }.contains(status);
 
-  static String label(String status) => switch (status) {
-        'scheduled' => 'مجدولة',
-        'assigned' => 'مُسندة لك',
-        'driver_en_route' => 'في الطريق للاستلام',
-        'at_pickup' => 'عند الاستلام',
-        'loaded' => 'تم التحميل',
-        'in_transit' => 'في الطريق',
-        'at_dropoff' => 'عند التسليم',
-        'delivered' => 'تم التسليم',
-        'completed' => 'مكتملة',
-        'closed' => 'مغلقة',
-        'cancelled' => 'ملغاة',
-        'failed' => 'تعذّرت',
+  /// نص المرحلة من arb؛ [status] الخام يرجع زي ما هو لو مش معروف.
+  static String label(AppLocalizations l10n, String status) => switch (status) {
+        'scheduled' => l10n.driverStageScheduled,
+        'assigned' => l10n.driverStageAssigned,
+        'driver_en_route' => l10n.driverStageEnRoute,
+        'at_pickup' => l10n.driverStageAtPickup,
+        'loaded' => l10n.driverStageLoaded,
+        'in_transit' => l10n.driverStageInTransit,
+        'at_dropoff' => l10n.driverStageAtDropoff,
+        'delivered' => l10n.driverStageDelivered,
+        'completed' => l10n.driverStageCompleted,
+        'closed' => l10n.driverStageClosed,
+        'cancelled' => l10n.driverStageCancelled,
+        'failed' => l10n.driverStageFailed,
         _ => status,
       };
 
   /// نص زر الإجراء الذي ينقل الرحلة إلى [target].
-  static String actionLabel(String target) => switch (target) {
-        'driver_en_route' => 'قبول الرحلة والتحرك',
-        'at_pickup' => 'وصلت نقطة الاستلام',
-        'loaded' => 'تم التحميل',
-        'in_transit' => 'بدء الرحلة',
-        'at_dropoff' => 'وصلت نقطة التسليم',
-        'delivered' => 'تأكيد التسليم',
-        'failed' => 'تعذّرت الرحلة',
-        'cancelled' => 'إلغاء',
+  static String actionLabel(AppLocalizations l10n, String target) => switch (target) {
+        'driver_en_route' => l10n.driverActionEnRoute,
+        'at_pickup' => l10n.driverActionAtPickup,
+        'loaded' => l10n.driverActionLoaded,
+        'in_transit' => l10n.driverActionStart,
+        'at_dropoff' => l10n.driverActionAtDropoff,
+        'delivered' => l10n.driverActionDelivered,
+        'failed' => l10n.driverActionFailed,
+        'cancelled' => l10n.driverActionCancel,
         _ => target,
       };
 
