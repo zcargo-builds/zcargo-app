@@ -50,7 +50,7 @@ final class SessionRejected extends SessionState {
 }
 
 /// نتيجة إنشاء حساب.
-enum SignUpOutcome { active, pendingReview, confirmEmail, error }
+enum SignUpOutcome { active, pendingReview, confirmEmail, rateLimited, error }
 
 final class SessionActive extends SessionState {
   const SessionActive({
@@ -235,7 +235,9 @@ class SessionCubit extends Cubit<SessionState> {
     String? phone,
   }) async {
     final res = await _auth.signUp(email: email, password: password);
-    if (res.errorOrNull != null) return SignUpOutcome.error;
+    if (res.errorOrNull != null) {
+      return res.errorOrNull!.isRateLimited ? SignUpOutcome.rateLimited : SignUpOutcome.error;
+    }
     final session = res.valueOrNull;
     if (session == null) return SignUpOutcome.confirmEmail;
     await _tokens.save(accessToken: session.accessToken, refreshToken: session.refreshToken);
@@ -270,7 +272,9 @@ class SessionCubit extends Cubit<SessionState> {
     String? licenseNo,
   }) async {
     final res = await _auth.signUp(email: email, password: password);
-    if (res.errorOrNull != null) return SignUpOutcome.error;
+    if (res.errorOrNull != null) {
+      return res.errorOrNull!.isRateLimited ? SignUpOutcome.rateLimited : SignUpOutcome.error;
+    }
     final session = res.valueOrNull;
     if (session == null) return SignUpOutcome.confirmEmail;
     await _tokens.save(accessToken: session.accessToken, refreshToken: session.refreshToken);

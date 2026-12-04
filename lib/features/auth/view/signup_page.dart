@@ -62,6 +62,8 @@ class _SignupViewState extends State<_SignupView> {
       _busy = false;
       if (outcome == SignUpOutcome.confirmEmail) {
         _message = 'تم إنشاء الحساب. أكّد بريدك من الرسالة اللي وصلتك، وبعدها سجّل الدخول.';
+      } else if (outcome == SignUpOutcome.rateLimited) {
+        _message = 'الخادم مشغول شوية — جرّب إنشاء الحساب بعد دقيقة.';
       } else if (outcome == SignUpOutcome.error) {
         _message = 'تعذر إنشاء الحساب. جرّب بريداً آخر أو حاول بعد قليل.';
       }

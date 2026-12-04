@@ -72,6 +72,8 @@ class _PartnerSignupViewState extends State<_PartnerSignupView> {
       _busy = false;
       if (outcome == SignUpOutcome.confirmEmail) {
         _message = 'تم إرسال الطلب. أكّد بريدك من الرسالة، وبعدها سجّل الدخول لمتابعة حالة الطلب.';
+      } else if (outcome == SignUpOutcome.rateLimited) {
+        _message = 'الخادم مشغول شوية — جرّب إنشاء الحساب بعد دقيقة.';
       } else if (outcome == SignUpOutcome.error) {
         _message = 'تعذر إرسال الطلب. جرّب تاني.';
       }
