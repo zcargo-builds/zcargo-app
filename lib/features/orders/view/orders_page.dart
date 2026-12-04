@@ -14,6 +14,9 @@ import '../cubit/orders_cubit.dart';
 import '../model/order.dart';
 import 'order_detail_page.dart';
 import '../../client/view/client_greeting.dart';
+import '../../client/view/client_brand_header.dart';
+import '../../../core/auth/session_cubit.dart';
+import '../../../core/auth/user_role.dart';
 
 class OrdersPage extends StatelessWidget {
   const OrdersPage({super.key});
@@ -92,6 +95,8 @@ class _OrdersViewState extends State<_OrdersView> {
           final inTransit = orders.where((o) => onRoad.contains(o.status)).length;
           final done = orders.where((o) => o.status == 'delivered').length;
           final revenue = orders.fold<double>(0, (sum, o) => sum + (o.priceTotal ?? 0));
+          final session = context.watch<SessionCubit>().state;
+          final isClient = session is SessionActive && session.effectiveRole == UserRole.client;
           final visible = _visible(orders);
 
           return RefreshIndicator(
@@ -103,7 +108,42 @@ class _OrdersViewState extends State<_OrdersView> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // 1) هيدر بصورة حقيقية + أرقام اليوم
+                      // 1) هيدر العميل بهوية البراند، أو الهيدر المصوّر للأدمن والسواق
+                      if (isClient) ...[
+                        ClientBrandHeader(
+                          title: l10n.orders,
+                          subtitleWidget: ClientGreeting(
+                            fallback: l10n.greeting,
+                            style: Tokens.caption.copyWith(color: const Color(0xFFB9C7DA)),
+                          ),
+                          action: GlassIconAction(
+                            icon: Icons.notifications_none_rounded,
+                            tooltip: 'الإشعارات',
+                            onTap: () {},
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(Tokens.s4, Tokens.s4, Tokens.s4, 0),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: Tokens.s3, vertical: Tokens.s3),
+                            decoration: BoxDecoration(
+                              color: Tokens.surface,
+                              borderRadius: BorderRadius.circular(Tokens.rLg),
+                              border: Border.all(color: Tokens.line),
+                              boxShadow: const [BoxShadow(color: Color(0x0A0E1B2C), blurRadius: 12, offset: Offset(0, 5))],
+                            ),
+                            child: Row(
+                              children: [
+                                Expanded(child: _Stat(value: '$active', label: l10n.shipmentUnit, icon: Icons.inventory_2_outlined)),
+                                const _StatDivider(),
+                                Expanded(child: _Stat(value: '$inTransit', label: l10n.inTransit, icon: Icons.local_shipping_outlined)),
+                                const _StatDivider(),
+                                Expanded(child: _Stat(value: '$done', label: l10n.delivered, icon: Icons.check_circle_outline)),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ] else
                       SizedBox(
                         height: 236,
                         child: Stack(
@@ -351,6 +391,33 @@ class _OrdersViewState extends State<_OrdersView> {
       ),
     );
   }
+}
+
+class _Stat extends StatelessWidget {
+  const _Stat({required this.value, required this.label, required this.icon});
+
+  final String value;
+  final String label;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Icon(icon, size: 18, color: Tokens.brand),
+        const SizedBox(height: 4),
+        Text(value, style: Tokens.h3.copyWith(fontWeight: FontWeight.w800, color: Tokens.ink)),
+        Text(label, style: Tokens.overline.copyWith(color: Tokens.inkSoft), maxLines: 1, overflow: TextOverflow.ellipsis),
+      ],
+    );
+  }
+}
+
+class _StatDivider extends StatelessWidget {
+  const _StatDivider();
+
+  @override
+  Widget build(BuildContext context) => Container(width: 1, height: 34, color: Tokens.line);
 }
 
 class _HeroFigure extends StatelessWidget {

@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../../core/di/locator.dart';
 import '../../../core/theme/tokens.dart';
-import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/icon_tile.dart';
 import '../../orders/data/orders_repository.dart';
 import '../../orders/model/order.dart';
 import '../../trips/view/tracking_page.dart';
+import 'client_brand_header.dart';
 
 /// تبويب تتبع الشحنة: الشحنات اللي ليها رحلة قائمة، والضغط يفتح التتبع الحقيقي.
 class ClientTrackingTab extends StatefulWidget {
@@ -41,85 +41,184 @@ class _ClientTrackingTabState extends State<ClientTrackingTab> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Tokens.surfaceMuted,
-      appBar: AppBar(
-        backgroundColor: Tokens.surfaceMuted,
-        elevation: 0,
-        title: Text('تتبع الشحنة', style: Tokens.h2),
-        actions: [
-          IconButton(
-            onPressed: () => setState(() => _future = _load()),
-            icon: const Icon(Icons.refresh),
-            tooltip: 'تحديث',
+      body: Column(
+        children: [
+          ClientBrandHeader(
+            title: 'تتبع الشحنة',
+            subtitle: 'موقع الشاحنة لحظة بلحظة',
+            action: _GlassAction(
+              icon: Icons.refresh_rounded,
+              tooltip: 'تحديث',
+              onTap: () => setState(() => _future = _load()),
+            ),
+          ),
+          Expanded(
+            child: FutureBuilder<List<Order>>(
+              future: _future,
+              builder: (context, snap) {
+                if (snap.connectionState != ConnectionState.done) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                final orders = snap.data ?? const <Order>[];
+                if (orders.isEmpty) {
+                  return ListView(
+                    padding: const EdgeInsets.all(Tokens.s4),
+                    children: const [_TrackingEmptyCard()],
+                  );
+                }
+                return ListView.separated(
+                  padding: const EdgeInsets.all(Tokens.s4),
+                  itemCount: orders.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: Tokens.s3),
+                  itemBuilder: (context, i) => _TrackingCard(
+                    order: orders[i],
+                    statusAr: _statusAr,
+                  ),
+                );
+              },
+            ),
           ),
         ],
       ),
-      body: FutureBuilder<List<Order>>(
-        future: _future,
-        builder: (context, snap) {
-          if (snap.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          final orders = snap.data ?? const <Order>[];
-          if (orders.isEmpty) {
-            return const EmptyState(
-              icon: Icons.local_shipping_outlined,
-              title: 'مفيش شحنات في الطريق',
-              subtitle: 'أول ما تتعيّن شاحنة لطلبك هيظهر هنا مع التتبع اللحظي.',
-            );
-          }
-          return ListView.separated(
-            padding: const EdgeInsets.all(Tokens.s4),
-            itemCount: orders.length,
-            separatorBuilder: (_, __) => const SizedBox(height: Tokens.s3),
-            itemBuilder: (context, i) {
-              final o = orders[i];
-              final status = _statusAr[o.tripStatus ?? o.status] ?? (o.tripStatus ?? o.status);
-              return Container(
-                padding: const EdgeInsets.all(Tokens.s3),
-                decoration: BoxDecoration(
-                  color: Tokens.surface,
-                  borderRadius: BorderRadius.circular(Tokens.rLg),
-                  border: Border.all(color: Tokens.line),
-                ),
+    );
+  }
+}
+
+/// حالة فاضية في بطاقة بيضاء: أيقونة، عنوان، سطر توضيحي، وزر برتقالي.
+class _TrackingEmptyCard extends StatelessWidget {
+  const _TrackingEmptyCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(Tokens.s5, Tokens.s6, Tokens.s5, Tokens.s5),
+      decoration: BoxDecoration(
+        color: Tokens.surface,
+        borderRadius: BorderRadius.circular(Tokens.rXl),
+        border: Border.all(color: Tokens.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Center(
+            child: Container(
+              width: 72,
+              height: 72,
+              decoration: BoxDecoration(
+                color: Tokens.brand.withValues(alpha: 0.10),
+                borderRadius: BorderRadius.circular(Tokens.rXl),
+              ),
+              child: const Icon(Icons.local_shipping_outlined, color: Tokens.brand, size: 34),
+            ),
+          ),
+          const SizedBox(height: Tokens.s4),
+          const Text(
+            'مفيش شحنة في الطريق دلوقتي',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: Tokens.ink),
+          ),
+          const SizedBox(height: Tokens.s2),
+          const Text(
+            'أول ما تتعيّن شاحنة لطلبك هيظهر هنا مع موقعها لحظة بلحظة.',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 13.5, height: 1.6, color: Tokens.inkSoft),
+          ),
+          const SizedBox(height: Tokens.s5),
+          SizedBox(
+            height: 48,
+            child: FilledButton.icon(
+              onPressed: () => Navigator.of(context).maybePop(),
+              icon: const Icon(Icons.add_rounded, size: 20),
+              label: const Text('اطلب شحنة جديدة'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// بطاقة شحنة في الطريق: رقم الطلب، الحالة، المسار، وزر التتبع.
+class _TrackingCard extends StatelessWidget {
+  const _TrackingCard({required this.order, required this.statusAr});
+
+  final Order order;
+  final Map<String, String> statusAr;
+
+  @override
+  Widget build(BuildContext context) {
+    final status = statusAr[order.tripStatus ?? order.status] ?? (order.tripStatus ?? order.status);
+    return Container(
+      padding: const EdgeInsets.all(Tokens.s3),
+      decoration: BoxDecoration(
+        color: Tokens.surface,
+        borderRadius: BorderRadius.circular(Tokens.rLg),
+        border: Border.all(color: Tokens.line),
+        boxShadow: const [BoxShadow(color: Color(0x0A0E1B2C), blurRadius: 10, offset: Offset(0, 4))],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const ZcIconTile(icon: Icons.local_shipping_outlined, tone: IconTone.brand),
+              const SizedBox(width: Tokens.s2),
+              Expanded(
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        const ZcIconTile(icon: Icons.local_shipping_outlined, tone: IconTone.brand),
-                        const SizedBox(width: Tokens.s2),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(status, style: Tokens.h3),
-                              if (o.clientReference != null)
-                                Text(o.clientReference!, style: Tokens.caption.copyWith(color: Tokens.inkSoft)),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: Tokens.s2),
-                    Text('${o.pickupAddress ?? '—'} → ${o.dropoffAddress ?? '—'}',
-                        style: Tokens.caption.copyWith(color: Tokens.inkSoft), maxLines: 2, overflow: TextOverflow.ellipsis),
-                    const SizedBox(height: Tokens.s3),
-                    SizedBox(
-                      height: 44,
-                      child: FilledButton.icon(
-                        onPressed: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(builder: (_) => TrackingPage(tripId: o.tripId!)),
-                        ),
-                        icon: const Icon(Icons.map_outlined, size: 18),
-                        label: const Text('تتبع الآن'),
-                      ),
-                    ),
+                    Text(order.clientReference?.trim().isNotEmpty == true ? order.clientReference! : 'طلب ${order.id.substring(0, 8)}',
+                        style: Tokens.body.copyWith(fontWeight: FontWeight.w700)),
+                    Text(status, style: Tokens.caption.copyWith(color: Tokens.inkSoft)),
                   ],
                 ),
-              );
-            },
-          );
-        },
+              ),
+            ],
+          ),
+          const SizedBox(height: Tokens.s2),
+          Text('${order.pickupAddress ?? '—'} → ${order.dropoffAddress ?? '—'}',
+              style: Tokens.caption.copyWith(color: Tokens.inkSoft), maxLines: 2, overflow: TextOverflow.ellipsis),
+          const SizedBox(height: Tokens.s3),
+          SizedBox(
+            height: 44,
+            child: FilledButton.icon(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => TrackingPage(tripId: order.tripId!)),
+              ),
+              icon: const Icon(Icons.map_outlined, size: 18),
+              label: const Text('تتبع الآن'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// زر زجاجي على الهيدر الكحلي.
+class _GlassAction extends StatelessWidget {
+  const _GlassAction({required this.icon, required this.tooltip, required this.onTap});
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(999),
+        child: Container(
+          padding: const EdgeInsets.all(9),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.10),
+            shape: BoxShape.circle,
+            border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
+          ),
+          child: Icon(icon, color: Colors.white, size: 20),
+        ),
       ),
     );
   }

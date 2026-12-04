@@ -9,6 +9,8 @@ import '../../../core/theme/tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../client/data/client_repository.dart';
 import '../../client/model/client_models.dart';
+import '../../client/view/client_brand_header.dart';
+import '../../client/view/client_greeting.dart';
 import 'app_guide_page.dart';
 import 'edit_profile_page.dart';
 import 'settings_page.dart';
@@ -52,11 +54,26 @@ class _ProfilePageState extends State<ProfilePage> {
         ? String.fromCharCodes(displayName.runes.take(2))
         : (email.isEmpty ? 'ZC' : email.substring(0, 2).toUpperCase());
 
+    final isClient = session?.effectiveRole == UserRole.client;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.profile)),
+      backgroundColor: Tokens.canvas,
+      appBar: isClient ? null : AppBar(title: Text(l10n.profile)),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(Tokens.s4, Tokens.s2, Tokens.s4, Tokens.s8),
+        padding: EdgeInsets.zero,
         children: [
+          if (isClient)
+            ClientBrandHeader(
+              title: l10n.profile,
+              subtitleWidget: ClientGreeting(
+                fallback: 'أهلاً بك',
+                style: Tokens.caption.copyWith(color: const Color(0xFFB9C7DA)),
+              ),
+            ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(Tokens.s4, isClient ? Tokens.s4 : Tokens.s2, Tokens.s4, Tokens.s8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
           Container(
             padding: const EdgeInsets.all(Tokens.s4),
             decoration: BoxDecoration(
@@ -110,12 +127,11 @@ class _ProfilePageState extends State<ProfilePage> {
               title: l10n.company,
               subtitle: session!.companyName ?? '—',
             ),
-          if (session != null && session.permissions.isNotEmpty)
+          if (_accessLabelAr(session) != null)
             _tile(
               icon: Icons.verified_user_outlined,
-              title: l10n.permissions,
-              subtitle: session.permissions.join(' · '),
-              ltr: true,
+              title: 'نوع الحساب',
+              subtitle: _accessLabelAr(session)!,
             ),
           if (session?.effectiveRole == UserRole.driver) ...[
             const SizedBox(height: Tokens.s2),
@@ -177,9 +193,30 @@ class _ProfilePageState extends State<ProfilePage> {
               style: OutlinedButton.styleFrom(side: const BorderSide(color: Tokens.line)),
             ),
           ),
+              ],
+            ),
+          ),
         ],
       ),
     );
+  }
+
+  /// وصف عربي مقروء لنوع الحساب بدل أكواد الصلاحيات الخام.
+  /// العميل العادي مالوش صف أصلاً؛ بيظهر لمدير الشركة أو موظفها أو الأدمن أو السواق.
+  static String? _accessLabelAr(SessionActive? session) {
+    if (session == null) return null;
+    switch (session.effectiveRole) {
+      case UserRole.platformAdmin:
+        return 'مشغّل المنصة';
+      case UserRole.driver:
+        return 'سائق شريك';
+      case UserRole.client:
+        const elevated = <String>{'drivers.manage', 'pricing.manage', 'users.manage', 'orders.assign'};
+        final has = session.permissions.any(elevated.contains);
+        return has ? 'مدير شركة' : null;
+      default:
+        return null;
+    }
   }
 
   Widget _tile({
