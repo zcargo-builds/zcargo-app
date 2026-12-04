@@ -241,13 +241,13 @@ class _HeroBanner extends StatelessWidget {
 class _ServicesGrid extends StatelessWidget {
   const _ServicesGrid();
 
+  /// الخدمات المعتمدة من عمر (4 ديسمبر 2026): أثاث، محافظات، طرد، بضائع.
+  /// كل بلاطة تفتح نموذج الطلب الحقيقي بفئة الشاحنة ووصف الحمولة المناسبين.
   static const List<({IconData icon, String title, String? truck, String? cargo})> _services = [
-    (icon: Icons.restaurant_outlined, title: 'توصيل للمطاعم', truck: 'quarter', cargo: 'توصيل طلبات مطاعم'),
-    (icon: Icons.inventory_2_outlined, title: 'نقل بضائع', truck: null, cargo: 'بضائع'),
-    (icon: Icons.local_shipping_outlined, title: 'شحن طرد', truck: 'quarter', cargo: 'طرود'),
-    (icon: Icons.alt_route_outlined, title: 'شحن بين المحافظات', truck: null, cargo: 'شحنة بين محافظات'),
-    (icon: Icons.chair_outlined, title: 'نقل أثاث ومعدات', truck: 'truck_5t', cargo: 'أثاث ومعدات'),
-    (icon: Icons.storefront_outlined, title: 'توصيل للسوبر ماركت', truck: 'quarter', cargo: 'بقالة وسوبر ماركت'),
+    (icon: Icons.chair_outlined, title: 'نقل أثاث', truck: 'truck_5t', cargo: 'أثاث ومعدات'),
+    (icon: Icons.alt_route_outlined, title: 'شحن محافظات', truck: null, cargo: 'شحنة بين محافظات'),
+    (icon: Icons.inventory_2_outlined, title: 'شحن طرد', truck: 'quarter', cargo: 'طرود'),
+    (icon: Icons.local_shipping_outlined, title: 'شحن بضائع', truck: null, cargo: 'بضائع'),
   ];
 
   @override
@@ -258,12 +258,12 @@ class _ServicesGrid extends StatelessWidget {
         Text('الخدمات', style: Tokens.h3),
         const SizedBox(height: Tokens.s2),
         GridView.count(
-          crossAxisCount: 3,
+          crossAxisCount: 2,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           mainAxisSpacing: Tokens.s2,
           crossAxisSpacing: Tokens.s2,
-          childAspectRatio: 0.95,
+          childAspectRatio: 1.5,
           children: _services
               .map((s) => _ServiceTile(
                     icon: s.icon,
