@@ -12,6 +12,7 @@ class SplashPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.white,
       body: Stack(
+        fit: StackFit.expand,
         children: [
           const Positioned.fill(
             child: DecoratedBox(
@@ -30,8 +31,9 @@ class SplashPage extends StatelessWidget {
             bottom: 0,
             child: Image.asset(ZcImages.brandSplashBottom, fit: BoxFit.fitWidth),
           ),
-          SafeArea(
-            child: Column(
+          Positioned.fill(
+            child: SafeArea(
+              child: Column(
               children: [
                 const Spacer(flex: 3),
                 Image.asset(ZcImages.brandLogoFull, width: 196, fit: BoxFit.contain),
@@ -49,6 +51,7 @@ class SplashPage extends StatelessWidget {
                 ),
                 const Spacer(flex: 4),
               ],
+            ),
             ),
           ),
         ],
