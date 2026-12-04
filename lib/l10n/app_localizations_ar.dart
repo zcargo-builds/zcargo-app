@@ -1177,4 +1177,131 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sheetConfirmCollection => 'تأكيد التحصيل';
+
+  @override
+  String tripSyncedActions(int count) {
+    return 'تم تنفيذ $count إجراء كان مستني الشبكة';
+  }
+
+  @override
+  String get tripNotFound => 'الرحلة غير موجودة';
+
+  @override
+  String get tripRoute => 'المسار';
+
+  @override
+  String get tripStartNav => 'ابدأ الملاحة';
+
+  @override
+  String get tripTruck => 'الشاحنة';
+
+  @override
+  String get tripTruckUnset => 'غير محدد';
+
+  @override
+  String get tripStages => 'مراحل الرحلة';
+
+  @override
+  String get tripShareLocation => 'مشاركة الموقع';
+
+  @override
+  String get tripPickupProof => 'إثبات استلام الشحنة';
+
+  @override
+  String tripPendingActions(int count) {
+    return 'في $count إجراء متسجل على الجهاز مستني الشبكة';
+  }
+
+  @override
+  String get tripSyncNow => 'مزامنة الآن';
+
+  @override
+  String get tripClosed => 'الرحلة مغلقة';
+
+  @override
+  String get tripClosedMsg =>
+      'لا توجد إجراءات متاحة. تواصل مع المشغّل لو في خطأ.';
+
+  @override
+  String tripCollectTitle(String amount) {
+    return 'حصّل $amount نقداً';
+  }
+
+  @override
+  String get tripCollectMsg =>
+      'التسليم تم. سجّل المبلغ المستلم لإغلاق التحصيل.';
+
+  @override
+  String get tripCollectionRecorded => 'تم تسجيل التحصيل';
+
+  @override
+  String get tripNotAuthorized => 'حسابك غير مفوّض بالتحصيل';
+
+  @override
+  String get tripCollectFailed => 'تعذّر تسجيل التحصيل';
+
+  @override
+  String get tripHandCash =>
+      'سلّم المبلغ للمشغّل وسيسجّله. صلاحية التحصيل لم تُفعَّل لحساب السائق بعد.';
+
+  @override
+  String get tripOfflineQueueFailed =>
+      'الشبكة مقطوعة وتعذر تسجيل الإجراء على الجهاز. جرّب تاني.';
+
+  @override
+  String tripOfflineQueued(String to) {
+    return 'الشبكة مقطوعة. سجّلنا \"$to\" على الجهاز وهيتنفذ لما الشبكة ترجع.';
+  }
+
+  @override
+  String tripOfflineQueuedProof(String to) {
+    return 'الشبكة مقطوعة. سجّلنا \"$to\" وصورة التسليم على الجهاز وهتتنفذ لما الشبكة ترجع.';
+  }
+
+  @override
+  String get tripIssueSent => 'تم إرسال المشكلة للمشغّل';
+
+  @override
+  String tripIssueFailed(String code) {
+    return 'تعذر إرسال المشكلة ($code)';
+  }
+
+  @override
+  String get tripRefuseTitle => 'العميل رفض الدفع؟';
+
+  @override
+  String get tripRefuseBody =>
+      'سيُسجَّل رفض التحصيل ويراجعه المشغّل. لا يمكن التراجع من التطبيق.';
+
+  @override
+  String get tripBack => 'رجوع';
+
+  @override
+  String get tripConfirmRefuse => 'تأكيد الرفض';
+
+  @override
+  String get tripRefusalRecorded => 'سُجِّل رفض التحصيل';
+
+  @override
+  String get tripErrTransition => 'الانتقال غير مسموح من الحالة الحالية.';
+
+  @override
+  String get tripErrNetwork => 'لا يوجد اتصال. لم يتغير شيء.';
+
+  @override
+  String get tripErrForbidden => 'ليس لديك صلاحية على هذه الرحلة.';
+
+  @override
+  String tripRecordCollection(String amount) {
+    return 'تسجيل التحصيل $amount';
+  }
+
+  @override
+  String get tripCustomerRefused => 'العميل رفض الدفع';
+
+  @override
+  String get tripCouldNotComplete => 'تعذّرت الرحلة';
+
+  @override
+  String get tripRoadIssue => 'مشكلة في الطريق';
 }

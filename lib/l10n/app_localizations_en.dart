@@ -1184,4 +1184,132 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sheetConfirmCollection => 'Confirm collection';
+
+  @override
+  String tripSyncedActions(int count) {
+    return '$count queued action(s) were sent now that the network is back';
+  }
+
+  @override
+  String get tripNotFound => 'Trip not found';
+
+  @override
+  String get tripRoute => 'Route';
+
+  @override
+  String get tripStartNav => 'Start navigation';
+
+  @override
+  String get tripTruck => 'Truck';
+
+  @override
+  String get tripTruckUnset => 'Not set';
+
+  @override
+  String get tripStages => 'Trip stages';
+
+  @override
+  String get tripShareLocation => 'Share location';
+
+  @override
+  String get tripPickupProof => 'Proof of pickup';
+
+  @override
+  String tripPendingActions(int count) {
+    return '$count action(s) saved on the device, waiting for the network';
+  }
+
+  @override
+  String get tripSyncNow => 'Sync now';
+
+  @override
+  String get tripClosed => 'Trip is closed';
+
+  @override
+  String get tripClosedMsg =>
+      'No actions available. Contact the operator if this is a mistake.';
+
+  @override
+  String tripCollectTitle(String amount) {
+    return 'Collect $amount in cash';
+  }
+
+  @override
+  String get tripCollectMsg =>
+      'Delivery is done. Record the amount received to close the collection.';
+
+  @override
+  String get tripCollectionRecorded => 'Collection recorded';
+
+  @override
+  String get tripNotAuthorized => 'Your account is not allowed to collect';
+
+  @override
+  String get tripCollectFailed => 'Could not record the collection';
+
+  @override
+  String get tripHandCash =>
+      'Hand the cash to the operator and they will record it. Collection permission is not yet enabled for the driver account.';
+
+  @override
+  String get tripOfflineQueueFailed =>
+      'The network is down and the action could not be saved on the device. Try again.';
+
+  @override
+  String tripOfflineQueued(String to) {
+    return 'The network is down. We saved \"$to\" on the device and it will run when the network returns.';
+  }
+
+  @override
+  String tripOfflineQueuedProof(String to) {
+    return 'The network is down. We saved \"$to\" and the delivery photo on the device; they will run when the network returns.';
+  }
+
+  @override
+  String get tripIssueSent => 'The problem was sent to the operator';
+
+  @override
+  String tripIssueFailed(String code) {
+    return 'Could not send the problem ($code)';
+  }
+
+  @override
+  String get tripRefuseTitle => 'Did the customer refuse to pay?';
+
+  @override
+  String get tripRefuseBody =>
+      'The refusal will be recorded and reviewed by the operator. It cannot be undone from the app.';
+
+  @override
+  String get tripBack => 'Back';
+
+  @override
+  String get tripConfirmRefuse => 'Confirm refusal';
+
+  @override
+  String get tripRefusalRecorded => 'Refusal recorded';
+
+  @override
+  String get tripErrTransition =>
+      'That move is not allowed from the current status.';
+
+  @override
+  String get tripErrNetwork => 'No connection. Nothing changed.';
+
+  @override
+  String get tripErrForbidden => 'You do not have permission on this trip.';
+
+  @override
+  String tripRecordCollection(String amount) {
+    return 'Record collection $amount';
+  }
+
+  @override
+  String get tripCustomerRefused => 'Customer refused to pay';
+
+  @override
+  String get tripCouldNotComplete => 'Trip could not be completed';
+
+  @override
+  String get tripRoadIssue => 'Problem on the road';
 }

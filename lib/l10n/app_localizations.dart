@@ -2359,6 +2359,222 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تأكيد التحصيل'**
   String get sheetConfirmCollection;
+
+  /// No description provided for @tripSyncedActions.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تنفيذ {count} إجراء كان مستني الشبكة'**
+  String tripSyncedActions(int count);
+
+  /// No description provided for @tripNotFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرحلة غير موجودة'**
+  String get tripNotFound;
+
+  /// No description provided for @tripRoute.
+  ///
+  /// In ar, this message translates to:
+  /// **'المسار'**
+  String get tripRoute;
+
+  /// No description provided for @tripStartNav.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ الملاحة'**
+  String get tripStartNav;
+
+  /// No description provided for @tripTruck.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشاحنة'**
+  String get tripTruck;
+
+  /// No description provided for @tripTruckUnset.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير محدد'**
+  String get tripTruckUnset;
+
+  /// No description provided for @tripStages.
+  ///
+  /// In ar, this message translates to:
+  /// **'مراحل الرحلة'**
+  String get tripStages;
+
+  /// No description provided for @tripShareLocation.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة الموقع'**
+  String get tripShareLocation;
+
+  /// No description provided for @tripPickupProof.
+  ///
+  /// In ar, this message translates to:
+  /// **'إثبات استلام الشحنة'**
+  String get tripPickupProof;
+
+  /// No description provided for @tripPendingActions.
+  ///
+  /// In ar, this message translates to:
+  /// **'في {count} إجراء متسجل على الجهاز مستني الشبكة'**
+  String tripPendingActions(int count);
+
+  /// No description provided for @tripSyncNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'مزامنة الآن'**
+  String get tripSyncNow;
+
+  /// No description provided for @tripClosed.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرحلة مغلقة'**
+  String get tripClosed;
+
+  /// No description provided for @tripClosedMsg.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد إجراءات متاحة. تواصل مع المشغّل لو في خطأ.'**
+  String get tripClosedMsg;
+
+  /// No description provided for @tripCollectTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حصّل {amount} نقداً'**
+  String tripCollectTitle(String amount);
+
+  /// No description provided for @tripCollectMsg.
+  ///
+  /// In ar, this message translates to:
+  /// **'التسليم تم. سجّل المبلغ المستلم لإغلاق التحصيل.'**
+  String get tripCollectMsg;
+
+  /// No description provided for @tripCollectionRecorded.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تسجيل التحصيل'**
+  String get tripCollectionRecorded;
+
+  /// No description provided for @tripNotAuthorized.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابك غير مفوّض بالتحصيل'**
+  String get tripNotAuthorized;
+
+  /// No description provided for @tripCollectFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تسجيل التحصيل'**
+  String get tripCollectFailed;
+
+  /// No description provided for @tripHandCash.
+  ///
+  /// In ar, this message translates to:
+  /// **'سلّم المبلغ للمشغّل وسيسجّله. صلاحية التحصيل لم تُفعَّل لحساب السائق بعد.'**
+  String get tripHandCash;
+
+  /// No description provided for @tripOfflineQueueFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشبكة مقطوعة وتعذر تسجيل الإجراء على الجهاز. جرّب تاني.'**
+  String get tripOfflineQueueFailed;
+
+  /// No description provided for @tripOfflineQueued.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشبكة مقطوعة. سجّلنا \"{to}\" على الجهاز وهيتنفذ لما الشبكة ترجع.'**
+  String tripOfflineQueued(String to);
+
+  /// No description provided for @tripOfflineQueuedProof.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشبكة مقطوعة. سجّلنا \"{to}\" وصورة التسليم على الجهاز وهتتنفذ لما الشبكة ترجع.'**
+  String tripOfflineQueuedProof(String to);
+
+  /// No description provided for @tripIssueSent.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إرسال المشكلة للمشغّل'**
+  String get tripIssueSent;
+
+  /// No description provided for @tripIssueFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر إرسال المشكلة ({code})'**
+  String tripIssueFailed(String code);
+
+  /// No description provided for @tripRefuseTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'العميل رفض الدفع؟'**
+  String get tripRefuseTitle;
+
+  /// No description provided for @tripRefuseBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيُسجَّل رفض التحصيل ويراجعه المشغّل. لا يمكن التراجع من التطبيق.'**
+  String get tripRefuseBody;
+
+  /// No description provided for @tripBack.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجوع'**
+  String get tripBack;
+
+  /// No description provided for @tripConfirmRefuse.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد الرفض'**
+  String get tripConfirmRefuse;
+
+  /// No description provided for @tripRefusalRecorded.
+  ///
+  /// In ar, this message translates to:
+  /// **'سُجِّل رفض التحصيل'**
+  String get tripRefusalRecorded;
+
+  /// No description provided for @tripErrTransition.
+  ///
+  /// In ar, this message translates to:
+  /// **'الانتقال غير مسموح من الحالة الحالية.'**
+  String get tripErrTransition;
+
+  /// No description provided for @tripErrNetwork.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد اتصال. لم يتغير شيء.'**
+  String get tripErrNetwork;
+
+  /// No description provided for @tripErrForbidden.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليس لديك صلاحية على هذه الرحلة.'**
+  String get tripErrForbidden;
+
+  /// No description provided for @tripRecordCollection.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل التحصيل {amount}'**
+  String tripRecordCollection(String amount);
+
+  /// No description provided for @tripCustomerRefused.
+  ///
+  /// In ar, this message translates to:
+  /// **'العميل رفض الدفع'**
+  String get tripCustomerRefused;
+
+  /// No description provided for @tripCouldNotComplete.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّرت الرحلة'**
+  String get tripCouldNotComplete;
+
+  /// No description provided for @tripRoadIssue.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشكلة في الطريق'**
+  String get tripRoadIssue;
 }
 
 class _AppLocalizationsDelegate

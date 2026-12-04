@@ -131,7 +131,7 @@ class _DriverTripDetailPageState extends State<DriverTripDetailPage> {
       await context.read<DriverTripsCubit>().refresh();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('تم تنفيذ ${report.sent} إجراء كان مستني الشبكة')),
+        SnackBar(content: Text(AppLocalizations.of(context).tripSyncedActions(report.sent))),
       );
     }
   }
@@ -146,13 +146,14 @@ class _DriverTripDetailPageState extends State<DriverTripDetailPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return BlocBuilder<DriverTripsCubit, DriverTripsState>(
       builder: (context, state) {
         final trip = state.byId(widget.tripId);
         if (trip == null) {
           return Scaffold(
             appBar: AppBar(),
-            body: const Center(child: Text('الرحلة غير موجودة')),
+            body: Center(child: Text(l10n.tripNotFound)),
           );
         }
         return Scaffold(
@@ -219,7 +220,7 @@ class _DriverTripDetailPageState extends State<DriverTripDetailPage> {
               const SizedBox(height: Tokens.s3),
               ..._strips(trip),
               _Card(
-                title: 'المسار',
+                title: l10n.tripRoute,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -234,34 +235,34 @@ class _DriverTripDetailPageState extends State<DriverTripDetailPage> {
                           ),
                         ),
                         icon: const Icon(Icons.navigation_outlined, size: 18),
-                        label: const Text('ابدأ الملاحة'),
+                        label: Text(l10n.tripStartNav),
                       ),
                     ),
                   ],
                 ),
               ),
               _Card(
-                title: 'الشاحنة',
+                title: l10n.tripTruck,
                 child: Row(
                   children: [
                     _TruckThumb(truckClass: trip.truckClass),
                     const SizedBox(width: Tokens.s3),
                     Expanded(
-                      child: Text(trip.truckClass ?? 'غير محدد', style: Tokens.h3),
+                      child: Text(trip.truckClass ?? l10n.tripTruckUnset, style: Tokens.h3),
                     ),
                     if (trip.truckPlate != null) PlateChip(plate: trip.truckPlate!),
                   ],
                 ),
               ),
               if (!trip.isException)
-                _Card(title: 'مراحل الرحلة', child: StageStepper(status: trip.status)),
+                _Card(title: l10n.tripStages, child: StageStepper(status: trip.status)),
               if (!_isTerminal(trip.status))
                 _Card(
-                  title: 'مشاركة الموقع',
+                  title: l10n.tripShareLocation,
                   child: LocationSharingCard(tripId: trip.id, active: !_isTerminal(trip.status)),
                 ),
               if (!trip.isException)
-                _Card(title: 'إثبات استلام الشحنة', child: PickupProofCard(tripId: trip.id)),
+                _Card(title: l10n.tripPickupProof, child: PickupProofCard(tripId: trip.id)),
             ],
           ),
           bottomNavigationBar: _ActionBar(
@@ -280,6 +281,7 @@ class _DriverTripDetailPageState extends State<DriverTripDetailPage> {
   }
 
   List<Widget> _strips(DriverTrip trip) {
+    final l10n = AppLocalizations.of(context);
     return [
       if (_battery != null)
         Padding(
@@ -305,13 +307,13 @@ class _DriverTripDetailPageState extends State<DriverTripDetailPage> {
                 const SizedBox(width: Tokens.s2),
                 Expanded(
                   child: Text(
-                    'في $_pending إجراء متسجل على الجهاز مستني الشبكة',
+                    l10n.tripPendingActions(_pending),
                     style: Tokens.caption.copyWith(color: Tokens.warning),
                   ),
                 ),
                 TextButton(
                   onPressed: _syncing ? null : _syncPending,
-                  child: Text(_syncing ? '...' : 'مزامنة الآن'),
+                  child: Text(_syncing ? '...' : l10n.tripSyncNow),
                 ),
               ],
             ),
@@ -325,11 +327,11 @@ class _DriverTripDetailPageState extends State<DriverTripDetailPage> {
           ),
         ),
       if (trip.isException)
-        const Padding(
+        Padding(
           padding: EdgeInsets.fromLTRB(Tokens.s4, 0, Tokens.s4, Tokens.s3),
           child: ZcStateStrip(
-            title: 'الرحلة مغلقة',
-            message: 'لا توجد إجراءات متاحة. تواصل مع المشغّل لو في خطأ.',
+            title: l10n.tripClosed,
+            message: l10n.tripClosedMsg,
             icon: Icons.lock_outline,
             tone: IconTone.danger,
           ),
@@ -338,24 +340,24 @@ class _DriverTripDetailPageState extends State<DriverTripDetailPage> {
         Padding(
           padding: const EdgeInsets.fromLTRB(Tokens.s4, 0, Tokens.s4, Tokens.s3),
           child: ZcStateStrip(
-            title: 'حصّل ${fmtMoney(trip.codAmount)} نقداً',
-            message: 'التسليم تم. سجّل المبلغ المستلم لإغلاق التحصيل.',
+            title: l10n.tripCollectTitle(fmtMoney(trip.codAmount)),
+            message: l10n.tripCollectMsg,
             icon: Icons.payments_outlined,
             tone: IconTone.warning,
           ),
         ),
       if (_codDone)
-        const Padding(
+        Padding(
           padding: EdgeInsets.fromLTRB(Tokens.s4, 0, Tokens.s4, Tokens.s3),
-          child: ZcStateStrip(title: 'تم تسجيل التحصيل', icon: Icons.check_circle_outline, tone: IconTone.success),
+          child: ZcStateStrip(title: l10n.tripCollectionRecorded, icon: Icons.check_circle_outline, tone: IconTone.success),
         ),
       if (_codError != null)
         Padding(
           padding: const EdgeInsets.fromLTRB(Tokens.s4, 0, Tokens.s4, Tokens.s3),
           child: ZcStateStrip(
-            title: _codError!.isForbidden ? 'حسابك غير مفوّض بالتحصيل' : 'تعذّر تسجيل التحصيل',
+            title: _codError!.isForbidden ? l10n.tripNotAuthorized : l10n.tripCollectFailed,
             message: _codError!.isForbidden
-                ? 'سلّم المبلغ للمشغّل وسيسجّله. صلاحية التحصيل لم تُفعَّل لحساب السائق بعد.'
+                ? l10n.tripHandCash
                 : _codError!.message,
             icon: Icons.lock_outline,
             tone: IconTone.danger,
@@ -404,15 +406,15 @@ class _DriverTripDetailPageState extends State<DriverTripDetailPage> {
       await _sync.enqueueTransition(tripId, to, note: note, proof: proof);
     } catch (_) {
       if (!mounted) return;
-      setState(() => _banner = 'الشبكة مقطوعة وتعذر تسجيل الإجراء على الجهاز. جرّب تاني.');
+      setState(() => _banner = AppLocalizations.of(context).tripOfflineQueueFailed);
       return;
     }
     if (!mounted) return;
     setState(() {
       _pending = _pending + 1;
       _banner = proof == null
-          ? 'الشبكة مقطوعة. سجّلنا "$to" على الجهاز وهيتنفذ لما الشبكة ترجع.'
-          : 'الشبكة مقطوعة. سجّلنا "$to" وصورة التسليم على الجهاز وهتتنفذ لما الشبكة ترجع.';
+          ? AppLocalizations.of(context).tripOfflineQueued(to)
+          : AppLocalizations.of(context).tripOfflineQueuedProof(to);
     });
     // نحاول الإرسال على طول: لو الشبكة رجعت خلاص، الصورة تترفع والانتقال يتم.
     await _syncPending();
@@ -434,7 +436,7 @@ class _DriverTripDetailPageState extends State<DriverTripDetailPage> {
     if (!mounted) return;
     final error = result.errorOrNull;
     ScaffoldMessenger.of(this.context).showSnackBar(SnackBar(
-      content: Text(error == null ? 'تم إرسال المشكلة للمشغّل' : 'تعذر إرسال المشكلة (${error.code})'),
+      content: Text(error == null ? AppLocalizations.of(context).tripIssueSent : AppLocalizations.of(context).tripIssueFailed(error.code)),
     ));
   }
 
@@ -466,11 +468,11 @@ class _DriverTripDetailPageState extends State<DriverTripDetailPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('العميل رفض الدفع؟'),
-        content: const Text('سيُسجَّل رفض التحصيل ويراجعه المشغّل. لا يمكن التراجع من التطبيق.'),
+        title: Text(AppLocalizations.of(context).tripRefuseTitle),
+        content: Text(AppLocalizations.of(context).tripRefuseBody),
         actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('رجوع')),
-          TextButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('تأكيد الرفض')),
+          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(AppLocalizations.of(context).tripBack)),
+          TextButton(onPressed: () => Navigator.of(ctx).pop(true), child: Text(AppLocalizations.of(context).tripConfirmRefuse)),
         ],
       ),
     );
@@ -479,14 +481,14 @@ class _DriverTripDetailPageState extends State<DriverTripDetailPage> {
     if (!mounted) return;
     setState(() {
       _codError = res.errorOrNull;
-      if (res.isSuccess) _banner = 'سُجِّل رفض التحصيل';
+      if (res.isSuccess) _banner = AppLocalizations.of(context).tripRefusalRecorded;
     });
   }
 
   String _describe(ApiException e) {
-    if (e.code.startsWith('invalid_transition')) return 'الانتقال غير مسموح من الحالة الحالية.';
-    if (e.code == 'network_unavailable') return 'لا يوجد اتصال. لم يتغير شيء.';
-    if (e.isForbidden) return 'ليس لديك صلاحية على هذه الرحلة.';
+    if (e.code.startsWith('invalid_transition')) return AppLocalizations.of(context).tripErrTransition;
+    if (e.code == 'network_unavailable') return AppLocalizations.of(context).tripErrNetwork;
+    if (e.isForbidden) return AppLocalizations.of(context).tripErrForbidden;
     return e.message;
   }
 }
@@ -502,6 +504,7 @@ class _Card extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(Tokens.s4, 0, Tokens.s4, Tokens.s3),
       child: Container(
@@ -548,6 +551,7 @@ class _ActionBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final next = DriverStage.next(trip.status);
     final needsCollect = trip.isDone && trip.codOutstanding && !codDone;
     if (next == null && !needsCollect) return const SizedBox.shrink();
@@ -568,22 +572,22 @@ class _ActionBar extends StatelessWidget {
                 onPressed: busy ? null : (needsCollect ? onCollect : () => onAdvance(next!)),
                 child: busy
                     ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                    : Text(needsCollect ? 'تسجيل التحصيل ${fmtMoney(trip.codAmount)}' : DriverStage.actionLabel(AppLocalizations.of(context), next!)),
+                    : Text(needsCollect ? l10n.tripRecordCollection(fmtMoney(trip.codAmount)) : DriverStage.actionLabel(AppLocalizations.of(context), next!)),
               ),
             ),
             if (needsCollect)
               TextButton(
                 onPressed: busy ? null : onRefuse,
-                child: Text('العميل رفض الدفع', style: Tokens.caption.copyWith(color: Tokens.danger, fontWeight: FontWeight.w700)),
+                child: Text(l10n.tripCustomerRefused, style: Tokens.caption.copyWith(color: Tokens.danger, fontWeight: FontWeight.w700)),
               ),
             if (DriverStage.canFail(trip.status))
               TextButton(
                 onPressed: busy ? null : onFail,
-                child: Text('تعذّرت الرحلة', style: Tokens.caption.copyWith(color: Tokens.danger, fontWeight: FontWeight.w700)),
+                child: Text(l10n.tripCouldNotComplete, style: Tokens.caption.copyWith(color: Tokens.danger, fontWeight: FontWeight.w700)),
               ),
             TextButton(
               onPressed: busy ? null : onIssue,
-              child: Text('مشكلة في الطريق', style: Tokens.caption.copyWith(color: Tokens.warning, fontWeight: FontWeight.w700)),
+              child: Text(l10n.tripRoadIssue, style: Tokens.caption.copyWith(color: Tokens.warning, fontWeight: FontWeight.w700)),
             ),
           ],
         ),
@@ -599,6 +603,7 @@ class _TruckThumb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final asset = DriverPhotos.truckThumb(truckClass);
     if (asset == null) {
       return const ZcIconTile(icon: Icons.local_shipping_outlined, tone: IconTone.neutral);
