@@ -421,7 +421,11 @@ class _DriverTripDetailPageState extends State<DriverTripDetailPage> {
     final issue = await showTripIssueSheet(context, reference: trip.orderReference);
     if (!mounted || issue == null) return;
     final ticket = tripIssueTicket(issue: issue, reference: trip.orderReference, tripId: trip.id);
-    final result = await locator<ClientRepository>().createTicket(subject: ticket.subject, body: ticket.body);
+    final result = await locator<ClientRepository>().createTicket(
+      subject: ticket.subject,
+      body: ticket.body,
+      orderId: trip.orderId,
+    );
     if (!mounted) return;
     final error = result.errorOrNull;
     ScaffoldMessenger.of(this.context).showSnackBar(SnackBar(

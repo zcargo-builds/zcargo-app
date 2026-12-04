@@ -89,8 +89,16 @@ class ClientRepository {
     );
   }
 
-  Future<Result<SupportTicket>> createTicket({required String subject, required String body}) async {
-    final r = await _api.postJson(Endpoints.supportTickets, body: {'subject': subject, 'body': body});
+  Future<Result<SupportTicket>> createTicket({
+    required String subject,
+    required String body,
+    String? orderId,
+  }) async {
+    final r = await _api.postJson(Endpoints.supportTickets, body: {
+      'subject': subject,
+      'body': body,
+      if (orderId != null) 'orderId': orderId,
+    });
     return r.fold(
       (json) => Success(SupportTicket.fromJson(json)),
       (e) => Err<SupportTicket>(e),
