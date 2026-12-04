@@ -290,13 +290,15 @@ class _OrdersViewState extends State<_OrdersView> {
                                   _sort = _sort == _Sort.newest ? _Sort.amount : _Sort.newest),
                               active: _sort == _Sort.amount,
                             ),
-                            const SizedBox(width: Tokens.s2),
-                            _ToolButton(
-                              icon: _compact ? Icons.view_agenda_outlined : Icons.view_headline_outlined,
-                              tooltip: 'كثافة العرض',
-                              onTap: () => setState(() => _compact = !_compact),
-                              active: _compact,
-                            ),
+                            if (!isClient) ...[
+                              const SizedBox(width: Tokens.s2),
+                              _ToolButton(
+                                icon: _compact ? Icons.view_agenda_outlined : Icons.view_headline_outlined,
+                                tooltip: 'كثافة العرض',
+                                onTap: () => setState(() => _compact = !_compact),
+                                active: _compact,
+                              ),
+                            ],
                           ],
                         ),
                       ),

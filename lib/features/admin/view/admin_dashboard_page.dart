@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/brand_header.dart';
 import '../../../core/widgets/hero_card.dart';
 import '../../../core/widgets/icon_tile.dart';
 import '../../../core/widgets/section_header.dart';
@@ -81,16 +82,23 @@ class _DashboardView extends StatelessWidget {
                 SliverToBoxAdapter(
                   child: SafeArea(
                     bottom: false,
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(Tokens.s4, Tokens.s3, Tokens.s4, 0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _Header(
-                            onRefresh: () => context.read<AdminDashboardCubit>().refresh(),
-                            today: today,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        BrandHeader(
+                          title: AdminStrings.dashboard,
+                          subtitle: AdminFormat.today(today ?? DateTime.now()),
+                          action: GlassIconAction(
+                            icon: Icons.refresh_rounded,
+                            tooltip: AdminStrings.refresh,
+                            onTap: () => context.read<AdminDashboardCubit>().refresh(),
                           ),
-                          const SizedBox(height: Tokens.s4),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(Tokens.s4, Tokens.s4, Tokens.s4, 0),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
                           if (state.loading && summary == null)
                             const Padding(
                               padding: EdgeInsets.symmetric(vertical: Tokens.s8),
@@ -131,8 +139,10 @@ class _DashboardView extends StatelessWidget {
                             ),
                             const SizedBox(height: Tokens.s6),
                           ],
-                        ],
-                      ),
+                          ],
+                        ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -141,50 +151,6 @@ class _DashboardView extends StatelessWidget {
           );
         },
       ),
-    );
-  }
-}
-
-class _Header extends StatelessWidget {
-  const _Header({required this.onRefresh, this.today});
-
-  final VoidCallback onRefresh;
-  final DateTime? today;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                AdminFormat.today(today ?? DateTime.now()),
-                style: Tokens.caption.copyWith(color: Tokens.inkSoft),
-              ),
-              const SizedBox(height: 2),
-              Text(AdminStrings.dashboard, style: Tokens.display),
-            ],
-          ),
-        ),
-        Semantics(
-          button: true,
-          label: AdminStrings.refresh,
-          child: GestureDetector(
-            onTap: onRefresh,
-            child: Container(
-              width: 42,
-              height: 42,
-              decoration: BoxDecoration(
-                color: Tokens.brandSoft,
-                borderRadius: BorderRadius.circular(Tokens.rMd),
-              ),
-              child: const Icon(Icons.refresh_rounded, color: Tokens.brand, size: 22),
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

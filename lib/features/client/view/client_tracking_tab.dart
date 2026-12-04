@@ -61,9 +61,19 @@ class _ClientTrackingTabState extends State<ClientTrackingTab> {
                 }
                 final orders = snap.data ?? const <Order>[];
                 if (orders.isEmpty) {
-                  return ListView(
-                    padding: const EdgeInsets.all(Tokens.s4),
-                    children: const [_TrackingEmptyCard()],
+                  return LayoutBuilder(
+                    builder: (context, box) => SingleChildScrollView(
+                      padding: const EdgeInsets.all(Tokens.s4),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(minHeight: box.maxHeight - Tokens.s4 * 2),
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 460),
+                            child: const _TrackingEmptyCard(),
+                          ),
+                        ),
+                      ),
+                    ),
                   );
                 }
                 return ListView.separated(

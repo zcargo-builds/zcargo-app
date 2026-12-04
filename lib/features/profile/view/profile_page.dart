@@ -109,10 +109,14 @@ class _ProfilePageState extends State<ProfilePage> {
                       const SizedBox(height: 2),
                       Text(
                         displayName.isNotEmpty
-                            ? '${session?.effectiveRole.labelAr ?? ''} · ${_profile?.phone ?? email}'
+                            ? (session?.effectiveRole == UserRole.client
+                                ? 'عميل'
+                                : '${session?.effectiveRole.labelAr ?? ''} · ${_profile?.phone ?? email}')
                             : email,
                         style: Tokens.caption.copyWith(color: Tokens.inkSoft),
-                        textDirection: TextDirection.ltr,
+                        textDirection: displayName.isNotEmpty && session?.effectiveRole == UserRole.client
+                            ? TextDirection.rtl
+                            : TextDirection.ltr,
                       ),
                     ],
                   ),

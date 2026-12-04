@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/brand_header.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/icon_tile.dart';
 import '../../../core/widgets/route_line.dart';
@@ -58,44 +59,14 @@ class _OrdersView extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(Tokens.s4, Tokens.s3, Tokens.s4, 0),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      '${AdminFormat.thousands(state.orders.length)} ${state.orders.length == 1 ? 'طلب' : 'طلبات'} في المكتب',
-                                      style: Tokens.caption.copyWith(color: Tokens.inkSoft),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(AdminStrings.orders, style: Tokens.display),
-                                  ],
-                                ),
-                              ),
-                              Semantics(
-                                button: true,
-                                label: AdminStrings.refresh,
-                                child: GestureDetector(
-                                  onTap: () => context.read<AdminOrdersCubit>().refresh(),
-                                  child: Container(
-                                    width: 42,
-                                    height: 42,
-                                    decoration: BoxDecoration(
-                                      color: Tokens.brandSoft,
-                                      borderRadius: BorderRadius.circular(Tokens.rMd),
-                                    ),
-                                    child: const Icon(
-                                      Icons.refresh_rounded,
-                                      color: Tokens.brand,
-                                      size: 22,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
+                        BrandHeader(
+                          title: AdminStrings.orders,
+                          subtitle:
+                              '${AdminFormat.thousands(state.orders.length)} ${state.orders.length == 1 ? 'طلب' : 'طلبات'} في المكتب',
+                          action: GlassIconAction(
+                            icon: Icons.refresh_rounded,
+                            tooltip: AdminStrings.refresh,
+                            onTap: () => context.read<AdminOrdersCubit>().refresh(),
                           ),
                         ),
                         const SizedBox(height: Tokens.s4),
