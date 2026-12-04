@@ -7,6 +7,7 @@ import 'package:zcargo_app/features/admin/model/admin_summary.dart';
 import 'package:zcargo_app/features/admin/model/cod_collection.dart';
 import 'package:zcargo_app/features/admin/model/document.dart';
 import 'package:zcargo_app/features/admin/model/rbac.dart';
+import 'package:zcargo_app/features/admin/model/support_ticket.dart';
 import 'package:zcargo_app/features/admin/model/fleet.dart';
 
 /// بيانات اختبار فقط — ليست في مسار التطبيق ولا تُحمَّل معه.
@@ -170,6 +171,27 @@ class AdminDemoData {
         AdminAccount(id: 'a4', name: 'شركة بورسعيد للتجارة', ownerType: 'company', code: 'PSD', creditLimit: 15000, receivable: 15000, status: 'suspended'),
       ];
 
+  static List<AdminTicket> tickets() => [
+        AdminTicket(
+          id: 't-1',
+          subject: 'مشكلة في الطريق — ORD-4412',
+          body: 'السبب: عطل في الشاحنة\nملاحظة السائق: واقف على طريق الإسكندرية الصحراوي',
+          status: 'open',
+          requesterName: 'محمود سيد',
+          companyName: 'شركة النيل للنقل',
+          createdAt: DateTime(2026, 12, 4, 1, 40),
+        ),
+        AdminTicket(
+          id: 't-2',
+          subject: 'استفسار عن فاتورة',
+          body: 'محتاج تفاصيل فاتورة الشحنة الأخيرة.',
+          status: 'answered',
+          requesterName: 'سارة فؤاد',
+          companyName: 'مصنع الدلتا',
+          createdAt: DateTime(2026, 12, 3, 20, 10),
+        ),
+      ];
+
   static List<CodCollection> cod() => [
         CodCollection(id: 'cod-1', status: 'short', tripId: 'trip-9003', tripStatus: 'delivered', expectedAmount: 4200, collectedAmount: 3850, netPayable: 3740, commission: 504, handlingFee: 63, createdAt: DateTime(2026, 12, 2, 18, 30)),
         CodCollection(id: 'cod-2', status: 'collected', tripId: 'trip-9001', tripStatus: 'in_transit', expectedAmount: 3775, collectedAmount: 3775, netPayable: 3322, commission: 453, handlingFee: 57, createdAt: DateTime(2026, 12, 3, 15, 10)),
@@ -313,6 +335,28 @@ class DemoAdminRepository implements AdminRepository {
       reviewedAt: DateTime(2026, 11, 29, 8),
     ),
   ];
+
+  @override
+  Future<Result<List<AdminTicket>>> supportTickets() async {
+    await _wait();
+    return Success(AdminDemoData.tickets());
+  }
+
+  @override
+  Future<Result<AdminTicket>> setTicketStatus(String ticketId, String status) async {
+    await _wait();
+    final row = AdminDemoData.tickets().firstWhere((t) => t.id == ticketId);
+    return Success(AdminTicket(
+      id: row.id,
+      subject: row.subject,
+      body: row.body,
+      status: status,
+      requesterName: row.requesterName,
+      companyName: row.companyName,
+      orderId: row.orderId,
+      createdAt: row.createdAt,
+    ));
+  }
 
   @override
   Future<Result<List<AdminDocument>>> documents({String? status}) async {

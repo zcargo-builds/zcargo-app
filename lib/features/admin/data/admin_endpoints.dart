@@ -19,6 +19,7 @@ class AdminEndpoints {
   static const String rbacProfiles = '/v1/rbac/profiles';
   static const String rbacGrants = '/v1/rbac/grants';
   static const String rbacRevoke = '/v1/rbac/grants/revoke';
+  static const String supportTickets = '/v1/admin/support/tickets';
 
   static String tripAssign(String tripId) => '/v1/trips/$tripId/assign';
   static String tripOverride(String tripId) => '/v1/admin/trips/$tripId/override';
@@ -28,4 +29,5 @@ class AdminEndpoints {
   static String documentReview(String id) => '/v1/uploads/$id/review';
   static String documentUrl(String id) => '/v1/uploads/$id/url';
   static String rbacGrantsOf(String profileId) => '/v1/rbac/grants/$profileId';
+  static String supportTicketStatus(String id) => '/v1/admin/support/tickets/$id/status';
 }

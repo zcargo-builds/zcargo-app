@@ -12,6 +12,7 @@ import '../model/admin_summary.dart';
 import 'admin_format.dart';
 import 'admin_rbac_page.dart';
 import 'admin_scope.dart';
+import 'admin_support_page.dart';
 import 'admin_strings.dart';
 
 /// لوحة العمليات: إيراد اليوم، حجم الأسبوع، تعرّض النقدية، والاستثناءات.
@@ -674,6 +675,18 @@ class _QuickTools extends StatelessWidget {
           title: AdminStrings.money,
           subtitle: 'تحصيلات COD، النقص، والتسوية',
           onTap: onOpenMoney,
+        ),
+        const SizedBox(height: Tokens.s2),
+        _row(
+          icon: Icons.support_agent_outlined,
+          tone: IconTone.info,
+          title: 'الدعم',
+          subtitle: 'تذاكر العملاء ومشاكل السواقين في صندوق واحد',
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => AdminSupportPage(repository: AdminScope.of(context)),
+            ),
+          ),
         ),
         const SizedBox(height: Tokens.s2),
         _row(

@@ -7,6 +7,7 @@ import '../model/admin_summary.dart';
 import '../model/cod_collection.dart';
 import '../model/document.dart';
 import '../model/rbac.dart';
+import '../model/support_ticket.dart';
 import '../model/fleet.dart';
 import 'admin_endpoints.dart';
 
@@ -67,6 +68,12 @@ abstract class AdminRepository {
     String? companyId,
     required String reason,
   });
+
+  /// صندوق تذاكر الدعم من كل الشركات (تذاكر العملاء ومشاكل السواقين).
+  Future<Result<List<AdminTicket>>> supportTickets();
+
+  /// تغيير حالة تذكرة: مفتوحة، تم الرد، مقفولة.
+  Future<Result<AdminTicket>> setTicketStatus(String ticketId, String status);
 
   Future<Result<void>> revokeRole({
     required String profileId,
@@ -299,6 +306,27 @@ class ApiAdminRepository implements AdminRepository {
       Success() => const Success(null),
       Err(error: final e) => Err<void>(e),
     };
+  }
+
+  @override
+  Future<Result<List<AdminTicket>>> supportTickets() async {
+    final result = await _api.getJson(AdminEndpoints.supportTickets);
+    return result.fold(
+      (json) => Success(asList(json, ['tickets']).map(AdminTicket.fromJson).toList(growable: false)),
+      (error) => Err<List<AdminTicket>>(error),
+    );
+  }
+
+  @override
+  Future<Result<AdminTicket>> setTicketStatus(String ticketId, String status) async {
+    final result = await _api.postJson(
+      AdminEndpoints.supportTicketStatus(ticketId),
+      body: {'status': status},
+    );
+    return result.fold(
+      (json) => Success(AdminTicket.fromJson(json)),
+      (error) => Err<AdminTicket>(error),
+    );
   }
 
   @override
