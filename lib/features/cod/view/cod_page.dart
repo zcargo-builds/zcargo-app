@@ -309,7 +309,7 @@ class _CodCard extends StatelessWidget {
           const SizedBox(height: Tokens.s1),
           Text(
             [
-              if (collection.tripId != null) 'رحلة ${collection.tripId}',
+              if (collection.tripId != null) 'رحلة ${shortRef(collection.tripId!)}',
               if (collection.holdUntil != null) 'حتى ${_date(collection.holdUntil!)}',
             ].join(' · '),
             style: Tokens.caption.copyWith(color: Tokens.inkSoft),
