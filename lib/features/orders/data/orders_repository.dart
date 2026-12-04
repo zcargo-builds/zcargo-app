@@ -4,6 +4,7 @@ import '../../../core/result/result.dart';
 import '../model/order.dart';
 import '../model/order_rating.dart';
 import '../model/quote.dart';
+import '../model/trip_event.dart';
 
 abstract class OrdersRepository {
   Future<Result<List<Order>>> list({String? status, int? limit});
@@ -40,6 +41,10 @@ abstract class OrdersRepository {
 
   Future<Result<OrderRating>> rate(String orderId, {required int stars, String? comment}) async =>
       throw UnimplementedError('rate');
+
+  /// سجل حالات الرحلة بالترتيب الزمني، لخط تتبّع الحالة في تفاصيل الطلب.
+  Future<Result<List<TripEvent>>> tripEvents(String tripId) async =>
+      throw UnimplementedError('tripEvents');
 }
 
 class ApiOrdersRepository implements OrdersRepository {
@@ -159,6 +164,22 @@ class ApiOrdersRepository implements OrdersRepository {
     return result.fold(
       (json) => Success(OrderRating.fromJson(json)),
       (error) => Err<OrderRating>(error),
+    );
+  }
+
+  @override
+  Future<Result<List<TripEvent>>> tripEvents(String tripId) async {
+    final result = await _api.getJson(Endpoints.tripEvents(tripId));
+    return result.fold(
+      (json) {
+        final raw = json['events'];
+        final list = raw is List ? raw : const <dynamic>[];
+        return Success(list
+            .whereType<Map>()
+            .map((e) => TripEvent.fromJson(Map<String, dynamic>.from(e)))
+            .toList(growable: false));
+      },
+      (error) => Err<List<TripEvent>>(error),
     );
   }
 

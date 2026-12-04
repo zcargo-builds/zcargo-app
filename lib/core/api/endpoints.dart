@@ -27,6 +27,7 @@ class Endpoints {
   static String tripActions(String id) => '/v1/trips/$id/actions';
   static String tripAssign(String id) => '/v1/trips/$id/assign';
   static String tripTransition(String id) => '/v1/trips/$id/transition';
+  static String tripEvents(String id) => '/v1/trips/$id/events';
   static String tripTracking(String id) => '/v1/trips/$id/tracking';
   static String tripRoute(String id) => '/v1/trips/$id/route';
   static String tripPositions(String id) => '/v1/trips/$id/positions';

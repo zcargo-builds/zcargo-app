@@ -4,6 +4,7 @@ import 'package:zcargo_app/core/api/api_exception.dart';
 import 'package:zcargo_app/core/di/locator.dart';
 import 'package:zcargo_app/core/result/result.dart';
 import 'package:zcargo_app/features/orders/data/orders_repository.dart';
+import 'package:zcargo_app/features/orders/model/trip_event.dart';
 import 'package:zcargo_app/features/orders/model/order.dart';
 import 'package:zcargo_app/features/orders/model/order_rating.dart';
 import 'package:zcargo_app/features/orders/model/quote.dart';
@@ -11,6 +12,9 @@ import 'package:zcargo_app/features/orders/view/order_rating_card.dart';
 
 /// بديل بسيط: كل الدوال غير المستخدمة ترمي استثناءً.
 class _FakeOrders implements OrdersRepository {
+  @override
+  Future<Result<List<TripEvent>>> tripEvents(String tripId) async => throw UnimplementedError('tripEvents');
+
   _FakeOrders({this.existing, this.rateResult});
 
   final OrderRating? existing;

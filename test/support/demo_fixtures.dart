@@ -5,6 +5,7 @@ import 'package:zcargo_app/features/cod/model/cod.dart';
 import 'package:zcargo_app/features/driver/data/driver_repository.dart';
 import 'package:zcargo_app/features/driver/model/driver_trip.dart';
 import 'package:zcargo_app/features/orders/data/orders_repository.dart';
+import 'package:zcargo_app/features/orders/model/trip_event.dart';
 import 'package:zcargo_app/features/orders/model/order.dart';
 import 'package:zcargo_app/features/orders/model/order_rating.dart';
 import 'package:zcargo_app/features/orders/model/quote.dart';
@@ -184,6 +185,9 @@ class DemoData {
 }
 
 class DemoOrdersRepository implements OrdersRepository {
+  @override
+  Future<Result<List<TripEvent>>> tripEvents(String tripId) async => throw UnimplementedError('tripEvents');
+
   @override
   Future<Result<List<Order>>> list({String? status, int? limit}) async =>
       Success(DemoData.orders);

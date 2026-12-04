@@ -17,6 +17,7 @@ import '../../trips/view/tracking_page.dart';
 import '../cubit/order_detail_cubit.dart';
 import '../model/order.dart';
 import 'order_rating_card.dart';
+import 'order_timeline_card.dart';
 
 class OrderDetailPage extends StatelessWidget {
   const OrderDetailPage({required this.orderId, this.initial, super.key});
@@ -178,6 +179,7 @@ class _OrderDetailView extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        if (order.tripId != null) OrderTimelineCard(tripId: order.tripId!),
                         SectionHeader(title: l10n.route),
                         Container(
                           padding: Tokens.cardPadding,

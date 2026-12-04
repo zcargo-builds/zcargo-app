@@ -3,11 +3,15 @@ import 'package:zcargo_app/core/api/api_exception.dart';
 import 'package:zcargo_app/core/result/result.dart';
 import 'package:zcargo_app/features/orders/cubit/orders_cubit.dart';
 import 'package:zcargo_app/features/orders/data/orders_repository.dart';
+import 'package:zcargo_app/features/orders/model/trip_event.dart';
 import 'package:zcargo_app/features/orders/model/order.dart';
 import 'package:zcargo_app/features/orders/model/order_rating.dart';
 import 'package:zcargo_app/features/orders/model/quote.dart';
 
 class FakeOrdersRepository implements OrdersRepository {
+  @override
+  Future<Result<List<TripEvent>>> tripEvents(String tripId) async => throw UnimplementedError('tripEvents');
+
   FakeOrdersRepository({this.orders = const <Order>[], this.error});
 
   final List<Order> orders;
