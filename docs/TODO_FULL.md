@@ -31,7 +31,7 @@
 - ✅ الطلبات: قائمة/إنشاء/تفاصيل + تتبع حالة الرحلة المرتبطة
 - ✅ المحفظة (شحن/رصيد/سجل) + checkout
 - ✅ خريطة حية لموقع الشاحنة (TrackingPage بث حي SSE مع رجوع تلقائي للاستطلاع)
-- ✅ إشعار عند التحميل والوصول والتسليم والتعذّر (trip.picked_up / trip.arrived / trip.delivered / trip.failed) — باك 4199593؛ متحقق حي: at_dropoff→trip.arrived و delivered→trip.delivered في جدول notifications
+- ✅ إشعار عند التحميل والوصول والتسليم والتعذّر (trip.picked_up / trip.arrived / trip.delivered / trip.failed) — باك 4199593؛ متحقق حي: at_dropoff→trip.arrived و delivered→trip.delivered. من 02:26 العميل صاحب الشحنة نفسه بقى ياخد نفس إشعار المحطة (كان للسواق بس) — باك eeb9aaf؛ متحقق حي: صف trip.delivered لـclient وظهر في شاشة الإشعارات
 - ✅ تقييم الشحنة بعد التسليم — باك 6d90cd5 + تطبيق 7623959 + اختبارات 81e9d34
 
 ### السواق (driver)
