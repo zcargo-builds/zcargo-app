@@ -83,7 +83,7 @@ class _AdminShellState extends State<AdminShell> {
           NavigationDestination(
             icon: Icon(Icons.insights_outlined),
             selectedIcon: Icon(Icons.insights_rounded),
-            label: AdminStrings.dashboard,
+            label: 'اللوحة',
           ),
           NavigationDestination(
             icon: Icon(Icons.list_alt_outlined),
@@ -93,7 +93,7 @@ class _AdminShellState extends State<AdminShell> {
           NavigationDestination(
             icon: Icon(Icons.local_shipping_outlined),
             selectedIcon: Icon(Icons.local_shipping_rounded),
-            label: AdminStrings.fleet,
+            label: 'الأسطول',
           ),
           NavigationDestination(
             icon: Icon(Icons.business_outlined),
@@ -103,7 +103,7 @@ class _AdminShellState extends State<AdminShell> {
           NavigationDestination(
             icon: Icon(Icons.payments_outlined),
             selectedIcon: Icon(Icons.payments_rounded),
-            label: AdminStrings.money,
+            label: 'النقدية',
           ),
           NavigationDestination(
             icon: Icon(Icons.person_outline),

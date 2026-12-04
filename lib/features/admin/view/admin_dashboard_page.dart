@@ -291,10 +291,11 @@ class _VolumeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (daily.isEmpty) {
+    final total = daily.fold<int>(0, (sum, p) => sum + p.orders);
+    if (daily.isEmpty || total == 0) {
       return const ZcStateStrip(
-        title: 'لا توجد بيانات أيام كافية',
-        message: 'تظهر الأعمدة بعد أول يوم عمل مسجَّل في الخادم',
+        title: 'لسه مفيش شغل في الأسبوع ده',
+        message: 'أول ما تدخل طلبات هتشوف هنا حركة الأسبوع يوم بيوم.',
         icon: Icons.bar_chart_rounded,
         tone: IconTone.neutral,
       );
