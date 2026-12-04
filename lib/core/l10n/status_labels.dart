@@ -23,6 +23,8 @@ String statusLabel(AppLocalizations l10n, String status) => switch (status) {
       'closed' => l10n.statusClosed,
       'cancelled' => l10n.statusCancelled,
       'pending' => l10n.statusPending,
+      // cod_collections.status: النقدية المتوقعة اللي لسه ما اتحصّلتش
+      'expected' => l10n.statusPending,
       'collected' => l10n.statusCollected,
       'settled' => l10n.statusSettled,
       'short' => l10n.statusShort,

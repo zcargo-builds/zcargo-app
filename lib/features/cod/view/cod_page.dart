@@ -119,7 +119,7 @@ class _CodViewState extends State<_CodView> {
                               const Text('التحصيلات', style: Tokens.h3),
                               const Spacer(),
                               Text(
-                                '${state.collections.length}',
+                                l10n.collectionsCount(state.collections.length),
                                 style: Tokens.caption.copyWith(color: Tokens.inkSoft),
                               ),
                             ],

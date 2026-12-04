@@ -787,6 +787,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مسجّل بـ'**
   String get signedInAs;
+
+  /// No description provided for @collectionsCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} تحصيل'**
+  String collectionsCount(int count);
 }
 
 class _AppLocalizationsDelegate

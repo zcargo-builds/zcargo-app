@@ -30,6 +30,8 @@ const List<String> apiStatuses = <String>[
   'short',
   'refused',
   'returned',
+  // cod_collections.status: النقدية المتوقعة قبل التحصيل
+  'expected',
 ];
 
 void main() {
@@ -43,6 +45,11 @@ void main() {
       expect(statusLabel(ar, status), isNot(ar.statusUnknown), reason: 'ar وقع على statusUnknown: $status');
       expect(statusLabel(en, status), isNot(en.statusUnknown), reason: 'en وقع على statusUnknown: $status');
     }
+  });
+
+  test('حالة COD المتوقعة تظهر «معلّق» مش «غير معروف»', () {
+    expect(statusLabel(ar, 'expected'), ar.statusPending);
+    expect(statusLabel(en, 'expected'), en.statusPending);
   });
 
   test('حالة غير معروفة ترجع نص "غير معروف" لا الكود', () {

@@ -356,4 +356,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signedInAs => 'Signed in as';
+
+  @override
+  String collectionsCount(int count) {
+    return '$count collections';
+  }
 }

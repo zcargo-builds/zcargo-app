@@ -114,5 +114,13 @@
   "noCompanyTitle": "الحساب مش مربوط بشركة",
   "noCompanyBody": "دخلت بنجاح، لكن حسابك لسه مش مربوط بشركة على زد كارجو. الطلبات والشحنات والمحفظة كلها بتحتاج شركة.",
   "noCompanyHint": "كلّم الدعم أو مسؤول الشركة عشان يربط حسابك، وبعدها سجّل دخول تاني.",
-  "signedInAs": "مسجّل بـ"
+  "signedInAs": "مسجّل بـ",
+  "collectionsCount": "{count} تحصيل",
+  "@collectionsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -355,4 +355,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get signedInAs => 'مسجّل بـ';
+
+  @override
+  String collectionsCount(int count) {
+    return '$count تحصيل';
+  }
 }
