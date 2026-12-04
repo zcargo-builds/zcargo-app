@@ -14,6 +14,7 @@ import '../cubit/orders_cubit.dart';
 import '../model/order.dart';
 import 'order_detail_page.dart';
 import '../../client/view/client_greeting.dart';
+import '../../client/view/notifications_page.dart';
 import '../../client/view/client_brand_header.dart';
 import '../../../core/auth/session_cubit.dart';
 import '../../../core/auth/user_role.dart';
@@ -119,7 +120,9 @@ class _OrdersViewState extends State<_OrdersView> {
                           action: GlassIconAction(
                             icon: Icons.notifications_none_rounded,
                             tooltip: 'الإشعارات',
-                            onTap: () {},
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(builder: (_) => const NotificationsPage()),
+                            ),
                           ),
                         ),
                         Padding(

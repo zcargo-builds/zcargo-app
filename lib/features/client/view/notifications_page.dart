@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/di/locator.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/brand_header.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../data/client_repository.dart';
 import '../model/client_models.dart';
@@ -32,9 +33,9 @@ class _NotificationsPageState extends State<NotificationsPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Tokens.surfaceMuted,
-      appBar: AppBar(title: const Text('الإشعارات'), backgroundColor: Tokens.surface),
+    return BrandScaffold(
+      title: 'الإشعارات',
+      subtitle: 'تحديثات شحناتك والتنبيهات',
       body: FutureBuilder<List<AppNotification>>(
         future: _future,
         builder: (context, snap) {
