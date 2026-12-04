@@ -436,7 +436,7 @@ class _DriverTripDetailPageState extends State<DriverTripDetailPage> {
     if (!mounted) return;
     final error = result.errorOrNull;
     ScaffoldMessenger.of(this.context).showSnackBar(SnackBar(
-      content: Text(error == null ? AppLocalizations.of(context).tripIssueSent : AppLocalizations.of(context).tripIssueFailed(error.code)),
+      content: Text(error == null ? AppLocalizations.of(this.context).tripIssueSent : AppLocalizations.of(this.context).tripIssueFailed(error.code)),
     ));
   }
 
@@ -504,7 +504,6 @@ class _Card extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(Tokens.s4, 0, Tokens.s4, Tokens.s3),
       child: Container(
@@ -603,7 +602,6 @@ class _TruckThumb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final asset = DriverPhotos.truckThumb(truckClass);
     if (asset == null) {
       return const ZcIconTile(icon: Icons.local_shipping_outlined, tone: IconTone.neutral);

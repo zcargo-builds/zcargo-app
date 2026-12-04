@@ -1312,4 +1312,124 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tripRoadIssue => 'Problem on the road';
+
+  @override
+  String get guideTitle => 'App guide';
+
+  @override
+  String get guideIntro =>
+      'A freight app for companies: request a shipment, follow it on the map, and settle from the wallet or by collection on delivery.';
+
+  @override
+  String get guideHowTitle => 'How the app works';
+
+  @override
+  String get guideScreensTitle => 'Screens';
+
+  @override
+  String get guideMoneyTitle => 'Wallet and collection';
+
+  @override
+  String get guidePhotosTitle => 'Photos and licences';
+
+  @override
+  String get guideStep1T => 'Request the shipment';
+
+  @override
+  String get guideStep1B =>
+      'Enter the pickup and drop-off locations, the cargo weight and type, then send the request.';
+
+  @override
+  String get guideStep2T => 'Get the price';
+
+  @override
+  String get guideStep2B =>
+      'You see the total price before confirming, and the order appears in your orders list.';
+
+  @override
+  String get guideStep3T => 'A truck is assigned';
+
+  @override
+  String get guideStep3B =>
+      'The shipment is linked to a truck and driver, and the trip number shows in the order details.';
+
+  @override
+  String get guideStep4T => 'Follow on the map';
+
+  @override
+  String get guideStep4B =>
+      'The truck location updates live, with stops and remaining distance.';
+
+  @override
+  String get guideStep5T => 'Delivery and payment';
+
+  @override
+  String get guideStep5B =>
+      'On delivery the shipment amount is deducted from the wallet or collected in cash.';
+
+  @override
+  String get guideScr1T => 'Orders';
+
+  @override
+  String get guideScr1B =>
+      'All your shipments with the status of each, with search and sorting.';
+
+  @override
+  String get guideScr2T => 'Order details';
+
+  @override
+  String get guideScr2B => 'Route, weight, date, amount, and the linked trip.';
+
+  @override
+  String get guideScr3T => 'Tracking';
+
+  @override
+  String get guideScr3B =>
+      'A live map of the truck, stops, and remaining distance.';
+
+  @override
+  String get guideScr4T => 'Wallet';
+
+  @override
+  String get guideScr4B => 'Available and held balance and account activity.';
+
+  @override
+  String get guideScr5T => 'Collection';
+
+  @override
+  String get guideScr5B =>
+      'Cash-on-delivery amounts and their settlement status.';
+
+  @override
+  String get guideScr6T => 'Account';
+
+  @override
+  String get guideScr6B => 'Company details, permissions, and this page.';
+
+  @override
+  String get guideMoney1T => 'Available balance';
+
+  @override
+  String get guideMoney1B => 'What can be used to pay for shipments now.';
+
+  @override
+  String get guideMoney2T => 'Held';
+
+  @override
+  String get guideMoney2B =>
+      'Amounts held for shipments in progress and not yet settled.';
+
+  @override
+  String get guideMoney3T => 'Collection';
+
+  @override
+  String get guideMoney3B =>
+      'If the deal is collection on delivery, the amount shows on the collection screen until settlement is recorded.';
+
+  @override
+  String get guideLicenceNote =>
+      'App photos come from Wikimedia Commons and Pexels. The photos listed below are under CC BY or CC BY-SA and require crediting the author, licence and source, which this list documents.';
+
+  @override
+  String get guideDeeds => 'Licence texts';
 }

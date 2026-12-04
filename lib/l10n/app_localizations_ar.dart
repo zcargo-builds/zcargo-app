@@ -1304,4 +1304,120 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tripRoadIssue => 'مشكلة في الطريق';
+
+  @override
+  String get guideTitle => 'دليل التطبيق';
+
+  @override
+  String get guideIntro =>
+      'تطبيق شحن للشركات: تطلب الشحنة، تتابعها على الخريطة، وتُسوّى من المحفظة أو بالتحصيل عند التسليم.';
+
+  @override
+  String get guideHowTitle => 'كيف يعمل التطبيق';
+
+  @override
+  String get guideScreensTitle => 'الشاشات';
+
+  @override
+  String get guideMoneyTitle => 'المحفظة والتحصيل';
+
+  @override
+  String get guidePhotosTitle => 'الصور وتراخيصها';
+
+  @override
+  String get guideStep1T => 'اطلب الشحنة';
+
+  @override
+  String get guideStep1B =>
+      'أدخل موقع الاستلام والتسليم، وزن البضاعة ونوعها، ثم أرسل الطلب.';
+
+  @override
+  String get guideStep2T => 'استلم السعر';
+
+  @override
+  String get guideStep2B =>
+      'يصلك إجمالي السعر قبل التأكيد، ويظهر الطلب في قائمة طلباتك.';
+
+  @override
+  String get guideStep3T => 'تُعيَّن الشاحنة';
+
+  @override
+  String get guideStep3B =>
+      'تُربط الشحنة بشاحنة وسائق، ويظهر رقم الرحلة في تفاصيل الطلب.';
+
+  @override
+  String get guideStep4T => 'تابع على الخريطة';
+
+  @override
+  String get guideStep4B =>
+      'موقع الشاحنة يتحدث أولًا بأول مع المحطات والمسافة المتبقية.';
+
+  @override
+  String get guideStep5T => 'التسليم والحساب';
+
+  @override
+  String get guideStep5B =>
+      'عند التسليم تُخصم قيمة الشحنة من المحفظة أو تُحصَّل نقدًا.';
+
+  @override
+  String get guideScr1T => 'الطلبات';
+
+  @override
+  String get guideScr1B => 'كل شحناتك بحالة كل واحدة، مع بحث وترتيب.';
+
+  @override
+  String get guideScr2T => 'تفاصيل الطلب';
+
+  @override
+  String get guideScr2B => 'المسار، الوزن، التاريخ، المبلغ، والرحلة المرتبطة.';
+
+  @override
+  String get guideScr3T => 'التتبع';
+
+  @override
+  String get guideScr3B => 'خريطة حيّة للشاحنة، المحطات، والمسافة المتبقية.';
+
+  @override
+  String get guideScr4T => 'المحفظة';
+
+  @override
+  String get guideScr4B => 'الرصيد المتاح والمحتجز وحركة الحساب.';
+
+  @override
+  String get guideScr5T => 'التحصيل';
+
+  @override
+  String get guideScr5B => 'مبالغ التحصيل عند التسليم وحالة تسويتها.';
+
+  @override
+  String get guideScr6T => 'الحساب';
+
+  @override
+  String get guideScr6B => 'بيانات الشركة، الصلاحيات، وهذه الصفحة.';
+
+  @override
+  String get guideMoney1T => 'الرصيد المتاح';
+
+  @override
+  String get guideMoney1B => 'ما يمكن استخدامه لدفع الشحنات الآن.';
+
+  @override
+  String get guideMoney2T => 'المحتجز';
+
+  @override
+  String get guideMoney2B => 'مبالغ محجوزة لشحنات جارية ولم تُسوَّ بعد.';
+
+  @override
+  String get guideMoney3T => 'التحصيل';
+
+  @override
+  String get guideMoney3B =>
+      'إذا كان الاتفاق تحصيلًا عند التسليم، يظهر المبلغ في شاشة التحصيل حتى تُسجَّل التسوية.';
+
+  @override
+  String get guideLicenceNote =>
+      'صور التطبيق من ويكيميديا كومنز وPexels. الصور المذكورة أدناه برخصة CC BY أو CC BY-SA وتتطلب ذكر المؤلف والرخصة والمصدر، وهذا ما توثّقه هذه القائمة.';
+
+  @override
+  String get guideDeeds => 'نصوص الرخص';
 }

@@ -2575,6 +2575,222 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مشكلة في الطريق'**
   String get tripRoadIssue;
+
+  /// No description provided for @guideTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'دليل التطبيق'**
+  String get guideTitle;
+
+  /// No description provided for @guideIntro.
+  ///
+  /// In ar, this message translates to:
+  /// **'تطبيق شحن للشركات: تطلب الشحنة، تتابعها على الخريطة، وتُسوّى من المحفظة أو بالتحصيل عند التسليم.'**
+  String get guideIntro;
+
+  /// No description provided for @guideHowTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف يعمل التطبيق'**
+  String get guideHowTitle;
+
+  /// No description provided for @guideScreensTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشاشات'**
+  String get guideScreensTitle;
+
+  /// No description provided for @guideMoneyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحفظة والتحصيل'**
+  String get guideMoneyTitle;
+
+  /// No description provided for @guidePhotosTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصور وتراخيصها'**
+  String get guidePhotosTitle;
+
+  /// No description provided for @guideStep1T.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلب الشحنة'**
+  String get guideStep1T;
+
+  /// No description provided for @guideStep1B.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل موقع الاستلام والتسليم، وزن البضاعة ونوعها، ثم أرسل الطلب.'**
+  String get guideStep1B;
+
+  /// No description provided for @guideStep2T.
+  ///
+  /// In ar, this message translates to:
+  /// **'استلم السعر'**
+  String get guideStep2T;
+
+  /// No description provided for @guideStep2B.
+  ///
+  /// In ar, this message translates to:
+  /// **'يصلك إجمالي السعر قبل التأكيد، ويظهر الطلب في قائمة طلباتك.'**
+  String get guideStep2B;
+
+  /// No description provided for @guideStep3T.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُعيَّن الشاحنة'**
+  String get guideStep3T;
+
+  /// No description provided for @guideStep3B.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُربط الشحنة بشاحنة وسائق، ويظهر رقم الرحلة في تفاصيل الطلب.'**
+  String get guideStep3B;
+
+  /// No description provided for @guideStep4T.
+  ///
+  /// In ar, this message translates to:
+  /// **'تابع على الخريطة'**
+  String get guideStep4T;
+
+  /// No description provided for @guideStep4B.
+  ///
+  /// In ar, this message translates to:
+  /// **'موقع الشاحنة يتحدث أولًا بأول مع المحطات والمسافة المتبقية.'**
+  String get guideStep4B;
+
+  /// No description provided for @guideStep5T.
+  ///
+  /// In ar, this message translates to:
+  /// **'التسليم والحساب'**
+  String get guideStep5T;
+
+  /// No description provided for @guideStep5B.
+  ///
+  /// In ar, this message translates to:
+  /// **'عند التسليم تُخصم قيمة الشحنة من المحفظة أو تُحصَّل نقدًا.'**
+  String get guideStep5B;
+
+  /// No description provided for @guideScr1T.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلبات'**
+  String get guideScr1T;
+
+  /// No description provided for @guideScr1B.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل شحناتك بحالة كل واحدة، مع بحث وترتيب.'**
+  String get guideScr1B;
+
+  /// No description provided for @guideScr2T.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل الطلب'**
+  String get guideScr2T;
+
+  /// No description provided for @guideScr2B.
+  ///
+  /// In ar, this message translates to:
+  /// **'المسار، الوزن، التاريخ، المبلغ، والرحلة المرتبطة.'**
+  String get guideScr2B;
+
+  /// No description provided for @guideScr3T.
+  ///
+  /// In ar, this message translates to:
+  /// **'التتبع'**
+  String get guideScr3T;
+
+  /// No description provided for @guideScr3B.
+  ///
+  /// In ar, this message translates to:
+  /// **'خريطة حيّة للشاحنة، المحطات، والمسافة المتبقية.'**
+  String get guideScr3B;
+
+  /// No description provided for @guideScr4T.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحفظة'**
+  String get guideScr4T;
+
+  /// No description provided for @guideScr4B.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد المتاح والمحتجز وحركة الحساب.'**
+  String get guideScr4B;
+
+  /// No description provided for @guideScr5T.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحصيل'**
+  String get guideScr5T;
+
+  /// No description provided for @guideScr5B.
+  ///
+  /// In ar, this message translates to:
+  /// **'مبالغ التحصيل عند التسليم وحالة تسويتها.'**
+  String get guideScr5B;
+
+  /// No description provided for @guideScr6T.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحساب'**
+  String get guideScr6T;
+
+  /// No description provided for @guideScr6B.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيانات الشركة، الصلاحيات، وهذه الصفحة.'**
+  String get guideScr6B;
+
+  /// No description provided for @guideMoney1T.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد المتاح'**
+  String get guideMoney1T;
+
+  /// No description provided for @guideMoney1B.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما يمكن استخدامه لدفع الشحنات الآن.'**
+  String get guideMoney1B;
+
+  /// No description provided for @guideMoney2T.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحتجز'**
+  String get guideMoney2T;
+
+  /// No description provided for @guideMoney2B.
+  ///
+  /// In ar, this message translates to:
+  /// **'مبالغ محجوزة لشحنات جارية ولم تُسوَّ بعد.'**
+  String get guideMoney2B;
+
+  /// No description provided for @guideMoney3T.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحصيل'**
+  String get guideMoney3T;
+
+  /// No description provided for @guideMoney3B.
+  ///
+  /// In ar, this message translates to:
+  /// **'إذا كان الاتفاق تحصيلًا عند التسليم، يظهر المبلغ في شاشة التحصيل حتى تُسجَّل التسوية.'**
+  String get guideMoney3B;
+
+  /// No description provided for @guideLicenceNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'صور التطبيق من ويكيميديا كومنز وPexels. الصور المذكورة أدناه برخصة CC BY أو CC BY-SA وتتطلب ذكر المؤلف والرخصة والمصدر، وهذا ما توثّقه هذه القائمة.'**
+  String get guideLicenceNote;
+
+  /// No description provided for @guideDeeds.
+  ///
+  /// In ar, this message translates to:
+  /// **'نصوص الرخص'**
+  String get guideDeeds;
 }
 
 class _AppLocalizationsDelegate
