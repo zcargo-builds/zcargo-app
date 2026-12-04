@@ -13,6 +13,7 @@ import '../../../l10n/app_localizations.dart';
 import '../cubit/orders_cubit.dart';
 import '../model/order.dart';
 import 'order_detail_page.dart';
+import '../../client/view/client_greeting.dart';
 
 class OrdersPage extends StatelessWidget {
   const OrdersPage({super.key});
@@ -137,8 +138,10 @@ class _OrdersViewState extends State<_OrdersView> {
                                           child: Column(
                                             crossAxisAlignment: CrossAxisAlignment.start,
                                             children: [
-                                              Text(l10n.greeting,
-                                                  style: Tokens.caption.copyWith(color: Colors.white70)),
+                                              ClientGreeting(
+                                                fallback: l10n.greeting,
+                                                style: Tokens.caption.copyWith(color: Colors.white70),
+                                              ),
                                               Text(l10n.orders,
                                                   style: Tokens.h1.copyWith(color: Colors.white)),
                                             ],
