@@ -47,11 +47,10 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   }
 
   String _message(ApiException? e) {
+    if (e?.isRateLimited ?? false) return 'تم إرسال كود قريباً. جرّب بعد دقيقة.';
     switch (e?.code) {
       case 'auth_not_configured':
         return 'إعدادات الاتصال بالخادم غير مضبوطة.';
-      case 'over_email_send_rate_limit':
-        return 'تم إرسال كود قريباً. جرّب بعد دقيقة.';
       default:
         return 'تعذر إرسال الكود (${e?.code ?? 'unknown_error'}).';
     }

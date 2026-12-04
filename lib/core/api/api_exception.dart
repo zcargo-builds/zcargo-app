@@ -37,6 +37,9 @@ class ApiException implements Exception {
   bool get isUnauthorized => statusCode == 401 || code == 'unauthorized';
   bool get isForbidden => statusCode == 403 || code == 'forbidden';
 
+  /// 429 من الخادم (Supabase أو الـAPI) — حد الإرسال أو الطلبات.
+  bool get isRateLimited => statusCode == 429 || code == '429' || code == 'over_email_send_rate_limit';
+
   @override
   String toString() =>
       'ApiException($code${statusCode != null ? ' $statusCode' : ''}): $message';
