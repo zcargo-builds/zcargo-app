@@ -28,14 +28,32 @@ enum UserRole {
         UserRole.platformAdmin => 'أدمن المنصة',
       };
 
+  /// أكواد صلاحيات الباك إند اللي بتفرّق مدير الشركة عن المنسّق.
+  /// (الأكواد القديمة dispatch.write/finance.write/accounts.write كانت مش موجودة
+  /// في كتالوج الصلاحيات أصلاً، فالترقية ما كانتش بتحصل مع الـAPI الحقيقي.)
+  static const Set<String> companyAdminSignals = {
+    'drivers.manage',
+    'fleet.manage',
+    'pricing.manage',
+    'payments.create',
+    'payments.capture',
+    'finance.read',
+  };
+
+  static const Set<String> dispatcherSignals = {'orders.assign', 'trips.update'};
+
   /// ترقية الدور عندما يملك المستخدم صلاحية أعلى.
   UserRole upgradeWith(Set<String> permissions) {
-    if (this == UserRole.platformAdmin) return this;
-    if (permissions.contains('dispatch.write') || permissions.contains('trips.assign')) {
-      return UserRole.dispatcher;
-    }
-    if (permissions.contains('finance.write') || permissions.contains('accounts.write')) {
+    if (this == UserRole.platformAdmin || this == UserRole.driver) return this;
+    if (permissions.any(companyAdminSignals.contains) ||
+        permissions.contains('finance.write') ||
+        permissions.contains('accounts.write')) {
       return UserRole.companyAdmin;
+    }
+    if (permissions.any(dispatcherSignals.contains) ||
+        permissions.contains('dispatch.write') ||
+        permissions.contains('trips.assign')) {
+      return UserRole.dispatcher;
     }
     return this;
   }

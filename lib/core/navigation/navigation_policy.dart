@@ -27,6 +27,7 @@ class NavigationPolicy {
     UserRole.client: [PageIdentity.home, PageIdentity.orders, PageIdentity.wallet, PageIdentity.profile],
     UserRole.companyAdmin: [
       PageIdentity.orders,
+      PageIdentity.cod,
       PageIdentity.wallet,
       PageIdentity.profile,
     ],

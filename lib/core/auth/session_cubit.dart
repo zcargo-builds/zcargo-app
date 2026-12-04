@@ -90,18 +90,33 @@ class SessionCubit extends Cubit<SessionState> {
     }, (_) => null);
   }
 
+  /// صلاحيات المستخدم من /v1/me/permissions — بها تُرقّى الشاشات (منسّق/مدير شركة).
+  /// بدونها كل مستخدم شركة يفضل على شاشات العميل العادية.
+  Future<Set<String>> _permissions() async {
+    final api = _api;
+    if (api == null) return const <String>{};
+    final result = await api.getJson(Endpoints.mePermissions);
+    return result.fold((json) {
+      final list = json['permissions'];
+      if (list is! List) return const <String>{};
+      return list.map((e) => '$e').toSet();
+    }, (_) => const <String>{});
+  }
+
   Future<void> bootstrap() async {
     final restored = await _auth.restore();
     if (restored == null) {
       emit(const SessionSignedOut());
       return;
     }
+    final permissions = await _permissions();
     emit(SessionActive(
       profileId: restored.profileId,
       role: restored.role,
       email: restored.email,
       companyId: restored.companyId,
       companyName: restored.companyId == null ? null : await _companyName(),
+      permissions: permissions,
     ));
   }
 
@@ -117,12 +132,14 @@ class SessionCubit extends Cubit<SessionState> {
       refreshToken: session.refreshToken,
     );
     if (isClosed) return null;
+    final permissions = await _permissions();
     emit(SessionActive(
       profileId: session.profileId,
       role: session.role,
       email: session.email,
       companyId: session.companyId,
       companyName: session.companyId == null ? null : await _companyName(),
+      permissions: permissions,
     ));
     return null;
   }
