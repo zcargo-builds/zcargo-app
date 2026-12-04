@@ -47,3 +47,9 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+// Push (FCM): the Google services plugin is applied only when the Firebase config file
+// is present, so a build without a Firebase project still works.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}

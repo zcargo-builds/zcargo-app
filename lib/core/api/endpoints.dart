@@ -63,6 +63,8 @@ class Endpoints {
   static const String pricingQuote = '/v1/pricing/quote';
   static const String addresses = '/v1/addresses';
   static String address(String id) => '/v1/addresses/$id';
+  static const String devices = '/v1/devices';
+  static const String devicesUnregister = '/v1/devices/unregister';
   static const String notifications = '/v1/notifications';
   static const String notificationPreferences = '/v1/notification-preferences';
   static String notificationRead(String id) => '/v1/notifications/$id/read';
