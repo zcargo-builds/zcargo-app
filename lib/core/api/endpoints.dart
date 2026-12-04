@@ -5,6 +5,13 @@ class Endpoints {
   static const String health = '/health';
   static const String mePermissions = '/v1/me/permissions';
 
+  // التسجيل الذاتي: عميل يتفعّل فوراً، وسواق يدخل طابور موافقة الأدمن.
+  static const String authRegister = '/v1/auth/register';
+  static const String meRegistration = '/v1/me/registration';
+  static const String partnerApplications = '/v1/admin/partner-applications';
+  static String partnerApprove(String id) => '/v1/admin/partner-applications/$id/approve';
+  static String partnerReject(String id) => '/v1/admin/partner-applications/$id/reject';
+
   static const String company = '/v1/company';
   static const String accounts = '/v1/accounts';
   static const String orders = '/v1/orders';

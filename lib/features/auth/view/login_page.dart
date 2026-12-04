@@ -10,6 +10,8 @@ import '../../../core/widgets/state_strip.dart';
 import '../../../l10n/app_localizations.dart';
 import '../cubit/login_cubit.dart';
 import 'forgot_password_page.dart';
+import 'partner_signup_page.dart';
+import 'signup_page.dart';
 
 class LoginPage extends StatelessWidget {
   const LoginPage({super.key});
@@ -47,7 +49,7 @@ class _LoginViewState extends State<_LoginView> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final size = MediaQuery.sizeOf(context);
-    final heroHeight = (size.height * 0.56).clamp(280.0, 470.0);
+    final heroHeight = (size.height * 0.44).clamp(240.0, 400.0);
 
     return Scaffold(
       backgroundColor: Tokens.canvas,
@@ -238,6 +240,24 @@ class _LoginViewState extends State<_LoginView> {
                               ),
                             ),
                             const SizedBox(height: Tokens.s2),
+                            const Divider(height: Tokens.s6),
+                            SizedBox(
+                              height: 48,
+                              child: OutlinedButton.icon(
+                                onPressed: () => Navigator.of(context).push(
+                                  MaterialPageRoute<void>(builder: (_) => const PartnerSignupPage()),
+                                ),
+                                icon: const Icon(Icons.local_shipping_outlined, size: 20),
+                                label: const Text('سجّل كشريك — سواق'),
+                              ),
+                            ),
+                            const SizedBox(height: Tokens.s2),
+                            TextButton(
+                              onPressed: () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(builder: (_) => const SignupPage()),
+                              ),
+                              child: const Text('ماعندكش حساب؟ أنشئ حساب عميل'),
+                            ),
                             Align(
                               alignment: AlignmentDirectional.centerStart,
                               child: TextButton(
@@ -247,6 +267,7 @@ class _LoginViewState extends State<_LoginView> {
                                 child: const Text('نسيت كلمة السر؟'),
                               ),
                             ),
+
                           ],
                         ),
                       ),

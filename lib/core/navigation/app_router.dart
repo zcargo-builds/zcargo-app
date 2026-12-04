@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../features/auth/view/login_page.dart';
 import '../../features/auth/view/no_company_page.dart';
+import '../../features/auth/view/pending_review_page.dart';
+import '../../features/auth/view/rejected_page.dart';
 import '../../features/home/view/home_shell.dart';
 import '../auth/session_cubit.dart';
 import 'navigation_policy.dart';
@@ -46,6 +48,8 @@ class _SessionGate extends StatelessWidget {
         return switch (state) {
           SessionLoading() => const Scaffold(body: Center(child: CircularProgressIndicator())),
           SessionSignedOut() => const LoginPage(),
+          SessionPendingReview(:final email) => PendingReviewPage(email: email),
+          SessionRejected(:final email, :final reason) => RejectedPage(email: email, reason: reason),
           SessionActive(:final role, :final companyId, :final email) =>
             NavigationPolicy.needsCompanyLink(role.upgradeWith(const <String>{}), companyId)
                 ? NoCompanyPage(

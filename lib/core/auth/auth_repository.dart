@@ -69,6 +69,37 @@ class AuthRepository {
     }
   }
 
+  /// إنشاء حساب جديد. قد ترجع جلسة مباشرة، أو null لو كان تأكيد البريد مطلوباً
+  /// (حينها يدخل المستخدم بعد تأكيد بريده ويُجهَّز حسابه عند أول دخول).
+  Future<Result<AuthSession?>> signUp({
+    required String email,
+    required String password,
+  }) async {
+    if (!isConfigured) {
+      return const Err(ApiException(
+        code: 'auth_not_configured',
+        message: 'SUPABASE_URL / SUPABASE_ANON_KEY غير مضبوطين',
+      ));
+    }
+    try {
+      final res = await _dio.post<dynamic>(
+        '${Env.supabaseUrl}/auth/v1/signup',
+        data: {'email': email, 'password': password},
+        options: Options(headers: {
+          'apikey': Env.supabaseAnonKey,
+          'content-type': 'application/json',
+        }),
+      );
+      final data = res.data;
+      if (data is Map && data['access_token'] == null) return const Success(null);
+      final parsed = _sessionFrom(data);
+      if (parsed.isSuccess) return Success<AuthSession?>(parsed.valueOrNull);
+      return Err<AuthSession?>(parsed.errorOrNull ?? const ApiException(code: 'auth_bad_response', message: 'auth_bad_response'));
+    } on DioException catch (e) {
+      return Err(ApiException.fromBody(e.response?.data, e.response?.statusCode));
+    }
+  }
+
   /// تجديد الجلسة باستخدام refresh_token. ترجع true عند النجاح.
   Future<bool> refreshSession() async {
     if (!isConfigured) return false;

@@ -28,6 +28,30 @@ final class SessionSignedOut extends SessionState {
   List<Object?> get props => <Object?>[message];
 }
 
+/// حساب سائق/شريك في انتظار قرار الأدمن.
+final class SessionPendingReview extends SessionState {
+  const SessionPendingReview({this.email});
+
+  final String? email;
+
+  @override
+  List<Object?> get props => <Object?>[email];
+}
+
+/// طلب شراكة مرفوض — الرفض حالة محفوظة بسبب، وليست حذفاً.
+final class SessionRejected extends SessionState {
+  const SessionRejected({this.email, this.reason});
+
+  final String? email;
+  final String? reason;
+
+  @override
+  List<Object?> get props => <Object?>[email, reason];
+}
+
+/// نتيجة إنشاء حساب.
+enum SignUpOutcome { active, pendingReview, confirmEmail, error }
+
 final class SessionActive extends SessionState {
   const SessionActive({
     required this.profileId,
@@ -103,6 +127,45 @@ class SessionCubit extends Cubit<SessionState> {
     }, (_) => const <String>{});
   }
 
+  /// حالة التسجيل من الخادم: هل للحساب ملف؟ وهل هو مفعّل أم في الانتظار؟
+  Future<Map<String, dynamic>?> registrationState() async {
+    final api = _api;
+    if (api == null) return null;
+    final result = await api.getJson(Endpoints.meRegistration);
+    return result.fold((json) => json, (_) => null);
+  }
+
+  Future<ApiException?> _register(Map<String, dynamic> body) async {
+    final api = _api;
+    if (api == null) {
+      return const ApiException(code: 'api_missing', message: 'api_missing');
+    }
+    final result = await api.postJson(Endpoints.authRegister, body: body);
+    return result.errorOrNull;
+  }
+
+  /// يقرأ حالة التسجيل ويصدر الحالة المناسبة. ترجع true لو الحساب مفعّل.
+  Future<bool> _applyRegistration(String? email) async {
+    final reg = await registrationState();
+    if (reg == null) return true; // تعذر الاتصال: لا نحجب الدخول بسبب قراءة فاشلة
+    if (reg['registered'] != true) {
+      await _register(<String, dynamic>{'kind': 'client'});
+    }
+    final status = await registrationState();
+    final accountStatus = status?['accountStatus'];
+    if (accountStatus == 'pending_review') {
+      emit(SessionPendingReview(email: email));
+      return false;
+    }
+    if (accountStatus == 'rejected') {
+      final app = status?['application'];
+      final reason = app is Map ? app['rejectReason'] as String? : null;
+      emit(SessionRejected(email: email, reason: reason));
+      return false;
+    }
+    return true;
+  }
+
   Future<void> bootstrap() async {
     final restored = await _auth.restore();
     if (restored == null) {
@@ -132,6 +195,8 @@ class SessionCubit extends Cubit<SessionState> {
       refreshToken: session.refreshToken,
     );
     if (isClosed) return null;
+    if (!await _applyRegistration(session.email)) return null;
+    if (isClosed) return null;
     final permissions = await _permissions();
     emit(SessionActive(
       profileId: session.profileId,
@@ -142,6 +207,92 @@ class SessionCubit extends Cubit<SessionState> {
       permissions: permissions,
     ));
     return null;
+  }
+
+  /// تسجيل عميل: حساب بريد يتفعّل فوراً على شركة شخصية، بلا موافقة.
+  Future<SignUpOutcome> signUpClient({
+    required String email,
+    required String password,
+    required String fullName,
+    String? phone,
+  }) async {
+    final res = await _auth.signUp(email: email, password: password);
+    if (res.errorOrNull != null) return SignUpOutcome.error;
+    final session = res.valueOrNull;
+    if (session == null) return SignUpOutcome.confirmEmail;
+    await _tokens.save(accessToken: session.accessToken, refreshToken: session.refreshToken);
+    final err = await _register(<String, dynamic>{
+      'kind': 'client',
+      'fullName': fullName,
+      if (phone != null && phone.isNotEmpty) 'phone': phone,
+    });
+    if (err != null) return SignUpOutcome.error;
+    final st = await registrationState();
+    final companyId = st?['companyId'] as String?;
+    final permissions = await _permissions();
+    emit(SessionActive(
+      profileId: session.profileId,
+      role: session.role,
+      email: session.email,
+      companyId: companyId,
+      companyName: companyId == null ? null : await _companyName(),
+      permissions: permissions,
+    ));
+    return SignUpOutcome.active;
+  }
+
+  /// تسجيل شريك (سواق): الحساب يدخل الانتظار حتى يوافق عليه الأدمن.
+  Future<SignUpOutcome> signUpPartner({
+    required String email,
+    required String password,
+    required String fullName,
+    required String phone,
+    String? vehicleType,
+    String? plateNo,
+    String? licenseNo,
+  }) async {
+    final res = await _auth.signUp(email: email, password: password);
+    if (res.errorOrNull != null) return SignUpOutcome.error;
+    final session = res.valueOrNull;
+    if (session == null) return SignUpOutcome.confirmEmail;
+    await _tokens.save(accessToken: session.accessToken, refreshToken: session.refreshToken);
+    final err = await _register(<String, dynamic>{
+      'kind': 'partner',
+      'fullName': fullName,
+      'phone': phone,
+      if (vehicleType != null) 'vehicleType': vehicleType,
+      if (plateNo != null) 'plateNo': plateNo,
+      if (licenseNo != null) 'licenseNo': licenseNo,
+    });
+    if (err != null) return SignUpOutcome.error;
+    emit(SessionPendingReview(email: email));
+    return SignUpOutcome.pendingReview;
+  }
+
+  /// يعيد تقديم طلب شريك مرفوض (الرفض يبقى محفوظاً، والطلب الجديد يدخل الانتظار).
+  Future<ApiException?> reapplyAsPartner({
+    required String fullName,
+    required String phone,
+    String? vehicleType,
+    String? plateNo,
+    String? licenseNo,
+  }) async {
+    final err = await _register(<String, dynamic>{
+      'kind': 'partner',
+      'fullName': fullName,
+      'phone': phone,
+      if (vehicleType != null) 'vehicleType': vehicleType,
+      if (plateNo != null) 'plateNo': plateNo,
+      if (licenseNo != null) 'licenseNo': licenseNo,
+    });
+    if (err != null) return err;
+    emit(SessionPendingReview());
+    return null;
+  }
+
+  /// يحدّث حالة الحساب (شاشة الانتظار تسأل: هل وافق الأدمن؟).
+  Future<void> recheckRegistration() async {
+    await _applyRegistration(null);
   }
 
   Future<bool> refresh() async {
