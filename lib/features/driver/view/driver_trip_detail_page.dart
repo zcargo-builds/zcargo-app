@@ -54,6 +54,7 @@ class _DriverTripDetailPageState extends State<DriverTripDetailPage> {
   late final OfflineQueue _queue = OfflineQueue(storage: SecureQueueStorage());
   late final DriverActionSync _sync = DriverActionSync(locator<ApiClient>(), _queue, uploader: _uploadProof);
   int _pending = 0;
+  bool _reporting = false;
   bool _syncing = false;
   String? _battery;
 
@@ -418,14 +419,17 @@ class _DriverTripDetailPageState extends State<DriverTripDetailPage> {
 
   /// مشكلة في الطريق: تذكرة دعم للمشغّل مربوطة بالرحلة، من غير ما تغيّر حالة الرحلة.
   Future<void> _reportIssue(BuildContext context, DriverTrip trip) async {
+    if (_reporting) return;
     final issue = await showTripIssueSheet(context, reference: trip.orderReference);
     if (!mounted || issue == null) return;
     final ticket = tripIssueTicket(issue: issue, reference: trip.orderReference, tripId: trip.id);
+    _reporting = true;
     final result = await locator<ClientRepository>().createTicket(
       subject: ticket.subject,
       body: ticket.body,
       orderId: trip.orderId,
     );
+    _reporting = false;
     if (!mounted) return;
     final error = result.errorOrNull;
     ScaffoldMessenger.of(this.context).showSnackBar(SnackBar(
