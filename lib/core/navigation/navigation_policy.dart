@@ -24,7 +24,7 @@ class NavigationPolicy {
       role != UserRole.platformAdmin && (companyId == null || companyId.isEmpty);
 
   static const Map<UserRole, List<PageIdentity>> _tabs = {
-    UserRole.client: [PageIdentity.home, PageIdentity.orders, PageIdentity.wallet, PageIdentity.profile],
+    UserRole.client: [PageIdentity.home, PageIdentity.orders, PageIdentity.tracking, PageIdentity.profile],
     UserRole.companyAdmin: [
       PageIdentity.orders,
       PageIdentity.cod,

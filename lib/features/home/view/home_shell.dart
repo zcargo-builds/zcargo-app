@@ -9,6 +9,7 @@ import '../../admin/view/admin_shell.dart';
 import '../../cod/view/cod_page.dart';
 import '../../driver/view/driver_trips_page.dart';
 import '../../client/view/client_home_page.dart';
+import '../../client/view/client_tracking_tab.dart';
 import '../../orders/view/orders_page.dart';
 import '../../profile/view/profile_page.dart';
 import '../../wallet/view/wallet_page.dart';
@@ -55,7 +56,8 @@ class _HomeShellState extends State<HomeShell> {
         PageIdentity.profile => const ProfilePage(),
         PageIdentity.wallet => const WalletPage(),
         PageIdentity.cod => const CodPage(),
-        PageIdentity.orderDetails || PageIdentity.tracking => const SizedBox.shrink(),
+        PageIdentity.tracking => const ClientTrackingTab(),
+        PageIdentity.orderDetails => const SizedBox.shrink(),
       };
 
   NavigationDestination _destinationFor(PageIdentity page) {
@@ -77,7 +79,9 @@ class _HomeShellState extends State<HomeShell> {
           icon: const Icon(Icons.dashboard_outlined), label: l10n.dispatcherBoard),
       PageIdentity.adminDashboard => NavigationDestination(
           icon: const Icon(Icons.insights_outlined), label: l10n.adminDashboard),
-      PageIdentity.orderDetails || PageIdentity.tracking => NavigationDestination(
+      PageIdentity.tracking => const NavigationDestination(
+          icon: Icon(Icons.map_outlined), label: 'تتبع الشحنة'),
+      PageIdentity.orderDetails => NavigationDestination(
           icon: const Icon(Icons.arrow_forward), label: ''),
     };
   }

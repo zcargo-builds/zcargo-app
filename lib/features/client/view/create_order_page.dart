@@ -14,7 +14,21 @@ import '../../orders/view/order_detail_page.dart';
 /// إنشاء طلب شحن: داخلي (بمسافة على الخريطة) أو دولي (وزن حجمي + رسوم).
 /// التسعير يتم على الخادم بعد إنشاء الطلب، ولا تظهر أي أرقام من العميل.
 class CreateOrderPage extends StatefulWidget {
-  const CreateOrderPage({super.key});
+  const CreateOrderPage({
+    super.key,
+    this.international = false,
+    this.truckTypeCode,
+    this.cargoHint,
+  });
+
+  /// يفتح النموذج على الشحن الدولي مباشرة (من بلاطة «شحن دولي»).
+  final bool international;
+
+  /// فئة الشاحنة المقترحة (كود الخادم: quarter/jumbo/truck_5t/truck_10t/trailer).
+  final String? truckTypeCode;
+
+  /// وصف مبدئي للحمولة حسب الخدمة المختارة — المستخدم يقدر يغيّره.
+  final String? cargoHint;
 
   @override
   State<CreateOrderPage> createState() => _CreateOrderPageState();
@@ -33,7 +47,7 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
   final _originCity = TextEditingController();
   final _destinationCity = TextEditingController();
 
-  bool _international = false;
+  late bool _international = false;
   String _mode = 'sea';
   String _incoterm = 'CIF';
   bool _cooling = false;
@@ -49,6 +63,9 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
   @override
   void initState() {
     super.initState();
+    _international = widget.international;
+    final hint = widget.cargoHint;
+    if (hint != null && hint.isNotEmpty) _cargo.text = hint;
     _loadOptions();
   }
 
@@ -72,7 +89,11 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
       if (def.isNotEmpty) _pickupId ??= def.first.id;
       if (_pickupId == null && _addresses.isNotEmpty) _pickupId = _addresses.first.id;
       if (_truckTypeId == null && _truckTypes.isNotEmpty) {
-        _truckTypeId = _truckTypes.first.id;
+        final wanted = widget.truckTypeCode;
+        final match = wanted == null
+            ? null
+            : _truckTypes.where((t) => t.code == wanted).toList(growable: false);
+        _truckTypeId = (match != null && match.isNotEmpty) ? match.first.id : _truckTypes.first.id;
       }
     });
   }
