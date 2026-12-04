@@ -913,6 +913,156 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إلغاء'**
   String get driverActionCancel;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعدادات'**
+  String get settingsTitle;
+
+  /// No description provided for @settingsSectionAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحساب'**
+  String get settingsSectionAccount;
+
+  /// No description provided for @settingsProfile.
+  ///
+  /// In ar, this message translates to:
+  /// **'الملف الشخصي'**
+  String get settingsProfile;
+
+  /// No description provided for @settingsNameUnset.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُحدد الاسم'**
+  String get settingsNameUnset;
+
+  /// No description provided for @settingsEmail.
+  ///
+  /// In ar, this message translates to:
+  /// **'البريد الإلكتروني'**
+  String get settingsEmail;
+
+  /// No description provided for @settingsPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الهاتف'**
+  String get settingsPhone;
+
+  /// No description provided for @settingsPhoneMissing.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُضف'**
+  String get settingsPhoneMissing;
+
+  /// No description provided for @settingsSectionService.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخدمة'**
+  String get settingsSectionService;
+
+  /// No description provided for @settingsAddresses.
+  ///
+  /// In ar, this message translates to:
+  /// **'العناوين المحفوظة'**
+  String get settingsAddresses;
+
+  /// No description provided for @settingsAddressesSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاستلام والتسليم'**
+  String get settingsAddressesSubtitle;
+
+  /// No description provided for @settingsNotifications.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات'**
+  String get settingsNotifications;
+
+  /// No description provided for @settingsUnread.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} غير مقروء'**
+  String settingsUnread(int count);
+
+  /// No description provided for @settingsNoNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا جديد'**
+  String get settingsNoNew;
+
+  /// No description provided for @settingsNotifPrefs.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفضيلات الإشعارات'**
+  String get settingsNotifPrefs;
+
+  /// No description provided for @settingsNotifPrefsSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار اللي يوصلك وإيه لأ'**
+  String get settingsNotifPrefsSubtitle;
+
+  /// No description provided for @settingsSupport.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدعم'**
+  String get settingsSupport;
+
+  /// No description provided for @settingsSupportSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذاكر ومتابعة'**
+  String get settingsSupportSubtitle;
+
+  /// No description provided for @settingsSectionApp.
+  ///
+  /// In ar, this message translates to:
+  /// **'التطبيق'**
+  String get settingsSectionApp;
+
+  /// No description provided for @settingsGuide.
+  ///
+  /// In ar, this message translates to:
+  /// **'دليل التطبيق'**
+  String get settingsGuide;
+
+  /// No description provided for @settingsGuideSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف يعمل، والصور وتراخيصها'**
+  String get settingsGuideSubtitle;
+
+  /// No description provided for @settingsLanguage.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللغة'**
+  String get settingsLanguage;
+
+  /// No description provided for @settingsLanguageValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'العربية'**
+  String get settingsLanguageValue;
+
+  /// No description provided for @settingsAbout.
+  ///
+  /// In ar, this message translates to:
+  /// **'عن زد كارجو'**
+  String get settingsAbout;
+
+  /// No description provided for @settingsAboutSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإصدار 1.0.0'**
+  String get settingsAboutSubtitle;
+
+  /// No description provided for @settingsSignOut.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الخروج'**
+  String get settingsSignOut;
 }
 
 class _AppLocalizationsDelegate

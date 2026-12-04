@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/auth/session_cubit.dart';
 import '../../../core/di/locator.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../client/data/client_repository.dart';
 import '../../client/model/client_models.dart';
 import '../../client/view/addresses_page.dart';
@@ -48,19 +49,20 @@ class _SettingsPageState extends State<SettingsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final session = context.watch<SessionCubit>().state;
     final email = session is SessionActive ? (session.email ?? '') : '';
     return Scaffold(
       backgroundColor: Tokens.surfaceMuted,
-      appBar: AppBar(title: const Text('الإعدادات'), backgroundColor: Tokens.surface),
+      appBar: AppBar(title: Text(l10n.settingsTitle), backgroundColor: Tokens.surface),
       body: ListView(
         padding: Tokens.pagePadding,
         children: [
-          _section('الحساب'),
+          _section(l10n.settingsSectionAccount),
           _row(
             icon: Icons.person_outline,
-            title: 'الملف الشخصي',
-            subtitle: _loading ? '…' : (_profile?.fullName.isNotEmpty == true ? _profile!.fullName : 'لم يُحدد الاسم'),
+            title: l10n.settingsProfile,
+            subtitle: _loading ? '…' : (_profile?.fullName.isNotEmpty == true ? _profile!.fullName : l10n.settingsNameUnset),
             onTap: () async {
               await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const EditProfilePage()));
               _load();
@@ -68,28 +70,28 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           _row(
             icon: Icons.alternate_email,
-            title: 'البريد الإلكتروني',
+            title: l10n.settingsEmail,
             subtitle: email.isEmpty ? '—' : email,
             ltr: true,
           ),
           _row(
             icon: Icons.phone_outlined,
-            title: 'رقم الهاتف',
-            subtitle: (_profile?.phone ?? '').isEmpty ? 'لم يُضف' : _profile!.phone!,
+            title: l10n.settingsPhone,
+            subtitle: (_profile?.phone ?? '').isEmpty ? l10n.settingsPhoneMissing : _profile!.phone!,
             ltr: true,
           ),
           const SizedBox(height: Tokens.s4),
-          _section('الخدمة'),
+          _section(l10n.settingsSectionService),
           _row(
             icon: Icons.place_outlined,
-            title: 'العناوين المحفوظة',
-            subtitle: 'الاستلام والتسليم',
+            title: l10n.settingsAddresses,
+            subtitle: l10n.settingsAddressesSubtitle,
             onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AddressesPage())),
           ),
           _row(
             icon: Icons.notifications_none_rounded,
-            title: 'الإشعارات',
-            subtitle: _unread > 0 ? '$_unread غير مقروء' : 'لا جديد',
+            title: l10n.settingsNotifications,
+            subtitle: _unread > 0 ? l10n.settingsUnread(_unread) : l10n.settingsNoNew,
             onTap: () async {
               await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const NotificationsPage()));
               _load();
@@ -97,35 +99,35 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           _row(
             icon: Icons.tune_rounded,
-            title: 'تفضيلات الإشعارات',
-            subtitle: 'اختار اللي يوصلك وإيه لأ',
+            title: l10n.settingsNotifPrefs,
+            subtitle: l10n.settingsNotifPrefsSubtitle,
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const NotificationPreferencesPage()),
             ),
           ),
           _row(
             icon: Icons.support_agent_outlined,
-            title: 'الدعم',
-            subtitle: 'تذاكر ومتابعة',
+            title: l10n.settingsSupport,
+            subtitle: l10n.settingsSupportSubtitle,
             onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SupportPage())),
           ),
           const SizedBox(height: Tokens.s4),
-          _section('التطبيق'),
+          _section(l10n.settingsSectionApp),
           _row(
             icon: Icons.menu_book_outlined,
-            title: 'دليل التطبيق',
-            subtitle: 'كيف يعمل، والصور وتراخيصها',
+            title: l10n.settingsGuide,
+            subtitle: l10n.settingsGuideSubtitle,
             onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AppGuidePage())),
           ),
           _row(
             icon: Icons.language_outlined,
-            title: 'اللغة',
-            subtitle: 'العربية',
+            title: l10n.settingsLanguage,
+            subtitle: l10n.settingsLanguageValue,
           ),
           _row(
             icon: Icons.info_outline,
-            title: 'عن زد كارجو',
-            subtitle: 'الإصدار 1.0.0',
+            title: l10n.settingsAbout,
+            subtitle: l10n.settingsAboutSubtitle,
           ),
           const SizedBox(height: Tokens.s5),
           SizedBox(
@@ -133,7 +135,7 @@ class _SettingsPageState extends State<SettingsPage> {
             child: OutlinedButton.icon(
               onPressed: () => context.read<SessionCubit>().signOut(),
               icon: const Icon(Icons.logout_rounded, size: 18, color: Tokens.danger),
-              label: Text('تسجيل الخروج', style: Tokens.h3.copyWith(color: Tokens.danger)),
+              label: Text(l10n.settingsSignOut, style: Tokens.h3.copyWith(color: Tokens.danger)),
               style: OutlinedButton.styleFrom(side: const BorderSide(color: Tokens.line)),
             ),
           ),

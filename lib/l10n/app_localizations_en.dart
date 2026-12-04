@@ -421,4 +421,81 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get driverActionCancel => 'Cancel';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsSectionAccount => 'Account';
+
+  @override
+  String get settingsProfile => 'Profile';
+
+  @override
+  String get settingsNameUnset => 'Name not set';
+
+  @override
+  String get settingsEmail => 'Email';
+
+  @override
+  String get settingsPhone => 'Phone';
+
+  @override
+  String get settingsPhoneMissing => 'Not added';
+
+  @override
+  String get settingsSectionService => 'Service';
+
+  @override
+  String get settingsAddresses => 'Saved addresses';
+
+  @override
+  String get settingsAddressesSubtitle => 'Pickup and drop-off';
+
+  @override
+  String get settingsNotifications => 'Notifications';
+
+  @override
+  String settingsUnread(int count) {
+    return '$count unread';
+  }
+
+  @override
+  String get settingsNoNew => 'Nothing new';
+
+  @override
+  String get settingsNotifPrefs => 'Notification preferences';
+
+  @override
+  String get settingsNotifPrefsSubtitle => 'Choose what reaches you';
+
+  @override
+  String get settingsSupport => 'Support';
+
+  @override
+  String get settingsSupportSubtitle => 'Tickets and follow-up';
+
+  @override
+  String get settingsSectionApp => 'App';
+
+  @override
+  String get settingsGuide => 'App guide';
+
+  @override
+  String get settingsGuideSubtitle => 'How it works, images and licences';
+
+  @override
+  String get settingsLanguage => 'Language';
+
+  @override
+  String get settingsLanguageValue => 'Arabic';
+
+  @override
+  String get settingsAbout => 'About ZCargo';
+
+  @override
+  String get settingsAboutSubtitle => 'Version 1.0.0';
+
+  @override
+  String get settingsSignOut => 'Sign out';
 }

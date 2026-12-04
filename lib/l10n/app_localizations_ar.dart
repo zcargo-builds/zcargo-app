@@ -420,4 +420,81 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get driverActionCancel => 'إلغاء';
+
+  @override
+  String get settingsTitle => 'الإعدادات';
+
+  @override
+  String get settingsSectionAccount => 'الحساب';
+
+  @override
+  String get settingsProfile => 'الملف الشخصي';
+
+  @override
+  String get settingsNameUnset => 'لم يُحدد الاسم';
+
+  @override
+  String get settingsEmail => 'البريد الإلكتروني';
+
+  @override
+  String get settingsPhone => 'رقم الهاتف';
+
+  @override
+  String get settingsPhoneMissing => 'لم يُضف';
+
+  @override
+  String get settingsSectionService => 'الخدمة';
+
+  @override
+  String get settingsAddresses => 'العناوين المحفوظة';
+
+  @override
+  String get settingsAddressesSubtitle => 'الاستلام والتسليم';
+
+  @override
+  String get settingsNotifications => 'الإشعارات';
+
+  @override
+  String settingsUnread(int count) {
+    return '$count غير مقروء';
+  }
+
+  @override
+  String get settingsNoNew => 'لا جديد';
+
+  @override
+  String get settingsNotifPrefs => 'تفضيلات الإشعارات';
+
+  @override
+  String get settingsNotifPrefsSubtitle => 'اختار اللي يوصلك وإيه لأ';
+
+  @override
+  String get settingsSupport => 'الدعم';
+
+  @override
+  String get settingsSupportSubtitle => 'تذاكر ومتابعة';
+
+  @override
+  String get settingsSectionApp => 'التطبيق';
+
+  @override
+  String get settingsGuide => 'دليل التطبيق';
+
+  @override
+  String get settingsGuideSubtitle => 'كيف يعمل، والصور وتراخيصها';
+
+  @override
+  String get settingsLanguage => 'اللغة';
+
+  @override
+  String get settingsLanguageValue => 'العربية';
+
+  @override
+  String get settingsAbout => 'عن زد كارجو';
+
+  @override
+  String get settingsAboutSubtitle => 'الإصدار 1.0.0';
+
+  @override
+  String get settingsSignOut => 'تسجيل الخروج';
 }
