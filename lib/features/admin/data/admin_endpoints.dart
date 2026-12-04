@@ -21,6 +21,7 @@ class AdminEndpoints {
   static const String rbacGrants = '/v1/rbac/grants';
   static const String rbacRevoke = '/v1/rbac/grants/revoke';
   static const String supportTickets = '/v1/admin/support/tickets';
+  static const String partnerApplications = '/v1/admin/partner-applications';
 
   static String tripAssign(String tripId) => '/v1/trips/$tripId/assign';
   static String tripOverride(String tripId) => '/v1/admin/trips/$tripId/override';
@@ -28,6 +29,8 @@ class AdminEndpoints {
   static String accountStatus(String accountId) => '/v1/admin/accounts/$accountId/status';
   static String codSettle(String id) => '/v1/cod/$id/settle';
   static String documentReview(String id) => '/v1/uploads/$id/review';
+  static String partnerApprove(String id) => '/v1/admin/partner-applications/$id/approve';
+  static String partnerReject(String id) => '/v1/admin/partner-applications/$id/reject';
   static String documentUrl(String id) => '/v1/uploads/$id/url';
   static String rbacGrantsOf(String profileId) => '/v1/rbac/grants/$profileId';
   static String supportTicketStatus(String id) => '/v1/admin/support/tickets/$id/status';

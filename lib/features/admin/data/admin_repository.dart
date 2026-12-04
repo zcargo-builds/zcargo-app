@@ -11,6 +11,7 @@ import '../model/document.dart';
 import '../model/rbac.dart';
 import '../model/support_ticket.dart';
 import '../model/fleet.dart';
+import '../model/partner_application.dart';
 import 'admin_endpoints.dart';
 
 /// كل قراءات وكتابات مكتب العمليات. لا منطق مالي هنا: كل رقم يأتي من الـAPI.
@@ -76,6 +77,15 @@ abstract class AdminRepository {
 
   /// تغيير حالة تذكرة: مفتوحة، تم الرد، مقفولة.
   Future<Result<AdminTicket>> setTicketStatus(String ticketId, String status);
+
+  /// طلبات الشراكة (السواق) في طابور المراجعة.
+  Future<Result<List<PartnerApplication>>> partnerApplications({String status = 'pending'});
+
+  /// الموافقة على طلب شريك: الحساب يتفعّل ويُنشأ له صف سائق.
+  Future<Result<void>> approvePartner(String applicationId);
+
+  /// رفض طلب شريك بسبب مكتوب — الرفض يُحفظ ولا يُحذف.
+  Future<Result<void>> rejectPartner(String applicationId, String reason);
 
   /// الشركات المتاحة لاختيار الأسعار.
   Future<Result<List<PricingCompany>>> pricingCompanies();
@@ -326,6 +336,27 @@ class ApiAdminRepository implements AdminRepository {
       (json) => Success(asList(json, ['tickets']).map(AdminTicket.fromJson).toList(growable: false)),
       (error) => Err<List<AdminTicket>>(error),
     );
+  }
+
+  @override
+  Future<Result<List<PartnerApplication>>> partnerApplications({String status = 'pending'}) async {
+    final result = await _api.getJson('${AdminEndpoints.partnerApplications}?status=$status');
+    return result.fold(
+      (json) => Success(asList(json, ['applications']).map(PartnerApplication.fromJson).toList(growable: false)),
+      (error) => Err<List<PartnerApplication>>(error),
+    );
+  }
+
+  @override
+  Future<Result<void>> approvePartner(String applicationId) async {
+    final result = await _api.postJson(AdminEndpoints.partnerApprove(applicationId), body: const <String, dynamic>{});
+    return result.fold((_) => const Success(null), (error) => Err<void>(error));
+  }
+
+  @override
+  Future<Result<void>> rejectPartner(String applicationId, String reason) async {
+    final result = await _api.postJson(AdminEndpoints.partnerReject(applicationId), body: <String, dynamic>{'reason': reason});
+    return result.fold((_) => const Success(null), (error) => Err<void>(error));
   }
 
   @override

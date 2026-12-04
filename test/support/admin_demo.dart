@@ -5,6 +5,7 @@ import 'package:zcargo_app/features/admin/model/admin_account.dart';
 import 'package:zcargo_app/features/admin/model/admin_order.dart';
 import 'package:zcargo_app/features/admin/model/admin_summary.dart';
 import 'package:zcargo_app/features/admin/model/cod_collection.dart';
+import 'package:zcargo_app/features/admin/model/partner_application.dart';
 import 'package:zcargo_app/features/admin/model/company_pricing.dart';
 import 'package:zcargo_app/features/admin/model/document.dart';
 import 'package:zcargo_app/features/admin/model/rbac.dart';
@@ -193,6 +194,20 @@ class AdminDemoData {
         ),
       ];
 
+  static List<PartnerApplication> partnerApplications() => [
+        PartnerApplication(
+          id: 'app-1',
+          status: 'pending',
+          fullName: 'TEST سواق جديد',
+          phone: '+201000000022',
+          email: 'driver@zcargo.test',
+          vehicleType: 'ربع نقل',
+          plateNo: 'TEST-7777',
+          licenseNo: 'LIC-7777',
+          createdAt: DateTime(2026, 12, 4, 10, 30),
+        ),
+      ];
+
   static List<CodCollection> cod() => [
         CodCollection(id: 'cod-1', status: 'short', tripId: 'trip-9003', tripStatus: 'delivered', expectedAmount: 4200, collectedAmount: 3850, netPayable: 3740, commission: 504, handlingFee: 63, createdAt: DateTime(2026, 12, 2, 18, 30)),
         CodCollection(id: 'cod-2', status: 'collected', tripId: 'trip-9001', tripStatus: 'in_transit', expectedAmount: 3775, collectedAmount: 3775, netPayable: 3322, commission: 453, handlingFee: 57, createdAt: DateTime(2026, 12, 3, 15, 10)),
@@ -336,6 +351,24 @@ class DemoAdminRepository implements AdminRepository {
       reviewedAt: DateTime(2026, 11, 29, 8),
     ),
   ];
+
+  @override
+  Future<Result<List<PartnerApplication>>> partnerApplications({String status = 'pending'}) async {
+    await _wait();
+    return Success(AdminDemoData.partnerApplications().where((a) => a.status == status).toList(growable: false));
+  }
+
+  @override
+  Future<Result<void>> approvePartner(String applicationId) async {
+    await _wait();
+    return const Success(null);
+  }
+
+  @override
+  Future<Result<void>> rejectPartner(String applicationId, String reason) async {
+    await _wait();
+    return const Success(null);
+  }
 
   @override
   Future<Result<List<AdminTicket>>> supportTickets() async {

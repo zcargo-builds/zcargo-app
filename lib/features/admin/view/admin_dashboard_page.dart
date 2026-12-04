@@ -12,6 +12,7 @@ import '../model/admin_summary.dart';
 import 'admin_format.dart';
 import 'admin_rbac_page.dart';
 import 'admin_scope.dart';
+import 'admin_partners_page.dart';
 import 'admin_pricing_page.dart';
 import 'admin_support_page.dart';
 import 'admin_strings.dart';
@@ -686,6 +687,18 @@ class _QuickTools extends StatelessWidget {
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
               builder: (_) => AdminSupportPage(repository: AdminScope.of(context)),
+            ),
+          ),
+        ),
+        const SizedBox(height: Tokens.s2),
+        _row(
+          icon: Icons.how_to_reg_outlined,
+          tone: IconTone.success,
+          title: 'طلبات الشراكة',
+          subtitle: 'السواقين الجدد: موافقة تفعّل الحساب، ورفض محفوظ بسببه',
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => AdminPartnersPage(repository: AdminScope.of(context)),
             ),
           ),
         ),
