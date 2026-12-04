@@ -22,6 +22,7 @@ import '../../../core/offline/secure_queue_storage.dart';
 import '../cubit/driver_trips_cubit.dart';
 import '../data/driver_action_sync.dart';
 import '../data/driver_cod_repository.dart';
+import '../../client/data/client_repository.dart';
 import '../model/driver_photos.dart';
 import '../model/driver_stage.dart';
 import '../model/driver_trip.dart';
@@ -269,6 +270,7 @@ class _DriverTripDetailPageState extends State<DriverTripDetailPage> {
             onFail: () => _fail(context, trip),
             onCollect: () => _collect(context, trip),
             onRefuse: () => _refuse(context, trip),
+            onIssue: () => _reportIssue(context, trip),
           ),
         );
       },
@@ -414,6 +416,19 @@ class _DriverTripDetailPageState extends State<DriverTripDetailPage> {
     await _syncPending();
   }
 
+  /// مشكلة في الطريق: تذكرة دعم للمشغّل مربوطة بالرحلة، من غير ما تغيّر حالة الرحلة.
+  Future<void> _reportIssue(BuildContext context, DriverTrip trip) async {
+    final issue = await showTripIssueSheet(context, reference: trip.orderReference);
+    if (!mounted || issue == null) return;
+    final ticket = tripIssueTicket(issue: issue, reference: trip.orderReference, tripId: trip.id);
+    final result = await locator<ClientRepository>().createTicket(subject: ticket.subject, body: ticket.body);
+    if (!mounted) return;
+    final error = result.errorOrNull;
+    ScaffoldMessenger.of(this.context).showSnackBar(SnackBar(
+      content: Text(error == null ? 'تم إرسال المشكلة للمشغّل' : 'تعذر إرسال المشكلة (${error.code})'),
+    ));
+  }
+
   Future<void> _fail(BuildContext context, DriverTrip trip) async {
     final cubit = context.read<DriverTripsCubit>();
     final reason = await showFailureSheet(context);
@@ -510,6 +525,7 @@ class _ActionBar extends StatelessWidget {
     required this.onFail,
     required this.onCollect,
     required this.onRefuse,
+    required this.onIssue,
   });
 
   final DriverTrip trip;
@@ -519,6 +535,7 @@ class _ActionBar extends StatelessWidget {
   final VoidCallback onFail;
   final VoidCallback onCollect;
   final VoidCallback onRefuse;
+  final VoidCallback onIssue;
 
   @override
   Widget build(BuildContext context) {
@@ -555,6 +572,10 @@ class _ActionBar extends StatelessWidget {
                 onPressed: busy ? null : onFail,
                 child: Text('تعذّرت الرحلة', style: Tokens.caption.copyWith(color: Tokens.danger, fontWeight: FontWeight.w700)),
               ),
+            TextButton(
+              onPressed: busy ? null : onIssue,
+              child: Text('مشكلة في الطريق', style: Tokens.caption.copyWith(color: Tokens.warning, fontWeight: FontWeight.w700)),
+            ),
           ],
         ),
       ),

@@ -183,6 +183,126 @@ class _DeliveryProofSheetState extends State<DeliveryProofSheet> {
   }
 }
 
+/// مشكلة في الطريق: سبب جاهز + ملاحظة، بتتحول لتذكرة دعم مربوطة بالرحلة.
+class TripIssue {
+  const TripIssue({required this.reason, this.note});
+
+  final String reason;
+  final String? note;
+}
+
+const tripIssueReasons = <String>[
+  'عطل في الشاحنة',
+  'حادث على الطريق',
+  'الطريق مقفول',
+  'ظرف أمني',
+  'تأخير من العميل',
+  'سبب آخر',
+];
+
+/// عنوان ونص تذكرة الدعم لمشكلة في الطريق — دالة نقية عشان تتختبر لوحدها.
+({String subject, String body}) tripIssueTicket({
+  required TripIssue issue,
+  String? reference,
+  String? tripId,
+}) {
+  final ref = (reference != null && reference.trim().isNotEmpty) ? reference.trim() : (tripId ?? '');
+  final note = issue.note?.trim() ?? '';
+  return (
+    subject: 'مشكلة في الطريق — $ref',
+    body: [
+      'السبب: ${issue.reason}',
+      if (note.isNotEmpty) 'ملاحظة السائق: $note',
+      if (tripId != null) 'الرحلة: $tripId',
+    ].join('\n'),
+  );
+}
+
+Future<TripIssue?> showTripIssueSheet(BuildContext context, {String? reference}) =>
+    _sheet<TripIssue>(context, _TripIssueSheet(reference: reference));
+
+class _TripIssueSheet extends StatefulWidget {
+  const _TripIssueSheet({this.reference});
+
+  final String? reference;
+
+  @override
+  State<_TripIssueSheet> createState() => _TripIssueSheetState();
+}
+
+class _TripIssueSheetState extends State<_TripIssueSheet> {
+  final _note = TextEditingController();
+  String? _reason;
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Tokens.s4, 0, Tokens.s4, Tokens.s4),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const _Grip(),
+          Row(
+            children: [
+              const ZcIconTile(icon: Icons.report_problem_outlined, tone: IconTone.warning),
+              const SizedBox(width: Tokens.s3),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('مشكلة في الطريق', style: Tokens.h2),
+                    Text(
+                      widget.reference ?? '',
+                      style: Tokens.caption.copyWith(color: Tokens.inkSoft),
+                      textDirection: TextDirection.ltr,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: Tokens.s3),
+          Wrap(
+            spacing: Tokens.s2,
+            runSpacing: Tokens.s2,
+            children: [
+              for (final reason in tripIssueReasons)
+                ChoiceChip(
+                  label: Text(reason, style: Tokens.caption),
+                  selected: _reason == reason,
+                  onSelected: (_) => setState(() => _reason = reason),
+                ),
+            ],
+          ),
+          const SizedBox(height: Tokens.s3),
+          TextField(
+            controller: _note,
+            maxLines: 2,
+            decoration: const InputDecoration(labelText: 'تفاصيل (اختياري)', prefixIcon: Icon(Icons.notes_outlined)),
+          ),
+          const SizedBox(height: Tokens.s4),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              onPressed: _reason == null
+                  ? null
+                  : () => Navigator.of(context).pop(TripIssue(reason: _reason!, note: _note.text)),
+              child: const Text('إرسال للمشغّل'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// سبب تعذّر الرحلة (يُرسل ملاحظة للانتقال إلى failed).
 Future<String?> showFailureSheet(BuildContext context) => _sheet<String>(context, const _FailureSheet());
 
