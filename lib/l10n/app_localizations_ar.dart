@@ -497,4 +497,66 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsSignOut => 'تسجيل الخروج';
+
+  @override
+  String get clientHomeGreeting => 'أهلاً بك';
+
+  @override
+  String clientHomeGreetingName(String name) {
+    return 'أهلاً، $name';
+  }
+
+  @override
+  String get clientHomePrompt => 'إيه اللي محتاج تشحنه النهاردة؟';
+
+  @override
+  String get clientHomeServices => 'الخدمات';
+
+  @override
+  String get clientHomeHeroFallback => 'خدمات نقل وشحن البضائع';
+
+  @override
+  String get clientHomeServiceFurniture => 'نقل أثاث';
+
+  @override
+  String get clientHomeServiceFurnitureSub => 'من وإلى باب البيت';
+
+  @override
+  String get clientHomeServiceGovernorates => 'شحن محافظات';
+
+  @override
+  String get clientHomeServiceGovernoratesSub => 'بين كل المحافظات';
+
+  @override
+  String get clientHomeServiceParcel => 'شحن طرد';
+
+  @override
+  String get clientHomeServiceParcelSub => 'طرود صغيرة';
+
+  @override
+  String get clientHomeServiceFreight => 'شحن بضائع';
+
+  @override
+  String get clientHomeServiceFreightSub => 'حمولات تجارية';
+
+  @override
+  String get clientHomeServiceTracking => 'تتبع الشحنة';
+
+  @override
+  String get clientHomeServiceTrackingSub => 'موقع مباشر';
+
+  @override
+  String get clientHomeServiceSupport => 'الدعم';
+
+  @override
+  String get clientHomeServiceSupportSub => 'تواصل معنا';
+
+  @override
+  String get clientHomeIntlShipping => 'شحن دولي';
+
+  @override
+  String get clientHomeIntlShippingSub => 'من وإلى مصر — إنكوترمز ومدة متوقعة';
+
+  @override
+  String get clientHomeOrderNow => 'لطلب شحنة الآن';
 }

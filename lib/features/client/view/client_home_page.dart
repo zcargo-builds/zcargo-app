@@ -5,6 +5,7 @@ import '../../../core/assets/images.dart';
 import '../../../core/auth/session_cubit.dart';
 import '../../../core/di/locator.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../wallet/view/wallet_page.dart';
 import '../data/client_repository.dart';
 import '../model/client_models.dart';
@@ -194,18 +195,19 @@ class _GreetingNameState extends State<_GreetingName> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final name = _name;
     return Column(
       children: [
         Text(
-          name == null ? 'أهلاً بك' : 'أهلاً، $name',
+          name == null ? l10n.clientHomeGreeting : l10n.clientHomeGreetingName(name),
           textAlign: TextAlign.center,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: Tokens.h2.copyWith(color: zNavy, fontWeight: FontWeight.w800, fontSize: 19),
         ),
         const SizedBox(height: 2),
-        Text('إيه اللي محتاج تشحنه النهاردة؟',
+        Text(l10n.clientHomePrompt,
             textAlign: TextAlign.center,
             style: Tokens.caption.copyWith(color: Tokens.inkSoft),
             maxLines: 1,
@@ -311,7 +313,8 @@ class _HeroBanner extends StatelessWidget {
           errorBuilder: (_, __, ___) => Container(
             color: zNavy,
             alignment: Alignment.center,
-            child: const Text('خدمات نقل وشحن البضائع', style: TextStyle(color: Colors.white)),
+            child: Text(AppLocalizations.of(context).clientHomeHeroFallback,
+                style: const TextStyle(color: Colors.white)),
           ),
         ),
       ),
@@ -323,13 +326,13 @@ class _ServicesGrid extends StatelessWidget {
   const _ServicesGrid();
 
   /// الخدمات المعتمدة + مدخلين حقيقيين يكملان الشبكة ثلاثية الأعمدة.
-  static const List<({IconData icon, String title, String subtitle})> _services = [
-    (icon: Icons.chair_rounded, title: 'نقل أثاث', subtitle: 'من وإلى باب البيت'),
-    (icon: Icons.alt_route_rounded, title: 'شحن محافظات', subtitle: 'بين كل المحافظات'),
-    (icon: Icons.inventory_2_rounded, title: 'شحن طرد', subtitle: 'طرود صغيرة'),
-    (icon: Icons.local_shipping_rounded, title: 'شحن بضائع', subtitle: 'حمولات تجارية'),
-    (icon: Icons.map_rounded, title: 'تتبع الشحنة', subtitle: 'موقع مباشر'),
-    (icon: Icons.support_agent_rounded, title: 'الدعم', subtitle: 'تواصل معنا'),
+  static List<({IconData icon, String title, String subtitle})> _services(AppLocalizations l10n) => [
+    (icon: Icons.chair_rounded, title: l10n.clientHomeServiceFurniture, subtitle: l10n.clientHomeServiceFurnitureSub),
+    (icon: Icons.alt_route_rounded, title: l10n.clientHomeServiceGovernorates, subtitle: l10n.clientHomeServiceGovernoratesSub),
+    (icon: Icons.inventory_2_rounded, title: l10n.clientHomeServiceParcel, subtitle: l10n.clientHomeServiceParcelSub),
+    (icon: Icons.local_shipping_rounded, title: l10n.clientHomeServiceFreight, subtitle: l10n.clientHomeServiceFreightSub),
+    (icon: Icons.map_rounded, title: l10n.clientHomeServiceTracking, subtitle: l10n.clientHomeServiceTrackingSub),
+    (icon: Icons.support_agent_rounded, title: l10n.clientHomeServiceSupport, subtitle: l10n.clientHomeServiceSupportSub),
   ];
 
   static const List<String?> _trucks = ['truck_5t', null, 'quarter', null, null, null];
@@ -337,6 +340,8 @@ class _ServicesGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final services = _services(l10n);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -351,7 +356,7 @@ class _ServicesGrid extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            Text('الخدمات', style: Tokens.h3.copyWith(fontWeight: FontWeight.w800)),
+            Text(l10n.clientHomeServices, style: Tokens.h3.copyWith(fontWeight: FontWeight.w800)),
           ],
         ),
         const SizedBox(height: Tokens.s3),
@@ -363,11 +368,11 @@ class _ServicesGrid extends StatelessWidget {
           crossAxisSpacing: Tokens.s2,
           childAspectRatio: 1.06,
           children: [
-            for (var i = 0; i < _services.length; i++)
+            for (var i = 0; i < services.length; i++)
               _ServiceTile(
-                icon: _services[i].icon,
-                title: _services[i].title,
-                subtitle: _services[i].subtitle,
+                icon: services[i].icon,
+                title: services[i].title,
+                subtitle: services[i].subtitle,
                 onTap: () => _onTap(context, i),
               ),
           ],
@@ -462,6 +467,7 @@ class _InternationalTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Material(
       color: Tokens.surface,
       borderRadius: BorderRadius.circular(Tokens.rLg),
@@ -486,9 +492,9 @@ class _InternationalTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('شحن دولي',
+                    Text(l10n.clientHomeIntlShipping,
                         style: Tokens.body.copyWith(fontWeight: FontWeight.w800, fontSize: 15, color: zNavy)),
-                    Text('من وإلى مصر — إنكوترمز ومدة متوقعة',
+                    Text(l10n.clientHomeIntlShippingSub,
                         style: Tokens.caption.copyWith(color: Tokens.inkSoft, fontSize: 11),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis),
@@ -511,6 +517,7 @@ class _CtaButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return SizedBox(
       height: 56,
       child: DecoratedBox(
@@ -524,11 +531,11 @@ class _CtaButton extends StatelessWidget {
           child: InkWell(
             borderRadius: BorderRadius.circular(Tokens.rLg),
             onTap: onTap,
-            child: const Center(
+            child: Center(
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text('لطلب شحنة الآن',
+                  Text(l10n.clientHomeOrderNow,
                       style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800)),
                   SizedBox(width: Tokens.s2),
                   Icon(Icons.arrow_back, color: Colors.white, size: 20),

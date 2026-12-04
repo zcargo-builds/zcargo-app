@@ -1063,6 +1063,126 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تسجيل الخروج'**
   String get settingsSignOut;
+
+  /// No description provided for @clientHomeGreeting.
+  ///
+  /// In ar, this message translates to:
+  /// **'أهلاً بك'**
+  String get clientHomeGreeting;
+
+  /// No description provided for @clientHomeGreetingName.
+  ///
+  /// In ar, this message translates to:
+  /// **'أهلاً، {name}'**
+  String clientHomeGreetingName(String name);
+
+  /// No description provided for @clientHomePrompt.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيه اللي محتاج تشحنه النهاردة؟'**
+  String get clientHomePrompt;
+
+  /// No description provided for @clientHomeServices.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخدمات'**
+  String get clientHomeServices;
+
+  /// No description provided for @clientHomeHeroFallback.
+  ///
+  /// In ar, this message translates to:
+  /// **'خدمات نقل وشحن البضائع'**
+  String get clientHomeHeroFallback;
+
+  /// No description provided for @clientHomeServiceFurniture.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقل أثاث'**
+  String get clientHomeServiceFurniture;
+
+  /// No description provided for @clientHomeServiceFurnitureSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'من وإلى باب البيت'**
+  String get clientHomeServiceFurnitureSub;
+
+  /// No description provided for @clientHomeServiceGovernorates.
+  ///
+  /// In ar, this message translates to:
+  /// **'شحن محافظات'**
+  String get clientHomeServiceGovernorates;
+
+  /// No description provided for @clientHomeServiceGovernoratesSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'بين كل المحافظات'**
+  String get clientHomeServiceGovernoratesSub;
+
+  /// No description provided for @clientHomeServiceParcel.
+  ///
+  /// In ar, this message translates to:
+  /// **'شحن طرد'**
+  String get clientHomeServiceParcel;
+
+  /// No description provided for @clientHomeServiceParcelSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'طرود صغيرة'**
+  String get clientHomeServiceParcelSub;
+
+  /// No description provided for @clientHomeServiceFreight.
+  ///
+  /// In ar, this message translates to:
+  /// **'شحن بضائع'**
+  String get clientHomeServiceFreight;
+
+  /// No description provided for @clientHomeServiceFreightSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'حمولات تجارية'**
+  String get clientHomeServiceFreightSub;
+
+  /// No description provided for @clientHomeServiceTracking.
+  ///
+  /// In ar, this message translates to:
+  /// **'تتبع الشحنة'**
+  String get clientHomeServiceTracking;
+
+  /// No description provided for @clientHomeServiceTrackingSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'موقع مباشر'**
+  String get clientHomeServiceTrackingSub;
+
+  /// No description provided for @clientHomeServiceSupport.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدعم'**
+  String get clientHomeServiceSupport;
+
+  /// No description provided for @clientHomeServiceSupportSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'تواصل معنا'**
+  String get clientHomeServiceSupportSub;
+
+  /// No description provided for @clientHomeIntlShipping.
+  ///
+  /// In ar, this message translates to:
+  /// **'شحن دولي'**
+  String get clientHomeIntlShipping;
+
+  /// No description provided for @clientHomeIntlShippingSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'من وإلى مصر — إنكوترمز ومدة متوقعة'**
+  String get clientHomeIntlShippingSub;
+
+  /// No description provided for @clientHomeOrderNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'لطلب شحنة الآن'**
+  String get clientHomeOrderNow;
 }
 
 class _AppLocalizationsDelegate

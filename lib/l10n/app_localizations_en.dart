@@ -498,4 +498,67 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsSignOut => 'Sign out';
+
+  @override
+  String get clientHomeGreeting => 'Welcome';
+
+  @override
+  String clientHomeGreetingName(String name) {
+    return 'Welcome, $name';
+  }
+
+  @override
+  String get clientHomePrompt => 'What do you need to ship today?';
+
+  @override
+  String get clientHomeServices => 'Services';
+
+  @override
+  String get clientHomeHeroFallback => 'Freight and transport services';
+
+  @override
+  String get clientHomeServiceFurniture => 'Furniture moving';
+
+  @override
+  String get clientHomeServiceFurnitureSub => 'Door to door';
+
+  @override
+  String get clientHomeServiceGovernorates => 'Inter-city shipping';
+
+  @override
+  String get clientHomeServiceGovernoratesSub => 'Between all governorates';
+
+  @override
+  String get clientHomeServiceParcel => 'Parcel shipping';
+
+  @override
+  String get clientHomeServiceParcelSub => 'Small parcels';
+
+  @override
+  String get clientHomeServiceFreight => 'Freight shipping';
+
+  @override
+  String get clientHomeServiceFreightSub => 'Commercial loads';
+
+  @override
+  String get clientHomeServiceTracking => 'Track shipment';
+
+  @override
+  String get clientHomeServiceTrackingSub => 'Live location';
+
+  @override
+  String get clientHomeServiceSupport => 'Support';
+
+  @override
+  String get clientHomeServiceSupportSub => 'Talk to us';
+
+  @override
+  String get clientHomeIntlShipping => 'International shipping';
+
+  @override
+  String get clientHomeIntlShippingSub =>
+      'To and from Egypt - Incoterms and lead time';
+
+  @override
+  String get clientHomeOrderNow => 'Order a shipment now';
 }
