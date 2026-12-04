@@ -5,6 +5,7 @@ import 'package:zcargo_app/features/admin/model/admin_account.dart';
 import 'package:zcargo_app/features/admin/model/admin_order.dart';
 import 'package:zcargo_app/features/admin/model/admin_summary.dart';
 import 'package:zcargo_app/features/admin/model/cod_collection.dart';
+import 'package:zcargo_app/features/admin/model/company_pricing.dart';
 import 'package:zcargo_app/features/admin/model/document.dart';
 import 'package:zcargo_app/features/admin/model/rbac.dart';
 import 'package:zcargo_app/features/admin/model/support_ticket.dart';
@@ -340,6 +341,45 @@ class DemoAdminRepository implements AdminRepository {
   Future<Result<List<AdminTicket>>> supportTickets() async {
     await _wait();
     return Success(AdminDemoData.tickets());
+  }
+
+  @override
+  Future<Result<List<PricingCompany>>> pricingCompanies() async {
+    await _wait();
+    return const Success(<PricingCompany>[
+      PricingCompany(id: 'co-1', name: 'شركة النيل'),
+      PricingCompany(id: 'co-2', name: 'شركة الدلتا'),
+    ]);
+  }
+
+  @override
+  Future<Result<CompanyPricing?>> pricingRules(String companyId) async {
+    await _wait();
+    if (companyId == 'co-2') {
+      return const Success<CompanyPricing?>(CompanyPricing(
+        companyId: 'co-2',
+        baseFare: 300,
+        perKmOverrides: <String, double>{'truck_10t': 20},
+        taxPercent: 14,
+        hasRow: true,
+      ));
+    }
+    return const Success<CompanyPricing?>(null);
+  }
+
+  @override
+  Future<Result<CompanyPricing>> savePricingRules(String companyId, CompanyPricing rules) async {
+    await _wait();
+    return Success(CompanyPricing(
+      companyId: companyId,
+      baseFare: rules.baseFare,
+      perTonOverFirst: rules.perTonOverFirst,
+      coolingFee: rules.coolingFee,
+      waitingPerHour: rules.waitingPerHour,
+      perKmOverrides: rules.perKmOverrides,
+      taxPercent: rules.taxPercent,
+      hasRow: true,
+    ));
   }
 
   @override

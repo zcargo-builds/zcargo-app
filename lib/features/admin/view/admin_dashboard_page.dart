@@ -12,6 +12,7 @@ import '../model/admin_summary.dart';
 import 'admin_format.dart';
 import 'admin_rbac_page.dart';
 import 'admin_scope.dart';
+import 'admin_pricing_page.dart';
 import 'admin_support_page.dart';
 import 'admin_strings.dart';
 
@@ -685,6 +686,18 @@ class _QuickTools extends StatelessWidget {
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
               builder: (_) => AdminSupportPage(repository: AdminScope.of(context)),
+            ),
+          ),
+        ),
+        const SizedBox(height: Tokens.s2),
+        _row(
+          icon: Icons.price_change_outlined,
+          tone: IconTone.brand,
+          title: 'أسعار الشحن',
+          subtitle: 'أساس الرحلة، الكيلومتر لكل فئة، الانتظار، والضريبة — لكل شركة',
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => AdminPricingPage(repository: AdminScope.of(context)),
             ),
           ),
         ),

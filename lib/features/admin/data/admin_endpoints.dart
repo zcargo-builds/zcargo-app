@@ -11,7 +11,8 @@ class AdminEndpoints {
   static const String receivables = '/v1/finance/receivables';
   static const String truckTypes = '/v1/fleet/truck-types';
   static const String fleetDrivers = '/v1/fleet/drivers';
-  static const String pricingRules = '/v1/pricing/rules';
+  static const String pricingRules = '/v1/pricing-rules';
+  static const String pricingCompanies = '/v1/admin/pricing/companies';
   static const String accounts = '/v1/accounts';
   static const String cod = '/v1/cod';
   static const String documents = '/v1/uploads';
@@ -30,4 +31,5 @@ class AdminEndpoints {
   static String documentUrl(String id) => '/v1/uploads/$id/url';
   static String rbacGrantsOf(String profileId) => '/v1/rbac/grants/$profileId';
   static String supportTicketStatus(String id) => '/v1/admin/support/tickets/$id/status';
+  static String pricingRulesFor(String companyId) => '/v1/pricing-rules?companyId=$companyId';
 }

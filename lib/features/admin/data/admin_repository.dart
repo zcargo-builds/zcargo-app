@@ -1,9 +1,11 @@
 import '../../../core/api/api_client.dart';
+import '../../../core/api/api_exception.dart';
 import '../../../core/api/json_util.dart';
 import '../../../core/result/result.dart';
 import '../model/admin_account.dart';
 import '../model/admin_order.dart';
 import '../model/admin_summary.dart';
+import '../model/company_pricing.dart';
 import '../model/cod_collection.dart';
 import '../model/document.dart';
 import '../model/rbac.dart';
@@ -74,6 +76,15 @@ abstract class AdminRepository {
 
   /// تغيير حالة تذكرة: مفتوحة، تم الرد، مقفولة.
   Future<Result<AdminTicket>> setTicketStatus(String ticketId, String status);
+
+  /// الشركات المتاحة لاختيار الأسعار.
+  Future<Result<List<PricingCompany>>> pricingCompanies();
+
+  /// أسعار شركة (null = لسه على قيم المنصة).
+  Future<Result<CompanyPricing?>> pricingRules(String companyId);
+
+  /// حفظ أسعار شركة، والرد هو الصف المحفوظ من الخادم.
+  Future<Result<CompanyPricing>> savePricingRules(String companyId, CompanyPricing rules);
 
   Future<Result<void>> revokeRole({
     required String profileId,
@@ -314,6 +325,46 @@ class ApiAdminRepository implements AdminRepository {
     return result.fold(
       (json) => Success(asList(json, ['tickets']).map(AdminTicket.fromJson).toList(growable: false)),
       (error) => Err<List<AdminTicket>>(error),
+    );
+  }
+
+  @override
+  Future<Result<List<PricingCompany>>> pricingCompanies() async {
+    final result = await _api.getJson(AdminEndpoints.pricingCompanies);
+    return result.fold(
+      (json) => Success(asList(json, ['companies']).map(PricingCompany.fromJson).toList(growable: false)),
+      (error) => Err<List<PricingCompany>>(error),
+    );
+  }
+
+  @override
+  Future<Result<CompanyPricing?>> pricingRules(String companyId) async {
+    final result = await _api.getJson(AdminEndpoints.pricingRulesFor(companyId));
+    return result.fold(
+      (json) {
+        final rules = json['rules'];
+        if (rules is! Map) return const Success<CompanyPricing?>(null);
+        return Success<CompanyPricing?>(CompanyPricing.fromJson(Map<String, dynamic>.from(rules)));
+      },
+      (error) => Err<CompanyPricing?>(error),
+    );
+  }
+
+  @override
+  Future<Result<CompanyPricing>> savePricingRules(String companyId, CompanyPricing rules) async {
+    final result = await _api.putJson(
+      AdminEndpoints.pricingRulesFor(companyId),
+      body: rules.toJson(),
+    );
+    return result.fold(
+      (json) {
+        final saved = json['rules'];
+        if (saved is! Map) {
+          return Err<CompanyPricing>(ApiException(code: 'rules_missing', message: 'الخادم لم يرجع الأسعار المحفوظة'));
+        }
+        return Success(CompanyPricing.fromJson(Map<String, dynamic>.from(saved)));
+      },
+      (error) => Err<CompanyPricing>(error),
     );
   }
 
