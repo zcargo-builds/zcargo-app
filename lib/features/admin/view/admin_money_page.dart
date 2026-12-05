@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/brand_header.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/icon_tile.dart';
@@ -57,20 +58,7 @@ class _MoneyView extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(Tokens.s4, Tokens.s3, Tokens.s4, 0),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                '${state.collections.length} ${state.collections.length == 1 ? 'تحصيل' : 'تحصيلات'} · ${state.shortCount} بنقص',
-                                style: Tokens.caption.copyWith(color: Tokens.inkSoft),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(l10n.adminMoney, style: Tokens.display),
-                            ],
-                          ),
-                        ),
+                        BrandHeader(title: l10n.adminMoney, subtitle: '${state.collections.length} ${state.collections.length == 1 ? 'تحصيل' : 'تحصيلات'} · ${state.shortCount} بنقص'),
                         const SizedBox(height: Tokens.s4),
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: Tokens.s4),

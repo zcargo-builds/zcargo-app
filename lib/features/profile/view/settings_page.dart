@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/auth/session_cubit.dart';
 import '../../../core/di/locator.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/brand_header.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../client/data/client_repository.dart';
 import '../../client/model/client_models.dart';
@@ -54,7 +55,10 @@ class _SettingsPageState extends State<SettingsPage> {
     final email = session is SessionActive ? (session.email ?? '') : '';
     return Scaffold(
       backgroundColor: Tokens.surfaceMuted,
-      appBar: AppBar(title: Text(l10n.settingsTitle), backgroundColor: Tokens.surface),
+      appBar: PreferredSize(
+        preferredSize: Size.fromHeight(96 + MediaQuery.paddingOf(context).top),
+        child: BrandHeader(title: l10n.settingsTitle, showBack: true, height: 96),
+      ),
       body: ListView(
         padding: Tokens.pagePadding,
         children: [

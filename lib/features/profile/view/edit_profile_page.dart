@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/di/locator.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/brand_header.dart';
 import '../../client/data/client_repository.dart';
 import '../../client/model/client_models.dart';
 
@@ -76,7 +77,10 @@ class _EditProfilePageState extends State<EditProfilePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Tokens.surfaceMuted,
-      appBar: AppBar(title: const Text('تعديل الملف الشخصي'), backgroundColor: Tokens.surface),
+      appBar: PreferredSize(
+        preferredSize: Size.fromHeight(96 + MediaQuery.paddingOf(context).top),
+        child: BrandHeader(title: 'تعديل الملف الشخصي', showBack: true, height: 96),
+      ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _loadError != null

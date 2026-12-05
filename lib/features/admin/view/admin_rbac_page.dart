@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/brand_header.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/icon_tile.dart';
 import '../../../core/widgets/state_strip.dart';
@@ -53,10 +54,9 @@ class _RbacView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Tokens.canvas,
-      appBar: AppBar(
-        backgroundColor: Tokens.canvas,
-        title: const Text('الأدوار والصلاحيات'),
-        centerTitle: false,
+      appBar: PreferredSize(
+        preferredSize: Size.fromHeight(96 + MediaQuery.paddingOf(context).top),
+        child: BrandHeader(title: 'الأدوار والصلاحيات', showBack: true, height: 96),
       ),
       body: BlocBuilder<AdminRbacCubit, AdminRbacState>(
         builder: (context, state) {

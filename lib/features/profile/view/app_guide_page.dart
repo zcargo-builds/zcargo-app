@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/assets/photo_credits.dart';
 import '../../../core/brand/logo_mark.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/brand_header.dart';
 import '../../../core/widgets/icon_tile.dart';
 import '../../../l10n/app_localizations.dart';
 
@@ -16,12 +17,9 @@ class AppGuidePage extends StatelessWidget {
     final l = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: Tokens.canvas,
-      appBar: AppBar(
-        title: Text(AppLocalizations.of(context).guideTitle),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_forward_rounded),
-          onPressed: () => Navigator.of(context).maybePop(),
-        ),
+      appBar: PreferredSize(
+        preferredSize: Size.fromHeight(96 + MediaQuery.paddingOf(context).top),
+        child: BrandHeader(title: AppLocalizations.of(context).guideTitle, showBack: true, height: 96),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(Tokens.s4, Tokens.s3, Tokens.s4, Tokens.s8),

@@ -5,6 +5,7 @@ import '../../../core/api/api_client.dart';
 import '../../../core/api/uploads_api.dart';
 import '../../../core/di/locator.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/brand_header.dart';
 import '../../../core/widgets/icon_tile.dart';
 import '../../uploads/view/upload_widgets.dart';
 
@@ -77,10 +78,9 @@ class _PartnerDocumentsPageState extends State<PartnerDocumentsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Tokens.canvas,
-      appBar: AppBar(
-        backgroundColor: Tokens.canvas,
-        elevation: 0,
-        title: Text('وثائق طلب الشراكة', style: Tokens.h2),
+      appBar: PreferredSize(
+        preferredSize: Size.fromHeight(96 + MediaQuery.paddingOf(context).top),
+        child: const BrandHeader(title: 'وثائق طلب الشراكة', showBack: true, height: 96),
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())

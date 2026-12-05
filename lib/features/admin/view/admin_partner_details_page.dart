@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/api/api_exception.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/brand_header.dart';
 import '../../../core/widgets/icon_tile.dart';
 import '../../../core/widgets/state_strip.dart';
 import '../data/admin_repository.dart';
@@ -115,10 +116,9 @@ class _AdminPartnerDetailsPageState extends State<AdminPartnerDetailsPage> {
     final d = _details;
     return Scaffold(
       backgroundColor: Tokens.canvas,
-      appBar: AppBar(
-        backgroundColor: Tokens.canvas,
-        elevation: 0,
-        title: Text('تفاصيل الطلب', style: Tokens.h2),
+      appBar: PreferredSize(
+        preferredSize: Size.fromHeight(96 + MediaQuery.paddingOf(context).top),
+        child: BrandHeader(title: 'تفاصيل الطلب', showBack: true, height: 96),
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())

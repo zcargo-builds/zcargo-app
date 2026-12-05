@@ -30,6 +30,11 @@ import 'package:zcargo_app/features/client/model/client_models.dart';
 import 'package:zcargo_app/features/client/view/client_home_page.dart';
 import 'package:zcargo_app/features/client/view/create_order_page.dart';
 import 'package:zcargo_app/features/orders/data/orders_repository.dart';
+import 'package:zcargo_app/features/client/view/notifications_page.dart';
+import 'package:zcargo_app/features/client/view/support_page.dart';
+import 'package:zcargo_app/features/client/view/addresses_page.dart';
+import 'package:zcargo_app/features/profile/view/settings_page.dart';
+import 'package:zcargo_app/features/profile/view/edit_profile_page.dart';
 
 class _FakeClientRepo implements ClientRepository {
   @override
@@ -44,6 +49,13 @@ class _FakeClientRepo implements ClientRepository {
   @override
   Future<Result<ClientProfile>> profile() async =>
       const Success(ClientProfile(id: 'u1', fullName: 'عمر'));
+  @override
+  Future<Result<List<AppNotification>>> notifications() async => Success([
+        AppNotification(id: 'n1', title: 'تم تعيين سائق لشحنتك', body: 'الطلب DELTA-2210 في الطريق للاستلام.', channel: 'push', createdAt: DateTime(2026, 12, 5, 19, 40)),
+        AppNotification(id: 'n2', title: 'تم تسليم الشحنة', body: 'وصلت شحنة CAI-8891 وتم تأكيد الاستلام.', channel: 'push', readAt: DateTime(2026, 12, 4, 12), createdAt: DateTime(2026, 12, 4, 11, 30)),
+      ]);
+  @override
+  Future<Result<List<SupportTicket>>> tickets() async => const Success(<SupportTicket>[]);
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
@@ -227,4 +239,20 @@ void main() {
     await _precacheImages(tester);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/12_create_order.png'));
   });
+
+  for (final c in <(String, Widget Function())>[
+    ('13_notifications', () => const NotificationsPage()),
+    ('14_support_empty', () => const SupportPage()),
+    ('15_addresses', () => const AddressesPage()),
+    ('16_settings', () => const SettingsPage()),
+    ('17_edit_profile', () => const EditProfilePage()),
+  ]) {
+    testWidgets(c.$1, (tester) async {
+      _sizePhone(tester);
+      await tester.pumpWidget(_app(c.$2(), session: GetIt.instance<SessionCubit>()));
+      await tester.pumpAndSettle();
+      await _precacheImages(tester);
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/${c.$1}.png'));
+    });
+  }
 }

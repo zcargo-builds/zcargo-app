@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/di/locator.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/brand_header.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../data/client_repository.dart';
 import '../model/client_models.dart';
@@ -37,7 +38,10 @@ class _SupportPageState extends State<SupportPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Tokens.surfaceMuted,
-      appBar: AppBar(title: const Text('الدعم'), backgroundColor: Tokens.surface),
+      appBar: PreferredSize(
+        preferredSize: Size.fromHeight(96 + MediaQuery.paddingOf(context).top),
+        child: BrandHeader(title: 'الدعم', showBack: true, height: 96),
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _newTicket,
         icon: const Icon(Icons.support_agent_outlined),

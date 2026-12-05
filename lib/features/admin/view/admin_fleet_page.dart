@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/brand_header.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/icon_tile.dart';
 import '../../../core/widgets/stat_strip.dart';
@@ -57,20 +58,7 @@ class _FleetViewState extends State<_FleetView> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(Tokens.s4, Tokens.s3, Tokens.s4, 0),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                '${state.trucks.length} ${state.trucks.length == 1 ? 'شاحنة' : 'شاحنات'} · ${state.activeDrivers} سائق نشط',
-                                style: Tokens.caption.copyWith(color: Tokens.inkSoft),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(l10n.adminFleet, style: Tokens.display),
-                            ],
-                          ),
-                        ),
+                        BrandHeader(title: l10n.adminFleet, subtitle: '${state.trucks.length} ${state.trucks.length == 1 ? 'شاحنة' : 'شاحنات'} · ${state.activeDrivers} سائق نشط'),
                         const SizedBox(height: Tokens.s4),
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: Tokens.s4),

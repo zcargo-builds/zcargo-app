@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/di/locator.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/brand_header.dart';
 import '../../../core/widgets/state_strip.dart';
 import '../../../core/widgets/icon_tile.dart';
 import '../../client/data/client_repository.dart';
@@ -61,7 +62,10 @@ class _NotificationPreferencesPageState extends State<NotificationPreferencesPag
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Tokens.surfaceMuted,
-      appBar: AppBar(title: const Text('تفضيلات الإشعارات'), backgroundColor: Tokens.surface),
+      appBar: PreferredSize(
+        preferredSize: Size.fromHeight(96 + MediaQuery.paddingOf(context).top),
+        child: BrandHeader(title: 'تفضيلات الإشعارات', showBack: true, height: 96),
+      ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _items.isEmpty
