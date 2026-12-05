@@ -41,3 +41,24 @@ jobs:
           name: zcargo-apk
           path: build/app/outputs/flutter-apk/app-release.apk
           retention-days: 14
+
+      # Keeps a copy of the APK in the project's own storage so it can be
+      # fetched without a GitHub login (private bucket, signed-in users only).
+      - name: Publish APK to ZCargo storage
+        env:
+          SUPABASE_URL: https://ckkyxqctcsbjknuxhobn.supabase.co
+          SUPABASE_KEY: sb_publishable_ywFDUrfO3E0_z9SNj8X_GQ_m-yslbB7
+          ZC_USER: ${{ secrets.ZCARGO_TEST_EMAIL }}
+          ZC_PASS: ${{ secrets.ZCARGO_TEST_PASSWORD }}
+        run: |
+          set -euo pipefail
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          TOKEN=$(curl -s -X POST "$SUPABASE_URL/auth/v1/token?grant_type=password" \
+            -H "apikey: $SUPABASE_KEY" -H "Content-Type: application/json" \
+            -d "{\"email\":\"$ZC_USER\",\"password\":\"$ZC_PASS\"}" | jq -r .access_token)
+          test -n "$TOKEN"
+          curl -sS -f -X POST "$SUPABASE_URL/storage/v1/object/builds/zcargo.apk" \
+            -H "apikey: $SUPABASE_KEY" -H "authorization: Bearer $TOKEN" \
+            -H "content-type: application/vnd.android.package-archive" \
+            -H "x-upsert: true" --data-binary @"$APK"
+          echo "uploaded $(stat -c%s "$APK") bytes"
