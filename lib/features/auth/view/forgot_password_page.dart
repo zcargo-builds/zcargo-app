@@ -4,6 +4,7 @@ import '../../../core/api/api_exception.dart';
 import '../../../core/auth/auth_repository.dart';
 import '../../../core/di/locator.dart';
 import '../../../core/theme/tokens.dart';
+import 'auth_widgets.dart';
 import 'reset_password_page.dart';
 
 /// نسيت كلمة السر: إدخال البريد ثم إرسال كود الاستعادة.
@@ -58,21 +59,16 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Tokens.canvas,
-      appBar: AppBar(title: const Text('استعادة كلمة السر'), backgroundColor: Tokens.canvas),
-      body: Form(
+    return AuthScaffold(
+      centered: true,
+      logoHeight: 84,
+      title: 'استعادة كلمة السر',
+      subtitle: 'هنبعت كود على بريدك. الكود بيستخدم مرة واحدة ولفترة محدودة.',
+      child: Form(
         key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(Tokens.s5, Tokens.s4, Tokens.s5, Tokens.s8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('أدخل بريد حسابك', style: Tokens.h1),
-            const SizedBox(height: Tokens.s2),
-            Text(
-              'هنبعت كود مكوّن من أرقام على البريد. الكود بيستخدم مرة واحدة ولفترة محدودة.',
-              style: Tokens.body.copyWith(color: Tokens.inkSoft),
-            ),
-            const SizedBox(height: Tokens.s5),
             TextFormField(
               controller: _email,
               keyboardType: TextInputType.emailAddress,
@@ -89,16 +85,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
               Text(_error!, style: Tokens.body.copyWith(color: Tokens.danger)),
             ],
             const SizedBox(height: Tokens.s5),
-            SizedBox(
-              height: 52,
-              child: FilledButton(
-                onPressed: _busy ? null : _send,
-                child: _busy
-                    ? const SizedBox(
-                        width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                    : const Text('إرسال الكود'),
-              ),
-            ),
+            AuthPrimaryButton(label: 'إرسال الكود', busy: _busy, onPressed: _send),
           ],
         ),
       ),

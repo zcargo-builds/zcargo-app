@@ -54,15 +54,12 @@ class _ProfilePageState extends State<ProfilePage> {
         ? String.fromCharCodes(displayName.runes.take(2))
         : (email.isEmpty ? 'ZC' : email.substring(0, 2).toUpperCase());
 
-    final isClient = session?.effectiveRole == UserRole.client;
     return Scaffold(
       backgroundColor: Tokens.canvas,
-      appBar: isClient ? null : AppBar(title: Text(l10n.profile)),
       body: ListView(
         padding: EdgeInsets.zero,
         children: [
-          if (isClient)
-            ClientBrandHeader(
+          ClientBrandHeader(
               title: l10n.profile,
               subtitleWidget: ClientGreeting(
                 fallback: 'أهلاً بك',
@@ -70,7 +67,7 @@ class _ProfilePageState extends State<ProfilePage> {
               ),
             ),
           Padding(
-            padding: EdgeInsets.fromLTRB(Tokens.s4, isClient ? Tokens.s4 : Tokens.s2, Tokens.s4, Tokens.s8),
+            padding: EdgeInsets.fromLTRB(Tokens.s4, Tokens.s4, Tokens.s4, Tokens.s8),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

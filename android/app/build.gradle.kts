@@ -36,11 +36,20 @@ android {
         abortOnError = false
     }
 
+    // مفتاح توقيع ثابت داخل الريبو الخاص: كل نسخة جديدة بتتثبّت فوق القديمة
+    // من غير حذف (الأندرويد بيرفض التحديث لو التوقيع اتغيّر بين بيلد وبيلد).
+    signingConfigs {
+        create("zcargo") {
+            storeFile = file("zcargo-release.jks")
+            storePassword = "zcargo-sign-2026"
+            keyAlias = "zcargo"
+            keyPassword = "zcargo-sign-2026"
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("zcargo")
         }
     }
 }

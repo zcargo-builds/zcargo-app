@@ -5,6 +5,7 @@ import '../../../core/api/api_exception.dart';
 import '../../../core/auth/auth_repository.dart';
 import '../../../core/di/locator.dart';
 import '../../../core/theme/tokens.dart';
+import 'auth_widgets.dart';
 
 /// إعادة تعيين كلمة السر: الكود المرسل على البريد + كلمة السر الجديدة.
 class ResetPasswordPage extends StatefulWidget {
@@ -77,58 +78,55 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Tokens.canvas,
-      appBar: AppBar(title: const Text('كلمة سر جديدة'), backgroundColor: Tokens.canvas),
-      body: _done ? _success() : _form(),
-    );
-  }
-
-  Widget _success() => ListView(
-        padding: const EdgeInsets.fromLTRB(Tokens.s5, Tokens.s4, Tokens.s5, Tokens.s8),
-        children: [
-          const Icon(Icons.check_circle_outline, size: 48, color: Tokens.success),
-          const SizedBox(height: Tokens.s3),
-          Text('تم تغيير كلمة السر', style: Tokens.h1),
-          const SizedBox(height: Tokens.s2),
-          Text('ادخل بالكلمة الجديدة.', style: Tokens.body.copyWith(color: Tokens.inkSoft)),
-          const SizedBox(height: Tokens.s5),
-          SizedBox(
-            height: 52,
-            child: FilledButton(
-              onPressed: () => Navigator.of(context).popUntil((r) => r.isFirst),
-              child: const Text('رجوع لتسجيل الدخول'),
+    return _done
+        ? AuthScaffold(
+            title: 'تم تغيير كلمة السر',
+            subtitle: 'ادخل بالكلمة الجديدة.',
+            showBack: false,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Icon(Icons.check_circle_outline, size: 56, color: Tokens.success),
+                const SizedBox(height: Tokens.s5),
+                AuthPrimaryButton(
+                  label: 'رجوع لتسجيل الدخول',
+                  onPressed: () => Navigator.of(context).popUntil((r) => r.isFirst),
+                ),
+              ],
             ),
-          ),
-        ],
-      );
+          )
+        : AuthScaffold(
+            centered: true,
+            title: 'كلمة سر جديدة',
+            subtitle: 'بعتنا كود على ${widget.email}. اكتبه هنا مع كلمة السر الجديدة.',
+            child: _form(),
+          );
+  }
 
   Widget _form() => Form(
         key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(Tokens.s5, Tokens.s4, Tokens.s5, Tokens.s8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('أدخل الكود', style: Tokens.h1),
-            const SizedBox(height: Tokens.s2),
-            Text(
-              'بعتنا كود على ${widget.email}. اكتبه هنا مع كلمة السر الجديدة.',
-              style: Tokens.body.copyWith(color: Tokens.inkSoft),
-            ),
-            const SizedBox(height: Tokens.s5),
             TextFormField(
               controller: _code,
               keyboardType: TextInputType.number,
               textDirection: TextDirection.ltr,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              decoration: const InputDecoration(labelText: 'الكود', hintText: '123456'),
+              decoration: const InputDecoration(
+                labelText: 'الكود',
+                hintText: '123456',
+                prefixIcon: Icon(Icons.pin_outlined, size: 20),
+              ),
               validator: (v) => ((v ?? '').trim().length < 4) ? 'كود غير صحيح' : null,
             ),
-            const SizedBox(height: Tokens.s4),
+            const SizedBox(height: Tokens.s3),
             TextFormField(
               controller: _password,
               obscureText: _obscure,
               decoration: InputDecoration(
                 labelText: 'كلمة السر الجديدة',
+                prefixIcon: const Icon(Icons.lock_outline, size: 20),
                 suffixIcon: IconButton(
                   onPressed: () => setState(() => _obscure = !_obscure),
                   icon: Icon(_obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined, size: 20),
@@ -136,11 +134,14 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
               ),
               validator: (v) => ((v ?? '').length < 8) ? '٨ أحرف على الأقل' : null,
             ),
-            const SizedBox(height: Tokens.s4),
+            const SizedBox(height: Tokens.s3),
             TextFormField(
               controller: _confirm,
               obscureText: _obscure,
-              decoration: const InputDecoration(labelText: 'تأكيد كلمة السر'),
+              decoration: const InputDecoration(
+                labelText: 'تأكيد كلمة السر',
+                prefixIcon: Icon(Icons.lock_outline, size: 20),
+              ),
               validator: (v) => v != _password.text ? 'الكلمتان غير متطابقتين' : null,
             ),
             if (_error != null) ...[
@@ -148,16 +149,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
               Text(_error!, style: Tokens.body.copyWith(color: Tokens.danger)),
             ],
             const SizedBox(height: Tokens.s5),
-            SizedBox(
-              height: 52,
-              child: FilledButton(
-                onPressed: _busy ? null : _submit,
-                child: _busy
-                    ? const SizedBox(
-                        width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                    : const Text('حفظ كلمة السر'),
-              ),
-            ),
+            AuthPrimaryButton(label: 'حفظ كلمة السر', busy: _busy, onPressed: _submit),
           ],
         ),
       );

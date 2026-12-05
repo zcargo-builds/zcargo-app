@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../core/assets/images.dart';
 import '../../../core/theme/tokens.dart';
 
-/// شاشة البداية: شعار زد كارجو الكامل فوق فن الأفق والشاحنة، مع مؤشر تحميل برتقالي.
+/// شاشة البداية: الشعار الكامل على خلفية بيضاء نظيفة مع مؤشر تحميل برتقالي.
+/// من غير صور تحت المؤشر، الشعار وحده في المنتصف.
 class SplashPage extends StatelessWidget {
   const SplashPage({super.key});
 
@@ -17,31 +18,33 @@ class SplashPage extends StatelessWidget {
           const Positioned.fill(
             child: DecoratedBox(
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0xFFFFFFFF), Color(0xFFF3F5F8)],
+                gradient: RadialGradient(
+                  center: Alignment(0, -0.15),
+                  radius: 0.9,
+                  colors: [Color(0xFFFFF4EF), Color(0xFFFFFFFF)],
                 ),
               ),
             ),
           ),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: Image.asset(ZcImages.brandSplashBottom, fit: BoxFit.fitWidth),
-          ),
-          Positioned.fill(
-            child: SafeArea(
-              child: Column(
-              children: [
-                const Spacer(flex: 3),
-                Image.asset(ZcImages.brandLogoFull, width: 196, fit: BoxFit.contain),
-                const SizedBox(height: Tokens.s5),
-                const _SplashLoader(),
-                const Spacer(flex: 4),
-              ],
-            ),
+          SafeArea(
+            child: Center(
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: 1),
+                duration: const Duration(milliseconds: 700),
+                curve: Curves.easeOutCubic,
+                builder: (context, t, child) => Opacity(
+                  opacity: t,
+                  child: Transform.translate(offset: Offset(0, 14 * (1 - t)), child: child),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Image.asset(ZcImages.brandLogoCut, width: 230, fit: BoxFit.contain),
+                    const SizedBox(height: Tokens.s6),
+                    const _SplashLoader(),
+                  ],
+                ),
+              ),
             ),
           ),
         ],

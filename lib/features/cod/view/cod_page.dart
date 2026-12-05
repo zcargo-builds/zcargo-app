@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../core/assets/photos.dart';
 import '../../../core/di/locator.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/brand_header.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/icon_tile.dart';
 import '../../../core/widgets/money_text.dart';
@@ -486,18 +486,12 @@ class _Hero extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        Image.asset(
-          ZcPhotos.truckTrailer,
-          fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => const ColoredBox(color: Tokens.darkCanvas),
-        ),
         const DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0xB30F1117), Color(0x4D0F1117), Color(0xF20F1117)],
-              stops: [0, 0.45, 1],
+              colors: [zNavySoft, zNavy],
             ),
           ),
         ),

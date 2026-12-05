@@ -68,28 +68,28 @@ class BrandHeader extends StatelessWidget {
       child: Container(
         height: height + top,
         decoration: BoxDecoration(
-          color: zNavy,
-          image: DecorationImage(
-            image: AssetImage(photo ?? BrandPhotos.forTitle(title)),
-            fit: BoxFit.cover,
-            alignment: Alignment.center,
+          gradient: const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [zNavySoft, zNavy],
           ),
+          image: photo == null
+              ? null
+              : DecorationImage(image: AssetImage(photo!), fit: BoxFit.cover),
         ),
         child: Stack(
           children: [
-            Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      zNavy.withValues(alpha: 0.62),
-                      zNavy.withValues(alpha: 0.88),
-                    ],
-                  ),
+            if (photo != null)
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(color: zNavy.withValues(alpha: 0.78)),
                 ),
               ),
+            // لمسة العلامة: قوس برتقالي خفيف في الزاوية، موحّد في كل الشاشات.
+            const Positioned(
+              top: -46,
+              left: -34,
+              child: _BrandArc(),
             ),
             Padding(
               padding: EdgeInsets.fromLTRB(
@@ -145,6 +145,24 @@ class BrandHeader extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _BrandArc extends StatelessWidget {
+  const _BrandArc();
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: Container(
+        width: 150,
+        height: 150,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(color: Tokens.brand.withValues(alpha: 0.28), width: 18),
         ),
       ),
     );

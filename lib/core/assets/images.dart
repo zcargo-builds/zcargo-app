@@ -20,6 +20,9 @@ class ZcImages {
   /// شعار زد كارجو الكامل (فوكس-زد + الشاحنة + التاجلاين) — من ملف البراند.
   static const String brandLogoFull = 'assets/images/brand_logo_full.png';
 
+  /// الشعار الكامل بخلفية شفافة (للشاشات البيضاء).
+  static const String brandLogoCut = 'assets/images/brand_logo_cut.png';
+
   /// بانر البراند: شاحنة عند غروب المدينة (من ملف البراند).
   static const String brandHeroTruck = 'assets/images/brand_hero_truck.png';
 

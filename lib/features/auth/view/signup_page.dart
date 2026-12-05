@@ -6,6 +6,7 @@ import '../../../core/di/locator.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/icon_tile.dart';
 import '../../../core/widgets/state_strip.dart';
+import 'auth_widgets.dart';
 
 /// إنشاء حساب عميل: يتفعّل فوراً بلا موافقة، ويجهّز له شركة شخصية على الخادم.
 class SignupPage extends StatelessWidget {
@@ -34,6 +35,7 @@ class _SignupViewState extends State<_SignupView> {
   final _phone = TextEditingController();
   final _password = TextEditingController();
   bool _busy = false;
+  bool _obscure = true;
   String? _message;
 
   @override
@@ -75,79 +77,87 @@ class _SignupViewState extends State<_SignupView> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Tokens.canvas,
-      appBar: AppBar(
-        backgroundColor: Tokens.canvas,
-        elevation: 0,
-        title: Text('حساب جديد', style: Tokens.h2),
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(Tokens.s4),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text('شحن من غير شركة', style: Tokens.h1),
-                const SizedBox(height: Tokens.s1),
-                Text(
-                  'الحساب بيتفعّل فوراً. تقدر تطلب شحنة وتتابعها من غير ما تحتاج شركة مسجّلة.',
-                  style: Tokens.caption.copyWith(color: Tokens.inkSoft),
-                ),
-                const SizedBox(height: Tokens.s5),
-                TextFormField(
-                  controller: _name,
-                  decoration: const InputDecoration(labelText: 'الاسم', prefixIcon: Icon(Icons.person_outline, size: 20)),
-                  validator: (v) => (v == null || v.trim().length < 3) ? 'اكتب اسمك' : null,
-                ),
-                const SizedBox(height: Tokens.s3),
-                TextFormField(
-                  controller: _email,
-                  keyboardType: TextInputType.emailAddress,
-                  textDirection: TextDirection.ltr,
-                  decoration: const InputDecoration(labelText: 'البريد الإلكتروني', prefixIcon: Icon(Icons.alternate_email, size: 20)),
-                  validator: (v) => (v == null || !v.contains('@')) ? 'بريد غير صحيح' : null,
-                ),
-                const SizedBox(height: Tokens.s3),
-                TextFormField(
-                  controller: _phone,
-                  keyboardType: TextInputType.phone,
-                  textDirection: TextDirection.ltr,
-                  decoration: const InputDecoration(labelText: 'الموبايل (اختياري)', prefixIcon: Icon(Icons.phone_outlined, size: 20)),
-                ),
-                const SizedBox(height: Tokens.s3),
-                TextFormField(
-                  controller: _password,
-                  obscureText: true,
-                  decoration: const InputDecoration(labelText: 'كلمة السر', prefixIcon: Icon(Icons.lock_outline, size: 20)),
-                  validator: (v) => (v == null || v.length < 6) ? '٦ أحرف على الأقل' : null,
-                ),
-                if (_message != null) ...[
-                  const SizedBox(height: Tokens.s4),
-                  ZcStateStrip(
-                    title: 'إنشاء حساب',
-                    message: _message!,
-                    icon: Icons.info_outline,
-                    tone: IconTone.neutral,
-                  ),
-                ],
-                const SizedBox(height: Tokens.s5),
-                SizedBox(
-                  height: 52,
-                  child: FilledButton(
-                    onPressed: _busy ? null : _submit,
-                    child: _busy
-                        ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                        : const Text('إنشاء الحساب'),
-                  ),
-                ),
-              ],
+    return AuthWizard(
+      title: 'حساب عميل جديد',
+      subtitle: 'الحساب بيتفعّل فوراً، وتقدر تطلب شحنة وتتابعها من غير شركة مسجّلة.',
+      submitLabel: 'إنشاء الحساب',
+      busy: _busy,
+      onSubmit: _submit,
+      messageWidget: _message == null
+          ? null
+          : ZcStateStrip(
+              title: 'إنشاء حساب',
+              message: _message!,
+              icon: Icons.info_outline,
+              tone: IconTone.neutral,
             ),
-          ),
+      steps: [
+        WizardStep(
+          label: 'بياناتك',
+          icon: Icons.person_outline,
+          title: 'عرّفنا بيك',
+          hint: 'الاسم ورقم الموبايل للتواصل بخصوص الشحنات.',
+          builder: (_) => [
+            TextFormField(
+              controller: _name,
+              textInputAction: TextInputAction.next,
+              decoration: const InputDecoration(
+                labelText: 'الاسم',
+                prefixIcon: Icon(Icons.person_outline, size: 20),
+              ),
+              validator: (v) => (v == null || v.trim().length < 3) ? 'اكتب اسمك' : null,
+            ),
+            const SizedBox(height: Tokens.s3),
+            TextFormField(
+              controller: _phone,
+              keyboardType: TextInputType.phone,
+              textDirection: TextDirection.ltr,
+              decoration: const InputDecoration(
+                labelText: 'الموبايل (اختياري)',
+                prefixIcon: Icon(Icons.phone_outlined, size: 20),
+              ),
+            ),
+          ],
         ),
-      ),
+        WizardStep(
+          label: 'الحساب',
+          icon: Icons.lock_outline,
+          title: 'بيانات الدخول',
+          hint: 'هتستخدمهم كل مرة تسجّل فيها دخول.',
+          builder: (_) => [
+            TextFormField(
+              controller: _email,
+              keyboardType: TextInputType.emailAddress,
+              textDirection: TextDirection.ltr,
+              textInputAction: TextInputAction.next,
+              decoration: const InputDecoration(
+                labelText: 'البريد الإلكتروني',
+                prefixIcon: Icon(Icons.alternate_email, size: 20),
+              ),
+              validator: (v) => (v == null || !v.contains('@')) ? 'بريد غير صحيح' : null,
+            ),
+            const SizedBox(height: Tokens.s3),
+            StatefulBuilder(
+              builder: (context, setLocal) => TextFormField(
+                controller: _password,
+                obscureText: _obscure,
+                decoration: InputDecoration(
+                  labelText: 'كلمة السر',
+                  prefixIcon: const Icon(Icons.lock_outline, size: 20),
+                  suffixIcon: IconButton(
+                    onPressed: () => setLocal(() => _obscure = !_obscure),
+                    icon: Icon(
+                      _obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                      size: 20,
+                    ),
+                  ),
+                ),
+                validator: (v) => (v == null || v.length < 6) ? '٦ أحرف على الأقل' : null,
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
