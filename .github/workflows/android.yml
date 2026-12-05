@@ -33,13 +33,13 @@ jobs:
         continue-on-error: true
 
       - name: Build release APK
-        run: flutter build apk --release
+        run: flutter build apk --release --split-per-abi
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: zcargo-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: build/app/outputs/flutter-apk/*.apk
           retention-days: 14
 
       # Keeps a copy of the APK in the project's own storage so it can be
@@ -52,7 +52,7 @@ jobs:
           ZC_PASS: ${{ secrets.ZCARGO_TEST_PASSWORD }}
         run: |
           set -euo pipefail
-          APK=build/app/outputs/flutter-apk/app-release.apk
+          APK=build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
           echo "apk bytes: $(stat -c%s "$APK")"
           TOKEN=$(curl -s -X POST "$SUPABASE_URL/auth/v1/token?grant_type=password" \
             -H "apikey: $SUPABASE_KEY" -H "Content-Type: application/json" \
