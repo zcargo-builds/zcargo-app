@@ -35,9 +35,19 @@ jobs:
         run: flutter analyze
         continue-on-error: true
 
-      # رقم البيلد بيزيد مع كل تشغيل، والتوقيع ثابت، فالنسخة الجديدة بتتثبّت فوق القديمة.
+      # رقم البيلد بيزيد مع كل تشغيل والتوقيع ثابت. البداية 10000 عشان تكون أعلى من أي نسخة قديمة اتبنت بـ split-per-abi (1001/2001/4001).
       - name: Build release APK
-        run: flutter build apk --release --build-number=$((100 + GITHUB_RUN_NUMBER))
+        run: flutter build apk --release --build-number=$((10000 + GITHUB_RUN_NUMBER))
+
+      - name: Verify APK (package, version, SDK, signature)
+        run: |
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          $BT/aapt2 dump badging $APK | grep -E "^package:|sdkVersion|targetSdkVersion|native-code"
+          $BT/apksigner verify --verbose --print-certs $APK | head -12
+          VC=$($BT/aapt2 dump badging $APK | sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p" | head -1)
+          echo "versionCode=$VC"
+          test "$VC" -gt 4001
 
       - name: Name the APK
         run: cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/zcargo.apk
