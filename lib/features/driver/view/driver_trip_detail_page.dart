@@ -196,6 +196,7 @@ class _DriverTripDetailPageState extends State<DriverTripDetailPage> {
                       child: CircleAvatar(
                         backgroundColor: Colors.black38,
                         child: IconButton(
+                          tooltip: 'رجوع',
                           icon: const Icon(Icons.arrow_forward_rounded, color: Colors.white),
                           onPressed: () => Navigator.of(context).maybePop(),
                         ),

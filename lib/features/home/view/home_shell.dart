@@ -60,10 +60,10 @@ class _HomeShellState extends State<HomeShell> {
         index: safeIndex,
         children: tabs.map(_pageFor).toList(growable: false),
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: safeIndex,
-        onDestinationSelected: (i) => setState(() => _index = i),
-        destinations: tabs.map(_destinationFor).toList(growable: false),
+      bottomNavigationBar: ClientTabBar(
+        index: safeIndex,
+        onSelected: (i) => setState(() => _index = i),
+        items: tabs.map(_itemFor).toList(growable: false),
       ),
     );
   }
@@ -80,29 +80,19 @@ class _HomeShellState extends State<HomeShell> {
         PageIdentity.orderDetails => const SizedBox.shrink(),
       };
 
-  NavigationDestination _destinationFor(PageIdentity page) {
+  ({IconData icon, IconData activeIcon, String label}) _itemFor(PageIdentity page) {
     final l10n = AppLocalizations.of(context);
     return switch (page) {
-      PageIdentity.home => const NavigationDestination(
-          icon: Icon(Icons.home_outlined), label: 'الرئيسية'),
-      PageIdentity.orders => NavigationDestination(
-          icon: const Icon(Icons.list_alt_outlined), label: l10n.orders),
-      PageIdentity.wallet => NavigationDestination(
-          icon: const Icon(Icons.account_balance_wallet_outlined), label: l10n.wallet),
-      PageIdentity.profile => NavigationDestination(
-          icon: const Icon(Icons.person_outline), label: l10n.profile),
-      PageIdentity.driverTrips => NavigationDestination(
-          icon: const Icon(Icons.local_shipping_outlined), label: l10n.driverTrips),
-      PageIdentity.cod => NavigationDestination(
-          icon: const Icon(Icons.payments_outlined), label: l10n.cod),
-      PageIdentity.dispatcherBoard => NavigationDestination(
-          icon: const Icon(Icons.dashboard_outlined), label: l10n.dispatcherBoard),
-      PageIdentity.adminDashboard => NavigationDestination(
-          icon: const Icon(Icons.insights_outlined), label: l10n.adminDashboard),
-      PageIdentity.tracking => const NavigationDestination(
-          icon: Icon(Icons.map_outlined), label: 'تتبع الشحنة'),
-      PageIdentity.orderDetails => NavigationDestination(
-          icon: const Icon(Icons.arrow_forward), label: ''),
+      PageIdentity.home => (icon: Icons.home_outlined, activeIcon: Icons.home_rounded, label: 'الرئيسية'),
+      PageIdentity.orders => (icon: Icons.list_alt_outlined, activeIcon: Icons.list_alt_rounded, label: l10n.orders),
+      PageIdentity.wallet => (icon: Icons.account_balance_wallet_outlined, activeIcon: Icons.account_balance_wallet_rounded, label: l10n.wallet),
+      PageIdentity.profile => (icon: Icons.person_outline, activeIcon: Icons.person_rounded, label: l10n.profile),
+      PageIdentity.driverTrips => (icon: Icons.local_shipping_outlined, activeIcon: Icons.local_shipping_rounded, label: l10n.driverTrips),
+      PageIdentity.cod => (icon: Icons.payments_outlined, activeIcon: Icons.payments_rounded, label: l10n.cod),
+      PageIdentity.dispatcherBoard => (icon: Icons.dashboard_outlined, activeIcon: Icons.dashboard_rounded, label: l10n.dispatcherBoard),
+      PageIdentity.adminDashboard => (icon: Icons.insights_outlined, activeIcon: Icons.insights_rounded, label: l10n.adminDashboard),
+      PageIdentity.tracking => (icon: Icons.map_outlined, activeIcon: Icons.map_rounded, label: 'تتبع الشحنة'),
+      PageIdentity.orderDetails => (icon: Icons.arrow_forward, activeIcon: Icons.arrow_forward, label: ''),
     };
   }
 }

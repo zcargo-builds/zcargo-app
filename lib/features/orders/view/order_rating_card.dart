@@ -187,6 +187,7 @@ class _RatingSheetState extends State<_RatingSheet> {
               children: [
                 for (var i = 1; i <= 5; i++)
                   IconButton(
+                    tooltip: '$i من 5',
                     onPressed: () => setState(() => _stars = i),
                     icon: Icon(
                       i <= _stars ? Icons.star_rounded : Icons.star_outline_rounded,

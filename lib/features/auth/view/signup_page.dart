@@ -145,6 +145,7 @@ class _SignupViewState extends State<_SignupView> {
                   labelText: 'كلمة السر',
                   prefixIcon: const Icon(Icons.lock_outline, size: 20),
                   suffixIcon: IconButton(
+                    tooltip: _obscure ? 'إظهار كلمة المرور' : 'إخفاء كلمة المرور',
                     onPressed: () => setLocal(() => _obscure = !_obscure),
                     icon: Icon(
                       _obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined,

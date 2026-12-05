@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/tokens.dart';
@@ -22,7 +23,13 @@ class ClientTabBar extends StatelessWidget {
     return Container(
       decoration: const BoxDecoration(
         color: navy,
-        boxShadow: [BoxShadow(color: Color(0x33000000), blurRadius: 18, offset: Offset(0, -4))],
+        boxShadow: [
+          BoxShadow(
+            color: Color(0x33000000),
+            blurRadius: 18,
+            offset: Offset(0, -4),
+          ),
+        ],
       ),
       child: SafeArea(
         top: false,
@@ -32,42 +39,69 @@ class ClientTabBar extends StatelessWidget {
             children: [
               for (var i = 0; i < items.length; i++)
                 Expanded(
-                  child: InkWell(
-                    onTap: () => onSelected(i),
-                    child: Center(
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 180),
-                        padding: EdgeInsets.symmetric(
-                          horizontal: i == index ? Tokens.s4 : Tokens.s3,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          gradient: i == index
-                              ? const LinearGradient(colors: [Tokens.brand, Tokens.brandDeep])
-                              : null,
-                          borderRadius: BorderRadius.circular(999),
-                          boxShadow: i == index
-                              ? [BoxShadow(color: Tokens.brand.withValues(alpha: 0.35), blurRadius: 14, offset: const Offset(0, 4))]
-                              : null,
-                        ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              i == index ? items[i].activeIcon : items[i].icon,
-                              size: 20,
-                              color: i == index ? Colors.white : const Color(0xFF9FB0C6),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              items[i].label,
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: i == index ? FontWeight.w700 : FontWeight.w500,
-                                color: i == index ? Colors.white : const Color(0xFF9FB0C6),
+                  child: Semantics(
+                    button: true,
+                    selected: i == index,
+                    label: items[i].label,
+                    excludeSemantics: true,
+                    child: InkWell(
+                      onTap: () {
+                        if (i != index) HapticFeedback.selectionClick();
+                        onSelected(i);
+                      },
+                      child: Center(
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 180),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: i == index ? Tokens.s4 : Tokens.s3,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            gradient: i == index
+                                ? const LinearGradient(
+                                    colors: [Tokens.brand, Tokens.brandDeep],
+                                  )
+                                : null,
+                            borderRadius: BorderRadius.circular(999),
+                            boxShadow: i == index
+                                ? [
+                                    BoxShadow(
+                                      color: Tokens.brand.withValues(
+                                        alpha: 0.35,
+                                      ),
+                                      blurRadius: 14,
+                                      offset: const Offset(0, 4),
+                                    ),
+                                  ]
+                                : null,
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                i == index
+                                    ? items[i].activeIcon
+                                    : items[i].icon,
+                                size: 20,
+                                color: i == index
+                                    ? Colors.white
+                                    : const Color(0xFF9FB0C6),
                               ),
-                            ),
-                          ],
+                              const SizedBox(height: 2),
+                              Text(
+                                items[i].label,
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: i == index
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                  color: i == index
+                                      ? Colors.white
+                                      : const Color(0xFF9FB0C6),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),

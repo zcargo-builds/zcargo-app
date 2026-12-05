@@ -20,7 +20,9 @@ class _SupportPageState extends State<SupportPage> {
 
   Future<List<SupportTicket>> _load() async {
     final r = await locator<ClientRepository>().tickets();
-    return r.valueOrNull ?? const <SupportTicket>[];
+    final v = r.valueOrNull;
+    if (v == null) throw StateError('load failed');
+    return v;
   }
 
   void _reload() => setState(() => _future = _load());
@@ -52,6 +54,15 @@ class _SupportPageState extends State<SupportPage> {
         builder: (context, snap) {
           if (snap.connectionState != ConnectionState.done) {
             return const Center(child: CircularProgressIndicator());
+          }
+          if (snap.hasError) {
+            return EmptyState(
+              icon: Icons.cloud_off_rounded,
+              title: 'تعذّر التحميل',
+              subtitle: 'تأكد من الاتصال بالإنترنت ثم حاول مرة أخرى.',
+              actionLabel: 'إعادة المحاولة',
+              onAction: _reload,
+            );
           }
           final list = snap.data ?? const <SupportTicket>[];
           if (list.isEmpty) {

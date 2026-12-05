@@ -20,7 +20,9 @@ class _AddressesPageState extends State<AddressesPage> {
 
   Future<List<SavedAddress>> _load() async {
     final r = await locator<ClientRepository>().addresses();
-    return r.valueOrNull ?? const <SavedAddress>[];
+    final v = r.valueOrNull;
+    if (v == null) throw StateError('load failed');
+    return v;
   }
 
   void _reload() => setState(() => _future = _load());
@@ -63,6 +65,15 @@ class _AddressesPageState extends State<AddressesPage> {
           if (snap.connectionState != ConnectionState.done) {
             return const Center(child: CircularProgressIndicator());
           }
+          if (snap.hasError) {
+            return EmptyState(
+              icon: Icons.cloud_off_rounded,
+              title: 'تعذّر التحميل',
+              subtitle: 'تأكد من الاتصال بالإنترنت ثم حاول مرة أخرى.',
+              actionLabel: 'إعادة المحاولة',
+              onAction: _reload,
+            );
+          }
           final list = snap.data ?? const <SavedAddress>[];
           if (list.isEmpty) {
             return EmptyState(
@@ -89,6 +100,7 @@ class _AddressesPageState extends State<AddressesPage> {
                   title: Text(a.label, style: Tokens.h3),
                   subtitle: Text(a.address, maxLines: 2, overflow: TextOverflow.ellipsis),
                   trailing: IconButton(
+                    tooltip: 'حذف العنوان',
                     icon: const Icon(Icons.delete_outline),
                     onPressed: () => _delete(a),
                   ),

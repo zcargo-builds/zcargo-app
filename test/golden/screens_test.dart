@@ -34,6 +34,8 @@ import 'package:zcargo_app/features/client/view/notifications_page.dart';
 import 'package:zcargo_app/features/client/view/support_page.dart';
 import 'package:zcargo_app/features/client/view/addresses_page.dart';
 import 'package:zcargo_app/features/profile/view/settings_page.dart';
+import 'package:zcargo_app/features/home/view/home_shell.dart';
+import 'package:zcargo_app/features/client/view/client_tracking_tab.dart';
 import 'package:zcargo_app/features/profile/view/edit_profile_page.dart';
 
 class _FakeClientRepo implements ClientRepository {
@@ -241,6 +243,8 @@ void main() {
   });
 
   for (final c in <(String, Widget Function())>[
+    ('18_home_shell', () => const HomeShell()),
+    ('19_tracking_tab', () => const ClientTrackingTab()),
     ('13_notifications', () => const NotificationsPage()),
     ('14_support_empty', () => const SupportPage()),
     ('15_addresses', () => const AddressesPage()),

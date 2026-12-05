@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/di/locator.dart';
+import '../../../core/l10n/status_labels.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/route_line.dart';
 import '../../../core/widgets/icon_tile.dart';
 import '../../orders/data/orders_repository.dart';
 import '../../orders/model/order.dart';
@@ -21,7 +24,9 @@ class _ClientTrackingTabState extends State<ClientTrackingTab> {
 
   Future<List<Order>> _load() async {
     final result = await locator<OrdersRepository>().list(limit: 100);
-    final orders = result.valueOrNull ?? const <Order>[];
+    final all = result.valueOrNull;
+    if (all == null) throw StateError('load failed');
+    final orders = all;
     return orders.where((o) => o.tripId != null && o.tripId!.isNotEmpty).toList(growable: false);
   }
 
@@ -58,6 +63,15 @@ class _ClientTrackingTabState extends State<ClientTrackingTab> {
               builder: (context, snap) {
                 if (snap.connectionState != ConnectionState.done) {
                   return const Center(child: CircularProgressIndicator());
+                }
+                if (snap.hasError) {
+                  return EmptyState(
+                    icon: Icons.cloud_off_rounded,
+                    title: 'تعذّر التحميل',
+                    subtitle: 'تأكد من الاتصال بالإنترنت ثم حاول مرة أخرى.',
+                    actionLabel: 'إعادة المحاولة',
+                    onAction: () => setState(() => _future = _load()),
+                  );
                 }
                 final orders = snap.data ?? const <Order>[];
                 if (orders.isEmpty) {
@@ -157,7 +171,7 @@ class _TrackingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final status = statusAr[order.tripStatus ?? order.status] ?? (order.tripStatus ?? order.status);
+    final status = statusLabelOf(context, order.tripStatus ?? order.status);
     return Container(
       padding: const EdgeInsets.all(Tokens.s3),
       decoration: BoxDecoration(
@@ -186,8 +200,11 @@ class _TrackingCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: Tokens.s2),
-          Text('${order.pickupAddress ?? '—'} → ${order.dropoffAddress ?? '—'}',
-              style: Tokens.caption.copyWith(color: Tokens.inkSoft), maxLines: 2, overflow: TextOverflow.ellipsis),
+          RouteLine(
+            pickup: order.pickupAddress ?? '—',
+            dropoff: order.dropoffAddress ?? '—',
+            compact: true,
+          ),
           const SizedBox(height: Tokens.s3),
           SizedBox(
             height: 44,

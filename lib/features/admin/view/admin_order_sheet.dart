@@ -169,7 +169,7 @@ class _AdminOrderSheetState extends State<_AdminOrderSheet> {
                   InfoRow(label: l10n.adminDriver, value: order.driverName ?? '—'),
                   InfoRow(
                     label: 'المسار',
-                    value: '${order.pickupAddress ?? '—'} → ${order.dropoffAddress ?? '—'}',
+                    value: '${order.pickupAddress ?? '—'} إلى ${order.dropoffAddress ?? '—'}',
                   ),
                   InfoRow(label: 'أُنشئ', value: AdminFormat.time(order.createdAt)),
                 ],

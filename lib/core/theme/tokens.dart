@@ -10,8 +10,8 @@ class Tokens {
   static const Color brandDeep = Color(0xFFD8381C);
 
   static const Color ink = Color(0xFF2D3748);
-  static const Color inkSoft = Color(0xFF718096);
-  static const Color inkFaint = Color(0xFFA0AEC0);
+  static const Color inkSoft = Color(0xFF5A6B82);
+  static const Color inkFaint = Color(0xFF8391A5);
 
   static const Color canvas = Colors.white;
   static const Color surface = Colors.white;

@@ -110,8 +110,9 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
       _truckTypes = trucks.valueOrNull ?? const [];
       final def = _addresses.where((a) => a.isDefault).toList();
       if (def.isNotEmpty) _pickupId ??= def.first.id;
-      if (_pickupId == null && _addresses.isNotEmpty)
+      if (_pickupId == null && _addresses.isNotEmpty) {
         _pickupId = _addresses.first.id;
+      }
       if (_truckTypeId == null && _truckTypes.isNotEmpty) {
         final wanted = widget.truckTypeCode;
         final match = wanted == null
