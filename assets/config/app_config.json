@@ -1,5 +1,5 @@
 {
-  "apiBaseUrl": "",
+  "apiBaseUrl": "https://zcargo-api.vercel.app",
   "supabaseUrl": "https://ckkyxqctcsbjknuxhobn.supabase.co",
   "supabaseAnonKey": "sb_publishable_ywFDUrfO3E0_z9SNj8X_GQ_m-yslbB7"
 }
