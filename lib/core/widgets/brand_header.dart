@@ -151,6 +151,30 @@ class BrandHeader extends StatelessWidget {
   }
 }
 
+/// خلفية البراند الموحّدة: تدرّج كحلي + القوس البرتقالي. بتملا مساحتها.
+class BrandBackdrop extends StatelessWidget {
+  const BrandBackdrop({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [zNavySoft, zNavy],
+        ),
+      ),
+      child: Stack(
+        clipBehavior: Clip.hardEdge,
+        children: [
+          Positioned(top: -46, left: -34, child: _BrandArc()),
+        ],
+      ),
+    );
+  }
+}
+
 class _BrandArc extends StatelessWidget {
   const _BrandArc();
 

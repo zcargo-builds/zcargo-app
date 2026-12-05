@@ -24,6 +24,29 @@ import 'package:zcargo_app/features/trips/view/tracking_page.dart';
 import 'package:zcargo_app/features/wallet/cubit/wallet_cubit.dart';
 import 'package:zcargo_app/features/wallet/view/wallet_page.dart';
 import 'package:zcargo_app/l10n/app_localizations.dart';
+import 'package:zcargo_app/core/result/result.dart';
+import 'package:zcargo_app/features/client/data/client_repository.dart';
+import 'package:zcargo_app/features/client/model/client_models.dart';
+import 'package:zcargo_app/features/client/view/client_home_page.dart';
+import 'package:zcargo_app/features/client/view/create_order_page.dart';
+import 'package:zcargo_app/features/orders/data/orders_repository.dart';
+
+class _FakeClientRepo implements ClientRepository {
+  @override
+  Future<Result<List<SavedAddress>>> addresses() async => const Success([
+        SavedAddress(id: 'a1', label: 'المخزن', address: 'برج العرب، الإسكندرية', isDefault: true),
+        SavedAddress(id: 'a2', label: 'الفرع', address: 'مدينة نصر، القاهرة'),
+      ]);
+  @override
+  Future<Result<List<TruckTypeOption>>> truckTypes() async => const Success([
+        TruckTypeOption(id: 't1', code: 'truck_5t', nameAr: 'نقل ٥ طن'),
+      ]);
+  @override
+  Future<Result<ClientProfile>> profile() async =>
+      const Success(ClientProfile(id: 'u1', fullName: 'عمر'));
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
 
 const String _fontFamily = 'Cairo';
 const String _fontAsset = 'assets/fonts/Cairo-Variable.ttf';
@@ -91,6 +114,8 @@ void main() {
           permissions: const <String>{'finance.read'},
         ),
       )
+      ..registerLazySingleton<ClientRepository>(() => _FakeClientRepo())
+      ..registerLazySingleton<OrdersRepository>(() => DemoOrdersRepository())
       ..registerFactory<OrdersCubit>(() => OrdersCubit(DemoOrdersRepository()))
       ..registerFactoryParam<OrderDetailCubit, String, void>(
         (id, _) => OrderDetailCubit(DemoOrdersRepository(), id),
@@ -118,11 +143,11 @@ void main() {
   // فالـgolden بيتكتب ويتقارن على صورتين. متعطّلة لحد ما السبب يتظبط (TODO_FULL).
   testWidgets('orders list', (tester) async {
     _sizePhone(tester);
-    await tester.pumpWidget(_app(const OrdersPage()));
+    await tester.pumpWidget(_app(const OrdersPage(), session: GetIt.instance<SessionCubit>()));
     await tester.pumpAndSettle();
     await _precacheImages(tester);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/02_orders.png'));
-  }, skip: true); // golden غير ثابت: بيترسم بإطارين مختلفين في نفس التشغيل
+  });
 
   testWidgets('order detail', (tester) async {
     _sizePhone(tester);
@@ -185,5 +210,21 @@ void main() {
     await tester.pumpAndSettle();
     await _precacheImages(tester);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/07_cod.png'));
+  });
+
+  testWidgets('client home', (tester) async {
+    _sizePhone(tester);
+    await tester.pumpWidget(_app(const ClientHomePage(), session: GetIt.instance<SessionCubit>()));
+    await tester.pumpAndSettle();
+    await _precacheImages(tester);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/11_client_home.png'));
+  });
+
+  testWidgets('create order', (tester) async {
+    _sizePhone(tester);
+    await tester.pumpWidget(_app(const CreateOrderPage()));
+    await tester.pumpAndSettle();
+    await _precacheImages(tester);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/12_create_order.png'));
   });
 }

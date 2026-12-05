@@ -382,7 +382,7 @@ class _ServicesGrid extends StatelessWidget {
           physics: const NeverScrollableScrollPhysics(),
           mainAxisSpacing: Tokens.s2,
           crossAxisSpacing: Tokens.s2,
-          childAspectRatio: 1.06,
+          childAspectRatio: 0.92,
           children: [
             for (var i = 0; i < services.length; i++)
               _ServiceTile(

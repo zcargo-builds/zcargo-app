@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../core/assets/images.dart';
 import '../../../core/di/locator.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/icon_tile.dart';
@@ -152,22 +151,7 @@ class _OrdersViewState extends State<_OrdersView> {
                         child: Stack(
                           fit: StackFit.expand,
                           children: [
-                            Image.asset(
-                              ZcImages.terminalBay,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) =>
-                                  const ColoredBox(color: Tokens.darkCanvas),
-                            ),
-                            const DecoratedBox(
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topCenter,
-                                  end: Alignment.bottomCenter,
-                                  colors: [Color(0xE60F1117), Color(0x730F1117), Color(0xF70F1117)],
-                                  stops: [0, 0.45, 1],
-                                ),
-                              ),
-                            ),
+                            const BrandBackdrop(),
                             SafeArea(
                               bottom: false,
                               child: Padding(
@@ -558,16 +542,8 @@ class OrderCard extends StatelessWidget {
   final bool compact;
   final int imageIndex;
 
-  static const _images = [
-    ZcImages.reachStacker,
-    ZcImages.warehouseRacks,
-    ZcImages.suezCanal,
-    ZcImages.terminalBay,
-  ];
-
   @override
   Widget build(BuildContext context) {
-    final image = _images[imageIndex % _images.length];
     return Material(
       color: Tokens.surface,
       borderRadius: BorderRadius.circular(Tokens.rLg),
@@ -586,20 +562,11 @@ class OrderCard extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(Tokens.rMd),
-                child: SizedBox(
-                  width: 64,
-                  height: compact ? 64 : 92,
-                  child: Image.asset(
-                    image,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => const ColoredBox(
-                      color: Tokens.surfaceMuted,
-                      child: Icon(Icons.local_shipping_outlined, color: Tokens.inkFaint),
-                    ),
-                  ),
-                ),
+              ZcIconTile(
+                icon: order.status == 'delivered' || order.status == 'completed'
+                    ? Icons.check_circle_outline
+                    : Icons.local_shipping_outlined,
+                tone: IconTone.brand,
               ),
               const SizedBox(width: Tokens.s3),
               Expanded(

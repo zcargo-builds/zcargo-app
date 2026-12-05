@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/di/locator.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/brand_header.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../client/data/client_repository.dart';
 import '../../client/model/client_models.dart';
@@ -78,12 +79,22 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
     if (_prefilled) return;
     _prefilled = true;
     // بلد المنشأ الافتراضي حسب لغة التطبيق (مصر / Egypt)
-    _originCountry.text = AppLocalizations.of(context).createOriginCountryDefault;
+    _originCountry.text = AppLocalizations.of(context)
+        .createOriginCountryDefault;
   }
 
   @override
   void dispose() {
-    for (final c in [_weight, _volume, _cargo, _reference, _originCountry, _destinationCountry, _originCity, _destinationCity]) {
+    for (final c in [
+      _weight,
+      _volume,
+      _cargo,
+      _reference,
+      _originCountry,
+      _destinationCountry,
+      _originCity,
+      _destinationCity,
+    ]) {
       c.dispose();
     }
     super.dispose();
@@ -99,13 +110,18 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
       _truckTypes = trucks.valueOrNull ?? const [];
       final def = _addresses.where((a) => a.isDefault).toList();
       if (def.isNotEmpty) _pickupId ??= def.first.id;
-      if (_pickupId == null && _addresses.isNotEmpty) _pickupId = _addresses.first.id;
+      if (_pickupId == null && _addresses.isNotEmpty)
+        _pickupId = _addresses.first.id;
       if (_truckTypeId == null && _truckTypes.isNotEmpty) {
         final wanted = widget.truckTypeCode;
         final match = wanted == null
             ? null
-            : _truckTypes.where((t) => t.code == wanted).toList(growable: false);
-        _truckTypeId = (match != null && match.isNotEmpty) ? match.first.id : _truckTypes.first.id;
+            : _truckTypes
+                  .where((t) => t.code == wanted)
+                  .toList(growable: false);
+        _truckTypeId = (match != null && match.isNotEmpty)
+            ? match.first.id
+            : _truckTypes.first.id;
       }
     });
   }
@@ -131,12 +147,17 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
 
     final result = await repo.create(
       pickupAddress: _international
-          ? l10n.createAddressJoin(_originCity.text.trim(), _originCountry.text.trim())
+          ? l10n.createAddressJoin(
+              _originCity.text.trim(),
+              _originCountry.text.trim(),
+            )
           : (pickup?.address ?? ''),
-      dropoffAddress:
-          _international
-              ? l10n.createAddressJoin(_destinationCity.text.trim(), _destinationCountry.text.trim())
-              : (dropoff?.address ?? ''),
+      dropoffAddress: _international
+          ? l10n.createAddressJoin(
+              _destinationCity.text.trim(),
+              _destinationCountry.text.trim(),
+            )
+          : (dropoff?.address ?? ''),
       pickupLat: pickup?.lat,
       pickupLng: pickup?.lng,
       dropoffLat: dropoff?.lat,
@@ -149,7 +170,9 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
       clientReference: _reference.text.trim(),
       scope: _international ? 'international' : 'domestic',
       originCountry: _international ? _originCountry.text.trim() : null,
-      destinationCountry: _international ? _destinationCountry.text.trim() : null,
+      destinationCountry: _international
+          ? _destinationCountry.text.trim()
+          : null,
       incoterm: _international ? _incoterm : null,
       mode: _international ? _mode : null,
     );
@@ -165,7 +188,8 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      builder: (_) => _ResultSheet(result: created, international: _international),
+      builder: (_) =>
+          _ResultSheet(result: created, international: _international),
     );
     if (!mounted) return;
     Navigator.of(context).pop(created.order);
@@ -197,120 +221,180 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
     final canPickAddresses = _addresses.isNotEmpty;
     return Scaffold(
       backgroundColor: Tokens.surfaceMuted,
-      appBar: AppBar(title: Text(l10n.createOrderTitle), backgroundColor: Tokens.surface),
-      body: Form(
-        key: _formKey,
-        child: ListView(
-          padding: Tokens.pagePadding,
-          children: [
-            _ScopeToggle(
-              international: _international,
-              onChanged: (v) => setState(() => _international = v),
-            ),
-            const SizedBox(height: Tokens.s4),
-            _Card(
-              title: _international ? l10n.createRouteIntl : l10n.createRouteDomestic,
-              child: _international ? _intlRoute() : _domesticRoute(canPickAddresses),
-            ),
-            const SizedBox(height: Tokens.s3),
-            _Card(title: l10n.createCargoSection, child: _cargoFields()),
-            const SizedBox(height: Tokens.s3),
-            if (_international)
-              _Card(
-                title: l10n.createIntlSection,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(l10n.createShippingMode, style: Tokens.caption),
-                    const SizedBox(height: Tokens.s2),
-                    Row(
+      body: Column(
+        children: [
+          BrandHeader(title: l10n.createOrderTitle, showBack: true, height: 96),
+          Expanded(
+            child: Form(
+              key: _formKey,
+              child: ListView(
+                padding: Tokens.pagePadding,
+                children: [
+                  _ScopeToggle(
+                    international: _international,
+                    onChanged: (v) => setState(() => _international = v),
+                  ),
+                  const SizedBox(height: Tokens.s4),
+                  _Card(
+                    title: _international
+                        ? l10n.createRouteIntl
+                        : l10n.createRouteDomestic,
+                    child: _international
+                        ? _intlRoute()
+                        : _domesticRoute(canPickAddresses),
+                  ),
+                  const SizedBox(height: Tokens.s3),
+                  _Card(title: l10n.createCargoSection, child: _cargoFields()),
+                  const SizedBox(height: Tokens.s3),
+                  if (_international)
+                    _Card(
+                      title: l10n.createIntlSection,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(l10n.createShippingMode, style: Tokens.caption),
+                          const SizedBox(height: Tokens.s2),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: _ModeChip(
+                                  label: l10n.modeSea,
+                                  hint: l10n.createSeaRate,
+                                  selected: _mode == 'sea',
+                                  onTap: () => setState(() => _mode = 'sea'),
+                                ),
+                              ),
+                              const SizedBox(width: Tokens.s2),
+                              Expanded(
+                                child: _ModeChip(
+                                  label: l10n.modeAir,
+                                  hint: l10n.createAirRate,
+                                  selected: _mode == 'air',
+                                  onTap: () => setState(() => _mode = 'air'),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: Tokens.s4),
+                          DropdownButtonFormField<String>(
+                            initialValue: _incoterm,
+                            decoration: InputDecoration(
+                              labelText: l10n.createIncoterm,
+                            ),
+                            items: _incoterms
+                                .map(
+                                  (c) => DropdownMenuItem(
+                                    value: c,
+                                    child: Text(c),
+                                  ),
+                                )
+                                .toList(growable: false),
+                            onChanged: (v) =>
+                                setState(() => _incoterm = v ?? 'CIF'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  const SizedBox(height: Tokens.s3),
+                  _Card(
+                    title: l10n.createExtraSection,
+                    child: Column(
                       children: [
-                        Expanded(
-                          child: _ModeChip(
-                            label: l10n.modeSea,
-                            hint: l10n.createSeaRate,
-                            selected: _mode == 'sea',
-                            onTap: () => setState(() => _mode = 'sea'),
+                        TextFormField(
+                          controller: _reference,
+                          textInputAction: TextInputAction.next,
+                          decoration: InputDecoration(
+                            labelText: l10n.createClientRef,
+                            hintText: 'PO-2026-014',
                           ),
                         ),
-                        const SizedBox(width: Tokens.s2),
-                        Expanded(
-                          child: _ModeChip(
-                            label: l10n.modeAir,
-                            hint: l10n.createAirRate,
-                            selected: _mode == 'air',
-                            onTap: () => setState(() => _mode = 'air'),
+                        const SizedBox(height: Tokens.s3),
+                        TextFormField(
+                          controller: _cargo,
+                          maxLines: 2,
+                          decoration: InputDecoration(
+                            labelText: l10n.createCargoDesc,
+                            hintText: l10n.createCargoDescHint,
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: Tokens.s4),
-                    DropdownButtonFormField<String>(
-                      initialValue: _incoterm,
-                      decoration: InputDecoration(labelText: l10n.createIncoterm),
-                      items: _incoterms
-                          .map((c) => DropdownMenuItem(value: c, child: Text(c)))
-                          .toList(growable: false),
-                      onChanged: (v) => setState(() => _incoterm = v ?? 'CIF'),
+                  ),
+                  if (_error != null) ...[
+                    const SizedBox(height: Tokens.s3),
+                    Container(
+                      padding: Tokens.cardPadding,
+                      decoration: BoxDecoration(
+                        color: Tokens.dangerSoft,
+                        borderRadius: BorderRadius.circular(Tokens.rMd),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Icon(
+                            Icons.error_outline,
+                            color: Tokens.danger,
+                            size: 18,
+                          ),
+                          const SizedBox(width: Tokens.s2),
+                          Expanded(
+                            child: Text(
+                              _error!,
+                              style: Tokens.body.copyWith(color: Tokens.danger),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
-                ),
-              ),
-            const SizedBox(height: Tokens.s3),
-            _Card(
-              title: l10n.createExtraSection,
-              child: Column(
-                children: [
-                  TextFormField(
-                    controller: _reference,
-                    textInputAction: TextInputAction.next,
-                    decoration: InputDecoration(labelText: l10n.createClientRef, hintText: 'PO-2026-014'),
-                  ),
-                  const SizedBox(height: Tokens.s3),
-                  TextFormField(
-                    controller: _cargo,
-                    maxLines: 2,
-                    decoration: InputDecoration(labelText: l10n.createCargoDesc, hintText: l10n.createCargoDescHint),
-                  ),
+                  const SizedBox(height: Tokens.s4),
                 ],
               ),
             ),
-            if (_error != null) ...[
-              const SizedBox(height: Tokens.s3),
-              Container(
-                padding: Tokens.cardPadding,
-                decoration: BoxDecoration(color: Tokens.dangerSoft, borderRadius: BorderRadius.circular(Tokens.rMd)),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Icon(Icons.error_outline, color: Tokens.danger, size: 18),
-                    const SizedBox(width: Tokens.s2),
-                    Expanded(child: Text(_error!, style: Tokens.body.copyWith(color: Tokens.danger))),
-                  ],
+          ),
+          Container(
+            padding: EdgeInsets.fromLTRB(
+              Tokens.s4,
+              Tokens.s3,
+              Tokens.s4,
+              Tokens.s3 + MediaQuery.paddingOf(context).bottom,
+            ),
+            decoration: const BoxDecoration(
+              color: Tokens.surface,
+              border: Border(top: BorderSide(color: Tokens.line)),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(
+                  height: 52,
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: _busy ? null : _submit,
+                    child: _busy
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : Text(l10n.createSubmit),
+                  ),
                 ),
-              ),
-            ],
-            const SizedBox(height: Tokens.s4),
-            SizedBox(
-              height: 52,
-              child: FilledButton(
-                onPressed: _busy ? null : _submit,
-                child: _busy
-                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                    : Text(l10n.createSubmit),
-              ),
+                const SizedBox(height: Tokens.s2),
+                Text(
+                  _international
+                      ? l10n.createPricingIntl
+                      : l10n.createPricingDomestic,
+                  style: Tokens.caption.copyWith(color: Tokens.inkSoft),
+                  textAlign: TextAlign.center,
+                ),
+              ],
             ),
-            const SizedBox(height: Tokens.s3),
-            Text(
-              _international
-                  ? l10n.createPricingIntl
-                  : l10n.createPricingDomestic,
-              style: Tokens.caption.copyWith(color: Tokens.inkSoft),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: Tokens.s6),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -326,13 +410,16 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
             child: Row(
               children: [
                 Expanded(
-                  child: Text(l10n.createNoAddresses,
-                      style: Tokens.caption.copyWith(color: Tokens.warning)),
+                  child: Text(
+                    l10n.createNoAddresses,
+                    style: Tokens.caption.copyWith(color: Tokens.warning),
+                  ),
                 ),
                 TextButton(
                   onPressed: () async {
-                    await Navigator.of(context)
-                        .push(MaterialPageRoute(builder: (_) => const AddressesPage()));
+                    await Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const AddressesPage()),
+                    );
                     await _loadOptions();
                   },
                   child: Text(l10n.createAddAddress),
@@ -345,10 +432,15 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
           isExpanded: true,
           decoration: InputDecoration(labelText: l10n.createPickupAddress),
           items: _addresses
-              .map((a) => DropdownMenuItem(
-                    value: a.id,
-                    child: Text('${a.label} — ${a.address}', overflow: TextOverflow.ellipsis),
-                  ))
+              .map(
+                (a) => DropdownMenuItem(
+                  value: a.id,
+                  child: Text(
+                    '${a.label} — ${a.address}',
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              )
               .toList(growable: false),
           validator: (v) => v == null ? l10n.createPickupRequired : null,
           onChanged: (v) => setState(() => _pickupId = v),
@@ -360,10 +452,15 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
           decoration: InputDecoration(labelText: l10n.createDropoffAddress),
           items: _addresses
               .where((a) => a.id != _pickupId)
-              .map((a) => DropdownMenuItem(
-                    value: a.id,
-                    child: Text('${a.label} — ${a.address}', overflow: TextOverflow.ellipsis),
-                  ))
+              .map(
+                (a) => DropdownMenuItem(
+                  value: a.id,
+                  child: Text(
+                    '${a.label} — ${a.address}',
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              )
               .toList(growable: false),
           validator: (v) => v == null ? l10n.createDropoffRequired : null,
           onChanged: (v) => setState(() => _dropoffId = v),
@@ -393,8 +490,12 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
               child: TextFormField(
                 controller: _originCountry,
                 textInputAction: TextInputAction.next,
-                decoration: InputDecoration(labelText: l10n.createOriginCountry),
-                validator: (v) => (v == null || v.trim().length < 2) ? l10n.requiredField : null,
+                decoration: InputDecoration(
+                  labelText: l10n.createOriginCountry,
+                ),
+                validator: (v) => (v == null || v.trim().length < 2)
+                    ? l10n.requiredField
+                    : null,
               ),
             ),
             const SizedBox(width: Tokens.s2),
@@ -402,8 +503,13 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
               child: TextFormField(
                 controller: _destinationCountry,
                 textInputAction: TextInputAction.next,
-                decoration: InputDecoration(labelText: l10n.createDestCountry, hintText: l10n.createDestCountryHint),
-                validator: (v) => (v == null || v.trim().length < 2) ? l10n.requiredField : null,
+                decoration: InputDecoration(
+                  labelText: l10n.createDestCountry,
+                  hintText: l10n.createDestCountryHint,
+                ),
+                validator: (v) => (v == null || v.trim().length < 2)
+                    ? l10n.requiredField
+                    : null,
               ),
             ),
           ],
@@ -415,16 +521,24 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
               child: TextFormField(
                 controller: _originCity,
                 textInputAction: TextInputAction.next,
-                decoration: InputDecoration(labelText: l10n.createOriginCity, hintText: l10n.createOriginCityHint),
-                validator: (v) => (v == null || v.trim().isEmpty) ? l10n.requiredField : null,
+                decoration: InputDecoration(
+                  labelText: l10n.createOriginCity,
+                  hintText: l10n.createOriginCityHint,
+                ),
+                validator: (v) =>
+                    (v == null || v.trim().isEmpty) ? l10n.requiredField : null,
               ),
             ),
             const SizedBox(width: Tokens.s2),
             Expanded(
               child: TextFormField(
                 controller: _destinationCity,
-                decoration: InputDecoration(labelText: l10n.createDestCity, hintText: l10n.createDestCityHint),
-                validator: (v) => (v == null || v.trim().isEmpty) ? l10n.requiredField : null,
+                decoration: InputDecoration(
+                  labelText: l10n.createDestCity,
+                  hintText: l10n.createDestCityHint,
+                ),
+                validator: (v) =>
+                    (v == null || v.trim().isEmpty) ? l10n.requiredField : null,
               ),
             ),
           ],
@@ -442,12 +556,18 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
             Expanded(
               child: TextFormField(
                 controller: _weight,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                ],
                 decoration: InputDecoration(labelText: l10n.weight),
                 validator: (v) {
                   final d = double.tryParse((v ?? '').trim());
-                  return (d == null || d <= 0) ? l10n.createWeightInvalid : null;
+                  return (d == null || d <= 0)
+                      ? l10n.createWeightInvalid
+                      : null;
                 },
               ),
             ),
@@ -455,12 +575,18 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
             Expanded(
               child: TextFormField(
                 controller: _volume,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                ],
                 decoration: InputDecoration(labelText: l10n.volumeM3),
                 validator: (v) {
                   final d = double.tryParse((v ?? '').trim());
-                  return (d == null || d <= 0) ? l10n.createVolumeInvalid : null;
+                  return (d == null || d <= 0)
+                      ? l10n.createVolumeInvalid
+                      : null;
                 },
               ),
             ),
@@ -520,7 +646,11 @@ class _ScopeToggle extends StatelessWidget {
 }
 
 class _Pill extends StatelessWidget {
-  const _Pill({required this.label, required this.selected, required this.onTap});
+  const _Pill({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
   final String label;
   final bool selected;
@@ -552,7 +682,12 @@ class _Pill extends StatelessWidget {
 }
 
 class _ModeChip extends StatelessWidget {
-  const _ModeChip({required this.label, required this.hint, required this.selected, required this.onTap});
+  const _ModeChip({
+    required this.label,
+    required this.hint,
+    required this.selected,
+    required this.onTap,
+  });
 
   final String label;
   final String hint;
@@ -576,7 +711,12 @@ class _ModeChip extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label, style: Tokens.h3.copyWith(color: selected ? Tokens.brandDeep : Tokens.ink)),
+              Text(
+                label,
+                style: Tokens.h3.copyWith(
+                  color: selected ? Tokens.brandDeep : Tokens.ink,
+                ),
+              ),
               const SizedBox(height: 2),
               Text(hint, style: Tokens.caption.copyWith(color: Tokens.inkSoft)),
             ],
@@ -595,21 +735,34 @@ class _Card extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: Tokens.cardPadding,
-      decoration: BoxDecoration(
-        color: Tokens.surface,
+    return Material(
+      color: Tokens.surface,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(Tokens.rLg),
-        border: Border.all(color: Tokens.line),
+        side: const BorderSide(color: Tokens.line),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: Tokens.h3),
-          const SizedBox(height: Tokens.s3),
-          child,
-        ],
+      child: SizedBox(
+        width: double.infinity,
+        child: Padding(
+          padding: Tokens.cardPadding,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(children: [
+                Container(
+                  width: 4,
+                  height: 16,
+                  decoration: BoxDecoration(
+                      color: Tokens.brand, borderRadius: BorderRadius.circular(2)),
+                ),
+                const SizedBox(width: Tokens.s2),
+                Text(title, style: Tokens.h3),
+              ]),
+              const SizedBox(height: Tokens.s3),
+              child,
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -641,37 +794,62 @@ class _ResultSheet extends StatelessWidget {
             ),
             const SizedBox(height: Tokens.s3),
             _kv(l10n.createOrderNo, _shortId(result.order.id)),
-            if (result.order.clientReference != null && result.order.clientReference!.isNotEmpty)
+            if (result.order.clientReference != null &&
+                result.order.clientReference!.isNotEmpty)
               _kv(l10n.createReference, result.order.clientReference!),
             if (q != null) ...[
               const Divider(height: Tokens.s5),
               if (international) ...[
-                _kv(l10n.createChargeableWeight, l10n.unitKg(q.chargeableWeightKg?.toStringAsFixed(1) ?? '-')),
+                _kv(
+                  l10n.createChargeableWeight,
+                  l10n.unitKg(q.chargeableWeightKg?.toStringAsFixed(1) ?? '-'),
+                ),
                 _kv(l10n.createFreight, _money(l10n, q.freight)),
                 _kv(l10n.createCustoms, _money(l10n, q.customsFee)),
                 _kv(l10n.createDocs, _money(l10n, q.docsFee)),
-                _kv(l10n.createModeLabel, q.mode == 'air' ? l10n.modeAir : l10n.modeSea),
+                _kv(
+                  l10n.createModeLabel,
+                  q.mode == 'air' ? l10n.modeAir : l10n.modeSea,
+                ),
               ] else ...[
-                _kv(l10n.createDistance, l10n.unitKm(q.distanceKm?.toStringAsFixed(1) ?? '-')),
+                _kv(
+                  l10n.createDistance,
+                  l10n.unitKm(q.distanceKm?.toStringAsFixed(1) ?? '-'),
+                ),
                 _kv(l10n.createBaseFare, _money(l10n, q.baseFare)),
                 _kv(l10n.createDistanceFare, _money(l10n, q.distanceFare)),
                 _kv(l10n.createWeightFare, _money(l10n, q.weightFare)),
-                if ((q.coolingFee ?? 0) > 0) _kv(l10n.createCoolingFee, _money(l10n, q.coolingFee)),
-                if ((q.taxAmount ?? 0) > 0) _kv(l10n.createTaxPercent(q.taxPercent?.toStringAsFixed(0) ?? '0'), _money(l10n, q.taxAmount)),
+                if ((q.coolingFee ?? 0) > 0)
+                  _kv(l10n.createCoolingFee, _money(l10n, q.coolingFee)),
+                if ((q.taxAmount ?? 0) > 0)
+                  _kv(
+                    l10n.createTaxPercent(
+                      q.taxPercent?.toStringAsFixed(0) ?? '0',
+                    ),
+                    _money(l10n, q.taxAmount),
+                  ),
               ],
               const Divider(height: Tokens.s5),
               Row(
                 children: [
                   Expanded(child: Text(l10n.createTotal, style: Tokens.h3)),
-                  Text(_money(l10n, q.total), style: Tokens.h2.copyWith(color: Tokens.brandDeep)),
+                  Text(
+                    _money(l10n, q.total),
+                    style: Tokens.h2.copyWith(color: Tokens.brandDeep),
+                  ),
                 ],
               ),
             ] else
               Container(
                 padding: const EdgeInsets.all(Tokens.s3),
-                decoration: BoxDecoration(color: Tokens.warningSoft, borderRadius: BorderRadius.circular(Tokens.rMd)),
+                decoration: BoxDecoration(
+                  color: Tokens.warningSoft,
+                  borderRadius: BorderRadius.circular(Tokens.rMd),
+                ),
                 child: Text(
-                  l10n.createQuoteIncomplete(_quoteErrorText(l10n, result.quoteError)),
+                  l10n.createQuoteIncomplete(
+                    _quoteErrorText(l10n, result.quoteError),
+                  ),
                   style: Tokens.caption.copyWith(color: Tokens.warning),
                 ),
               ),
@@ -690,9 +868,14 @@ class _ResultSheet extends StatelessWidget {
                     onPressed: () {
                       final nav = Navigator.of(context);
                       nav.pop();
-                      nav.push(MaterialPageRoute(
-                        builder: (_) => OrderDetailPage(orderId: result.order.id, initial: result.order),
-                      ));
+                      nav.push(
+                        MaterialPageRoute(
+                          builder: (_) => OrderDetailPage(
+                            orderId: result.order.id,
+                            initial: result.order,
+                          ),
+                        ),
+                      );
                     },
                     child: Text(l10n.createViewOrder),
                   ),
@@ -707,25 +890,28 @@ class _ResultSheet extends StatelessWidget {
 
   /// سبب فشل التسعير بكلام مفهوم بدل كود الـAPI الخام.
   String _quoteErrorText(AppLocalizations l10n, String? code) => switch (code) {
-        'distance_unavailable' => l10n.createErrDistance,
-        'weight_exceeds_truck_capacity' => l10n.createErrWeight,
-        'volume_exceeds_truck_capacity' => l10n.createErrVolume,
-        'truck_type_cannot_carry_cooled_cargo' => l10n.createErrCooling,
-        _ => code ?? 'unknown',
-      };
+    'distance_unavailable' => l10n.createErrDistance,
+    'weight_exceeds_truck_capacity' => l10n.createErrWeight,
+    'volume_exceeds_truck_capacity' => l10n.createErrVolume,
+    'truck_type_cannot_carry_cooled_cargo' => l10n.createErrCooling,
+    _ => code ?? 'unknown',
+  };
 
   Widget _kv(String k, String v) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 3),
-        child: Row(
-          children: [
-            Expanded(child: Text(k, style: Tokens.body.copyWith(color: Tokens.inkSoft))),
-            Text(v, style: Tokens.body.copyWith(fontWeight: FontWeight.w600)),
-          ],
+    padding: const EdgeInsets.symmetric(vertical: 3),
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(k, style: Tokens.body.copyWith(color: Tokens.inkSoft)),
         ),
-      );
+        Text(v, style: Tokens.body.copyWith(fontWeight: FontWeight.w600)),
+      ],
+    ),
+  );
 
   String _money(AppLocalizations l10n, double? v) =>
       v == null ? '-' : l10n.moneyEgp(v.toStringAsFixed(2));
 
-  String _shortId(String id) => id.length <= 8 ? id : 'ZC-${id.substring(0, 8).toUpperCase()}';
+  String _shortId(String id) =>
+      id.length <= 8 ? id : 'ZC-${id.substring(0, 8).toUpperCase()}';
 }

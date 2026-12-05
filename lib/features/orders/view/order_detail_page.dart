@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../core/assets/images.dart';
 import '../../../core/di/locator.dart';
 import '../../../core/l10n/status_labels.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/brand_header.dart';
 import '../../../core/widgets/icon_tile.dart';
 import '../../../core/widgets/info_row.dart';
 import '../../../core/widgets/money_text.dart';
@@ -80,22 +80,7 @@ class _OrderDetailView extends StatelessWidget {
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
-                        Image.asset(
-                          ZcImages.suezCanal,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) =>
-                              const ColoredBox(color: Tokens.darkCanvas),
-                        ),
-                        const DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [Color(0xE60F1117), Color(0x4D0F1117), Color(0xFA0F1117)],
-                              stops: [0, 0.38, 1],
-                            ),
-                          ),
-                        ),
+                        const BrandBackdrop(),
                         SafeArea(
                           bottom: false,
                           child: Padding(

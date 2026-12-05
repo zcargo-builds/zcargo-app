@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/tokens.dart';
+import 'brand_header.dart';
 
 /// مساحة صورة بعمق: صورة حقيقية + طبقة تعتيم سفلية + محتوى يُعرض فوقها.
 /// عند غياب الصورة أو فشل تحميلها تُرسم خلفية هادئة بدل مربع مكسور.
@@ -9,7 +10,7 @@ class ZcImageSlot extends StatelessWidget {
     required this.image,
     this.height = 180,
     this.radius = Tokens.rLg,
-    this.scrim = 0.62,
+    this.scrim = 0.0,
     this.child,
     this.alignment = AlignmentDirectional.bottomStart,
     super.key,
@@ -34,11 +35,7 @@ class ZcImageSlot extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            Image.asset(
-              image,
-              fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => const _ImageFallback(),
-            ),
+            const BrandBackdrop(),
             if (scrim > 0)
               DecoratedBox(
                 decoration: BoxDecoration(
@@ -68,22 +65,3 @@ class ZcImageSlot extends StatelessWidget {
   }
 }
 
-class _ImageFallback extends StatelessWidget {
-  const _ImageFallback();
-
-  @override
-  Widget build(BuildContext context) {
-    return const DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: AlignmentDirectional.topStart,
-          end: AlignmentDirectional.bottomEnd,
-          colors: [Color(0xFF2D3748), Color(0xFF1A202C)],
-        ),
-      ),
-      child: Center(
-        child: Icon(Icons.local_shipping_outlined, color: Colors.white24, size: 40),
-      ),
-    );
-  }
-}
