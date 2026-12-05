@@ -53,12 +53,16 @@ jobs:
         run: |
           set -euo pipefail
           APK=build/app/outputs/flutter-apk/app-release.apk
+          echo "apk bytes: $(stat -c%s "$APK")"
           TOKEN=$(curl -s -X POST "$SUPABASE_URL/auth/v1/token?grant_type=password" \
             -H "apikey: $SUPABASE_KEY" -H "Content-Type: application/json" \
             -d "{\"email\":\"$ZC_USER\",\"password\":\"$ZC_PASS\"}" | jq -r .access_token)
           test -n "$TOKEN"
-          curl -sS -f -X POST "$SUPABASE_URL/storage/v1/object/builds/zcargo.apk" \
+          CODE=$(curl -sS -o /tmp/upload.json -w '%{http_code}' -X POST \
+            "$SUPABASE_URL/storage/v1/object/builds/zcargo.apk" \
             -H "apikey: $SUPABASE_KEY" -H "authorization: Bearer $TOKEN" \
             -H "content-type: application/vnd.android.package-archive" \
-            -H "x-upsert: true" --data-binary @"$APK"
-          echo "uploaded $(stat -c%s "$APK") bytes"
+            -H "x-upsert: true" --data-binary @"$APK" || true)
+          echo "upload HTTP $CODE"
+          cat /tmp/upload.json; echo
+          if [ "$CODE" != "200" ] && [ "$CODE" != "201" ]; then exit 1; fi
