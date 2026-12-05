@@ -94,17 +94,17 @@ class _Header extends StatelessWidget {
               child: Container(
                 height: 164,
                 decoration: const BoxDecoration(
-                  color: zNavy,
-                  image: DecorationImage(
-                    image: AssetImage('assets/images/hero_terminal.jpg'),
-                    fit: BoxFit.cover,
-                  ),
-                ),
-                foregroundDecoration: BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [zNavy.withValues(alpha: 0.55), zNavy.withValues(alpha: 0.85)],
+                    colors: [zNavySoft, zNavy],
+                  ),
+                ),
+                child: Align(
+                  alignment: AlignmentDirectional.topStart,
+                  child: Transform.translate(
+                    offset: const Offset(-34, -46),
+                    child: const _HeaderArc(),
                   ),
                 ),
               ),
@@ -143,6 +143,22 @@ class _Header extends StatelessWidget {
             child: _GreetingName(email: email),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _HeaderArc extends StatelessWidget {
+  const _HeaderArc();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 150,
+      height: 150,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: Tokens.brand.withValues(alpha: 0.28), width: 18),
       ),
     );
   }
