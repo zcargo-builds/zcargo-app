@@ -29,6 +29,13 @@ android {
         versionName = flutter.versionName
     }
 
+    // CI builds run without the Android lint step: lint crashes on this AGP version
+    // (LintDriver.handleDetectorError) and is not needed to produce the APK.
+    lint {
+        checkReleaseBuilds = false
+        abortOnError = false
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.
