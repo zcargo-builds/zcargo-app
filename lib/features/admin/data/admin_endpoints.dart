@@ -11,6 +11,7 @@ class AdminEndpoints {
   static const String receivables = '/v1/finance/receivables';
   static const String truckTypes = '/v1/fleet/truck-types';
   static const String fleetDrivers = '/v1/fleet/drivers';
+  static const String fleetTrucks = '/v1/fleet/trucks';
   static const String pricingRules = '/v1/pricing-rules';
   static const String pricingCompanies = '/v1/admin/pricing/companies';
   static const String accounts = '/v1/accounts';

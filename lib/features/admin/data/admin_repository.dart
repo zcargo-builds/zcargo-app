@@ -24,6 +24,12 @@ abstract class AdminRepository {
   Future<Result<List<TruckType>>> truckTypes();
   Future<Result<List<FleetTruck>>> fleet();
   Future<Result<List<DriverRow>>> drivers();
+
+  /// السائقون مع شاحناتهم وشركاتهم (للتعيين).
+  Future<Result<List<AssignableDriver>>> assignableDrivers();
+
+  /// يجهّز رحلة للطلب (لازم قبل التعيين). يرجع رقم الرحلة.
+  Future<Result<String>> createTrip(String orderId);
   Future<Result<List<AdminAccount>>> accounts();
   Future<Result<List<CodCollection>>> cod({String? status});
   Future<Result<void>> assignTrip({
@@ -209,6 +215,52 @@ class ApiAdminRepository implements AdminRepository {
     if (statuses.isEmpty) return Success(rows);
     return Success(
       rows.map((d) => d.withStatus(statuses[d.id] ?? d.status)).toList(growable: false),
+    );
+  }
+
+  @override
+  Future<Result<List<AssignableDriver>>> assignableDrivers() async {
+    final d = await _api.getJson(AdminEndpoints.fleetDrivers);
+    final dj = d.valueOrNull;
+    if (dj == null) return Err<List<AssignableDriver>>(d.errorOrNull!);
+    final t = await _api.getJson(AdminEndpoints.fleetTrucks);
+    final trucks = <String, Map<String, dynamic>>{};
+    for (final row in asList(t.valueOrNull ?? const <String, dynamic>{}, ['trucks'])) {
+      final id = asString(row, ['id']);
+      if (id != null) trucks[id] = row;
+    }
+    final out = <AssignableDriver>[];
+    for (final row in asList(dj, ['drivers'])) {
+      final id = asString(row, ['id']);
+      if (id == null) continue;
+      final truckId = asString(row, ['current_truck_id']);
+      final truck = truckId == null ? null : trucks[truckId];
+      out.add(AssignableDriver(
+        id: id,
+        name: asString(row, ['full_name', 'name']) ?? '—',
+        status: asString(row, ['status']) ?? 'pending',
+        companyId: asString(row, ['company_id']),
+        companyName: asString(row, ['company_name']),
+        truckId: truck == null ? null : truckId,
+        truckPlate: truck == null ? null : asString(truck, ['plate_no']),
+        truckStatus: truck == null ? null : asString(truck, ['status']),
+        truckTypeName: truck == null ? null : asString(truck, ['truck_type_name_ar']),
+      ));
+    }
+    return Success(out);
+  }
+
+  @override
+  Future<Result<String>> createTrip(String orderId) async {
+    final r = await _api.postJson('/v1/orders/$orderId/trips', body: const <String, dynamic>{});
+    return r.fold(
+      (json) {
+        final id = asString(json, ['id']);
+        return id == null
+            ? Err<String>(const ApiException(code: 'trip_missing', message: 'تعذّر تجهيز الرحلة'))
+            : Success(id);
+      },
+      (e) => Err<String>(e),
     );
   }
 

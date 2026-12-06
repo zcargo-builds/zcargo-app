@@ -269,6 +269,21 @@ class DemoAdminRepository implements AdminRepository {
   }
 
   @override
+  Future<Result<List<AssignableDriver>>> assignableDrivers() async {
+    await _wait();
+    return Success([
+      for (final d in AdminDemoData.drivers())
+        AssignableDriver(id: d.id, name: d.name, status: d.status ?? 'active', companyName: 'شريك تجريبي', truckId: 't-${d.id}', truckPlate: 'ا ب ج ١٢٣٤', truckStatus: 'available', truckTypeName: 'نقل 5 طن'),
+    ]);
+  }
+
+  @override
+  Future<Result<String>> createTrip(String orderId) async {
+    await _wait();
+    return const Success('trip-new');
+  }
+
+  @override
   Future<Result<List<AdminAccount>>> accounts() async {
     await _wait();
     return Success(AdminDemoData.accounts());

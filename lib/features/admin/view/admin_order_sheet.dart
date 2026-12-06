@@ -49,11 +49,10 @@ class _AdminOrderSheetState extends State<_AdminOrderSheet> {
   ];
 
   final TextEditingController _reason = TextEditingController();
-  List<FleetTruck> _trucks = const <FleetTruck>[];
-  List<DriverRow> _drivers = const <DriverRow>[];
+  List<AssignableDriver> _drivers = const <AssignableDriver>[];
   bool _loadingFleet = true;
   bool _busy = false;
-  String? _truckId;
+  late String? _tripId = widget.order.tripId;
   String? _driverId;
   String _status = 'in_transit';
   String? _error;
@@ -72,17 +71,34 @@ class _AdminOrderSheetState extends State<_AdminOrderSheet> {
   }
 
   Future<void> _loadFleet() async {
-    final trucks = await widget.repository.fleet();
-    final drivers = await widget.repository.drivers();
+    final drivers = await widget.repository.assignableDrivers();
     if (!mounted) return;
     setState(() {
-      _trucks = trucks.valueOrNull ?? const <FleetTruck>[];
-      _drivers = (drivers.valueOrNull ?? const <DriverRow>[])
-          .where((d) => d.isActive)
-          .toList(growable: false);
-      _truckId ??= _trucks.isEmpty ? null : _trucks.first.id;
-      _driverId ??= _drivers.isEmpty ? null : _drivers.first.id;
+      _drivers = drivers.valueOrNull ?? const <AssignableDriver>[];
+      final ready = _drivers.where((d) => d.blocker == null);
+      _driverId ??= ready.isEmpty ? null : ready.first.id;
       _loadingFleet = false;
+    });
+  }
+
+  AssignableDriver? get _driver {
+    for (final d in _drivers) {
+      if (d.id == _driverId) return d;
+    }
+    return null;
+  }
+
+  Future<void> _createTrip() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final r = await widget.repository.createTrip(widget.order.id);
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _tripId = r.valueOrNull;
+      _error = r.errorOrNull?.message;
     });
   }
 
@@ -90,7 +106,7 @@ class _AdminOrderSheetState extends State<_AdminOrderSheet> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final order = widget.order;
-    final hasTrip = !order.needsAssignment;
+    final hasTrip = _tripId != null && _tripId!.isNotEmpty;
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       child: DraggableScrollableSheet(
@@ -201,6 +217,14 @@ class _AdminOrderSheetState extends State<_AdminOrderSheet> {
                 icon: Icons.route_outlined,
                 tone: IconTone.warning,
               ),
+              const SizedBox(height: Tokens.s3),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: _busy ? null : _createTrip,
+                  child: Text(_busy ? '...' : 'جهّز الرحلة وابدأ التعيين'),
+                ),
+              ),
               const SizedBox(height: Tokens.s4),
             ],
             if (hasTrip) ...[
@@ -223,42 +247,39 @@ class _AdminOrderSheetState extends State<_AdminOrderSheet> {
                   child: Center(child: CircularProgressIndicator()),
                 )
               else ...[
-                _label('الشاحنة المتاحة'),
-                _loadingFleet
-                    ? const SizedBox.shrink()
-                    : Wrap(
-                        spacing: Tokens.s2,
-                        runSpacing: Tokens.s2,
-                        children: [
-                          for (final truck in _trucks)
-                            _SelectChip(
-                              label: truck.plate,
-                              selected: _truckId == truck.id,
-                              onTap: () => setState(() => _truckId = truck.id),
-                            ),
-                        ],
+                _label('اختار السائق'),
+                if (_drivers.isEmpty)
+                  const ZcStateStrip(
+                    title: 'مفيش سائقين مسجّلين',
+                    message: 'السائقين بيظهروا هنا بعد قبول طلب الانضمام ومعاهم شاحنتهم. راجع تبويب الشركاء.',
+                    icon: Icons.person_off_outlined,
+                    tone: IconTone.warning,
+                  ),
+                for (final d in _drivers)
+                  Container(
+                    margin: const EdgeInsets.only(bottom: Tokens.s2),
+                    decoration: BoxDecoration(
+                      color: Tokens.surface,
+                      borderRadius: BorderRadius.circular(Tokens.rMd),
+                      border: Border.all(color: _driverId == d.id ? Tokens.brand : Tokens.line),
+                    ),
+                    child: ListTile(
+                      enabled: d.blocker == null,
+                      onTap: d.blocker == null ? () => setState(() => _driverId = d.id) : null,
+                      leading: Icon(_driverId == d.id ? Icons.radio_button_checked : Icons.radio_button_off, color: d.blocker == null ? Tokens.brand : Tokens.inkFaint),
+                      title: Text(d.name, style: Tokens.body.copyWith(fontWeight: FontWeight.w700)),
+                      subtitle: Text(
+                        d.blocker ??
+                            [if (d.truckTypeName != null) d.truckTypeName!, if (d.truckPlate != null) d.truckPlate!, if (d.companyName != null) d.companyName!].join(' • '),
+                        style: Tokens.caption.copyWith(color: d.blocker == null ? Tokens.inkSoft : Tokens.warning),
                       ),
-                const SizedBox(height: Tokens.s3),
-                _label('السائق النشط'),
-                Wrap(
-                  spacing: Tokens.s2,
-                  runSpacing: Tokens.s2,
-                  children: [
-                    for (final driver in _drivers)
-                      _SelectChip(
-                        label: driver.name,
-                        selected: _driverId == driver.id,
-                        onTap: () => setState(() => _driverId = driver.id),
-                      ),
-                  ],
-                ),
+                    ),
+                  ),
                 const SizedBox(height: Tokens.s3),
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton(
-                    onPressed: _busy || _truckId == null || _driverId == null
-                        ? null
-                        : _assign,
+                    onPressed: _busy || _driver == null || _driver!.blocker != null ? null : _assign,
                     child: Text(_busy ? '...' : l10n.adminConfirmAssign),
                   ),
                 ),
@@ -339,8 +360,9 @@ class _AdminOrderSheetState extends State<_AdminOrderSheet> {
       );
 
   Future<void> _assign() async {
-    final tripId = widget.order.tripId;
-    if (tripId == null || _truckId == null || _driverId == null) return;
+    final tripId = _tripId;
+    final driver = _driver;
+    if (tripId == null || driver == null || driver.truckId == null) return;
     setState(() {
       _busy = true;
       _error = null;
@@ -348,8 +370,8 @@ class _AdminOrderSheetState extends State<_AdminOrderSheet> {
     });
     final result = await widget.repository.assignTrip(
       tripId: tripId,
-      truckId: _truckId!,
-      driverId: _driverId!,
+      truckId: driver.truckId!,
+      driverId: driver.id,
     );
     if (!mounted) return;
     setState(() {

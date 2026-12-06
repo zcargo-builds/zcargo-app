@@ -135,3 +135,36 @@ class DriverRow {
         status: asString(json, ['status']),
       );
 }
+
+/// سائق صالح للتعيين مع شاحنته ومن أي شركة، من `GET /v1/fleet/drivers` و`/v1/fleet/trucks`.
+class AssignableDriver {
+  const AssignableDriver({
+    required this.id,
+    required this.name,
+    required this.status,
+    this.companyId,
+    this.companyName,
+    this.truckId,
+    this.truckPlate,
+    this.truckStatus,
+    this.truckTypeName,
+  });
+
+  final String id;
+  final String name;
+  final String status;
+  final String? companyId;
+  final String? companyName;
+  final String? truckId;
+  final String? truckPlate;
+  final String? truckStatus;
+  final String? truckTypeName;
+
+  /// سبب عدم صلاحيته للتعيين دلوقتي، أو null لو جاهز.
+  String? get blocker {
+    if (status != 'active') return 'السائق مش مفعّل';
+    if (truckId == null) return 'مفيش شاحنة مربوطة بالسائق';
+    if (truckStatus != null && truckStatus != 'available') return 'الشاحنة مش متاحة دلوقتي';
+    return null;
+  }
+}
