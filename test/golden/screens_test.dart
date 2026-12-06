@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zcargo_app/features/client/data/draft_store.dart';
 import 'package:get_it/get_it.dart';
 
 import 'package:zcargo_app/core/auth/session_cubit.dart';
@@ -130,6 +131,7 @@ void main() {
           permissions: const <String>{'finance.read'},
         ),
       )
+      ..registerLazySingleton<DraftStore>(() => MemoryDraftStore())
       ..registerLazySingleton<ClientRepository>(() => _FakeClientRepo())
       ..registerLazySingleton<OrdersRepository>(() => DemoOrdersRepository())
       ..registerFactory<OrdersCubit>(() => OrdersCubit(DemoOrdersRepository()))

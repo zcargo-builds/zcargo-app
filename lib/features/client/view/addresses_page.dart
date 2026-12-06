@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'address_form_page.dart';
 
 import '../../../core/di/locator.dart';
 import '../../../core/theme/tokens.dart';
@@ -28,12 +29,10 @@ class _AddressesPageState extends State<AddressesPage> {
   void _reload() => setState(() => _future = _load());
 
   Future<void> _add() async {
-    final result = await showModalBottomSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => const _AddressSheet(),
+    final saved = await Navigator.of(context).push<SavedAddress>(
+      MaterialPageRoute(builder: (_) => const AddressFormPage()),
     );
-    if (result == true) _reload();
+    if (saved != null) _reload();
   }
 
   Future<void> _delete(SavedAddress a) async {
@@ -109,82 +108,6 @@ class _AddressesPageState extends State<AddressesPage> {
             },
           );
         },
-      ),
-    );
-  }
-}
-
-class _AddressSheet extends StatefulWidget {
-  const _AddressSheet();
-
-  @override
-  State<_AddressSheet> createState() => _AddressSheetState();
-}
-
-class _AddressSheetState extends State<_AddressSheet> {
-  final _label = TextEditingController();
-  final _address = TextEditingController();
-  bool _busy = false;
-
-  @override
-  void dispose() {
-    _label.dispose();
-    _address.dispose();
-    super.dispose();
-  }
-
-  Future<void> _save() async {
-    if (_label.text.trim().isEmpty || _address.text.trim().length < 3) return;
-    setState(() => _busy = true);
-    final r = await locator<ClientRepository>().addAddress(
-      label: _label.text.trim(),
-      address: _address.text.trim(),
-    );
-    if (!mounted) return;
-    setState(() => _busy = false);
-    if (r.isSuccess) {
-      Navigator.of(context).pop(true);
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تعذر حفظ العنوان')));
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(
-        left: Tokens.s4,
-        right: Tokens.s4,
-        top: Tokens.s4,
-        bottom: MediaQuery.of(context).viewInsets.bottom + Tokens.s4,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('عنوان جديد', style: Tokens.h2),
-          const SizedBox(height: Tokens.s3),
-          TextField(
-            controller: _label,
-            decoration: const InputDecoration(labelText: 'الاسم (المستودع، العميل…)'),
-          ),
-          const SizedBox(height: Tokens.s3),
-          TextField(
-            controller: _address,
-            maxLines: 2,
-            decoration: const InputDecoration(labelText: 'العنوان بالتفصيل'),
-          ),
-          const SizedBox(height: Tokens.s4),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton(
-              onPressed: _busy ? null : _save,
-              child: _busy
-                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Text('حفظ'),
-            ),
-          ),
-        ],
       ),
     );
   }

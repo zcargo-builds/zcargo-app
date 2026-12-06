@@ -20,6 +20,7 @@ class Quote {
     this.waitingFee,
     this.taxPercent,
     this.taxAmount,
+    this.perKm,
   });
 
   final String scope;
@@ -39,6 +40,9 @@ class Quote {
   final double? waitingFee;
   final double? taxPercent;
   final double? taxAmount;
+
+  /// سعر الكيلومتر المستخدم في الحساب (من breakdown الخادم).
+  final double? perKm;
 
   bool get isInternational => scope == 'international';
 
@@ -62,6 +66,7 @@ class Quote {
       waitingFee: d(json['waitingFee'] ?? json['waiting_fee']),
       taxPercent: d(json['taxPercent'] ?? json['tax_percent']),
       taxAmount: d(json['taxAmount'] ?? json['tax_amount']),
+      perKm: json['breakdown'] is Map ? d((json['breakdown'] as Map)['perKm']) : null,
     );
   }
 }

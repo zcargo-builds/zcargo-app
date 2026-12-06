@@ -10,7 +10,11 @@ import '../../wallet/view/wallet_page.dart';
 import '../data/client_repository.dart';
 import '../model/client_models.dart';
 import 'addresses_page.dart';
+import 'client_tracking_tab.dart';
 import 'create_order_page.dart';
+import '../flow/service_flow.dart';
+import 'drafts_strip.dart';
+import 'service_order_page.dart';
 import 'notifications_page.dart';
 import 'support_page.dart';
 
@@ -37,6 +41,7 @@ class ClientHomePage extends StatelessWidget {
             padding: EdgeInsets.fromLTRB(Tokens.s4, Tokens.s2, Tokens.s4, 0),
             child: _HeroBanner(),
           ),
+          const DraftsStrip(),
           const Padding(
             padding: EdgeInsets.fromLTRB(Tokens.s4, Tokens.s4, Tokens.s4, 0),
             child: _ServicesGrid(),
@@ -47,7 +52,7 @@ class ClientHomePage extends StatelessWidget {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(Tokens.s4, Tokens.s4, Tokens.s4, 0),
-            child: _CtaButton(onTap: () => _openOrder(context)),
+            child: _CtaButton(onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ServiceOrderPage(kind: ServiceKind.freight)))),
           ),
           const SizedBox(height: Tokens.s8 + Tokens.s4),
         ],
@@ -351,8 +356,6 @@ class _ServicesGrid extends StatelessWidget {
     (icon: Icons.support_agent_rounded, title: l10n.clientHomeServiceSupport, subtitle: l10n.clientHomeServiceSupportSub),
   ];
 
-  static const List<String?> _trucks = ['truck_5t', null, 'quarter', null, null, null];
-  static const List<String?> _cargos = ['أثاث ومعدات', 'شحنة بين محافظات', 'طرود', 'بضائع', null, null];
 
   @override
   Widget build(BuildContext context) {
@@ -398,13 +401,20 @@ class _ServicesGrid extends StatelessWidget {
   }
 
   static void _onTap(BuildContext context, int i) {
+    final nav = Navigator.of(context);
     switch (i) {
+      case 0:
+        nav.push(MaterialPageRoute<void>(builder: (_) => const ServiceOrderPage(kind: ServiceKind.furniture)));
+      case 1:
+        nav.push(MaterialPageRoute<void>(builder: (_) => const ServiceOrderPage(kind: ServiceKind.governorates)));
+      case 2:
+        nav.push(MaterialPageRoute<void>(builder: (_) => const ServiceOrderPage(kind: ServiceKind.parcel)));
+      case 3:
+        nav.push(MaterialPageRoute<void>(builder: (_) => const ServiceOrderPage(kind: ServiceKind.freight)));
       case 4:
-        ClientHomePage._openOrder(context, cargoHint: null);
-      case 5:
-        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SupportPage()));
+        nav.push(MaterialPageRoute<void>(builder: (_) => const ClientTrackingTab()));
       default:
-        ClientHomePage._openOrder(context, truckTypeCode: _trucks[i], cargoHint: _cargos[i]);
+        nav.push(MaterialPageRoute<void>(builder: (_) => const SupportPage()));
     }
   }
 }

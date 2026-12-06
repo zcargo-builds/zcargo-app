@@ -113,15 +113,31 @@ double? _d(dynamic v) => v is num ? v.toDouble() : double.tryParse('${v ?? ''}')
 
 /// فئة شاحنة للاختيار عند إنشاء الطلب.
 class TruckTypeOption {
-  const TruckTypeOption({required this.id, required this.code, required this.nameAr});
+  const TruckTypeOption({
+    required this.id,
+    required this.code,
+    required this.nameAr,
+    this.maxWeightKg,
+    this.maxVolumeM3,
+    this.isRefrigerated = false,
+    this.sortOrder = 0,
+  });
 
   final String id;
   final String code;
   final String nameAr;
+  final double? maxWeightKg;
+  final double? maxVolumeM3;
+  final bool isRefrigerated;
+  final int sortOrder;
 
   factory TruckTypeOption.fromJson(Map<String, dynamic> json) => TruckTypeOption(
         id: '${json['id'] ?? ''}',
         code: '${json['code'] ?? ''}',
         nameAr: '${json['name_ar'] ?? json['nameAr'] ?? json['code'] ?? ''}',
+        maxWeightKg: _d(json['max_weight_kg']),
+        maxVolumeM3: _d(json['max_volume_m3']),
+        isRefrigerated: json['is_refrigerated'] == true,
+        sortOrder: (json['sort_order'] is num) ? (json['sort_order'] as num).toInt() : 0,
       );
 }

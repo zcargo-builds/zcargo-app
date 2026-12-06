@@ -15,6 +15,7 @@ import '../../features/cod/data/cod_repository.dart';
 import '../../features/driver/cubit/driver_trips_cubit.dart';
 import '../../features/driver/cubit/location_sharing_cubit.dart';
 import '../../features/client/data/client_repository.dart';
+import '../../features/client/data/draft_store.dart';
 import '../../features/driver/data/driver_repository.dart';
 import '../location/location_source.dart';
 import '../../features/trips/cubit/tracking_cubit.dart';
@@ -66,6 +67,7 @@ Future<void> setupLocator() async {
       () => ApiDriverRepository(locator<ApiClient>()),
     )
     ..registerLazySingleton<ClientRepository>(() => ClientRepository(locator<ApiClient>()))
+    ..registerLazySingleton<DraftStore>(SecureDraftStore.new)
     ..registerFactory<OrdersCubit>(() => OrdersCubit(locator<OrdersRepository>()))
     ..registerFactory<WalletCubit>(() => WalletCubit(locator<WalletRepository>()))
     ..registerFactory<CodCubit>(() => CodCubit(locator<CodRepository>()))
