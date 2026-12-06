@@ -13,7 +13,10 @@ import 'client_brand_header.dart';
 
 /// تبويب تتبع الشحنة: الشحنات اللي ليها رحلة قائمة، والضغط يفتح التتبع الحقيقي.
 class ClientTrackingTab extends StatefulWidget {
-  const ClientTrackingTab({super.key});
+  const ClientTrackingTab({super.key, this.onCreateOrder});
+
+  /// يودّي المستخدم لاختيار خدمة جديدة. لو مش متاح (الصفحة مفتوحة لوحدها) بيرجع خطوة.
+  final VoidCallback? onCreateOrder;
 
   @override
   State<ClientTrackingTab> createState() => _ClientTrackingTabState();
@@ -83,7 +86,7 @@ class _ClientTrackingTabState extends State<ClientTrackingTab> {
                         child: Center(
                           child: ConstrainedBox(
                             constraints: const BoxConstraints(maxWidth: 460),
-                            child: const _TrackingEmptyCard(),
+                            child: _TrackingEmptyCard(onCreateOrder: widget.onCreateOrder),
                           ),
                         ),
                       ),
@@ -110,7 +113,8 @@ class _ClientTrackingTabState extends State<ClientTrackingTab> {
 
 /// حالة فاضية في بطاقة بيضاء: أيقونة، عنوان، سطر توضيحي، وزر برتقالي.
 class _TrackingEmptyCard extends StatelessWidget {
-  const _TrackingEmptyCard();
+  const _TrackingEmptyCard({this.onCreateOrder});
+  final VoidCallback? onCreateOrder;
 
   @override
   Widget build(BuildContext context) {
@@ -151,7 +155,7 @@ class _TrackingEmptyCard extends StatelessWidget {
           SizedBox(
             height: 48,
             child: FilledButton.icon(
-              onPressed: () => Navigator.of(context).maybePop(),
+              onPressed: onCreateOrder ?? () => Navigator.of(context).maybePop(),
               icon: const Icon(Icons.add_rounded, size: 20),
               label: const Text('اطلب شحنة جديدة'),
             ),

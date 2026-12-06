@@ -76,7 +76,7 @@ class _HomeShellState extends State<HomeShell> {
         PageIdentity.profile => const ProfilePage(),
         PageIdentity.wallet => const WalletPage(),
         PageIdentity.cod => const CodPage(),
-        PageIdentity.tracking => const ClientTrackingTab(),
+        PageIdentity.tracking => ClientTrackingTab(onCreateOrder: () => setState(() => _index = 0)),
         PageIdentity.orderDetails => const SizedBox.shrink(),
       };
 
