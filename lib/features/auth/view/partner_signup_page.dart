@@ -31,7 +31,6 @@ class _PartnerSignupView extends StatefulWidget {
 class _PartnerSignupViewState extends State<_PartnerSignupView> {
   static const List<String> _vehicles = <String>['ربع نقل', 'جامبو', 'نقل 5 طن', 'نقل 10 طن', 'تريلا'];
 
-  final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _phone = TextEditingController();
   final _email = TextEditingController();
@@ -55,12 +54,14 @@ class _PartnerSignupViewState extends State<_PartnerSignupView> {
   }
 
   Future<void> _submit() async {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (_busy) return;
     setState(() {
       _busy = true;
       _message = null;
     });
-    final outcome = await context.read<SessionCubit>().signUpPartner(
+    SignUpOutcome outcome;
+    try {
+      outcome = await context.read<SessionCubit>().signUpPartner(
           email: _email.text.trim(),
           password: _password.text,
           fullName: _name.text.trim(),
@@ -68,7 +69,10 @@ class _PartnerSignupViewState extends State<_PartnerSignupView> {
           vehicleType: _vehicle,
           plateNo: _plate.text.trim(),
           licenseNo: _license.text.trim(),
-        );
+        ).timeout(const Duration(seconds: 45));
+    } catch (_) {
+      outcome = SignUpOutcome.error;
+    }
     if (!mounted) return;
     setState(() {
       _busy = false;

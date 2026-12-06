@@ -29,7 +29,6 @@ class _SignupView extends StatefulWidget {
 }
 
 class _SignupViewState extends State<_SignupView> {
-  final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _email = TextEditingController();
   final _phone = TextEditingController();
@@ -48,17 +47,22 @@ class _SignupViewState extends State<_SignupView> {
   }
 
   Future<void> _submit() async {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (_busy) return;
     setState(() {
       _busy = true;
       _message = null;
     });
-    final outcome = await context.read<SessionCubit>().signUpClient(
+    SignUpOutcome outcome;
+    try {
+      outcome = await context.read<SessionCubit>().signUpClient(
           email: _email.text.trim(),
           password: _password.text,
           fullName: _name.text.trim(),
           phone: _phone.text.trim(),
-        );
+        ).timeout(const Duration(seconds: 45));
+    } catch (_) {
+      outcome = SignUpOutcome.error;
+    }
     if (!mounted) return;
     setState(() {
       _busy = false;
