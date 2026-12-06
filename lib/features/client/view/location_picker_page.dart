@@ -54,13 +54,24 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
   }
 
   Future<void> _loadLocator() async {
-    _locator = widget.locator ?? await GovernorateLocator.load();
+    try {
+      _locator = widget.locator ?? await GovernorateLocator.load();
+    } catch (_) {
+      // لو حدود المحافظات مش متاحة، الخريطة تشتغل عادي من غير قفل.
+      _locator = null;
+    }
     if (mounted) _resolve();
   }
 
   void _resolve() {
     final l = _locator;
-    if (l == null) return;
+    if (l == null) {
+      setState(() {
+        _gov = null;
+        _outsideEgypt = false;
+      });
+      return;
+    }
     final g = l.governorateAt(_center);
     setState(() {
       _gov = g;
@@ -163,6 +174,7 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
                         : const Icon(Icons.my_location_rounded),
                   ),
                 ),
+                if (_locator != null)
                 PositionedDirectional(
                   start: Tokens.s3,
                   top: Tokens.s3,
@@ -206,7 +218,7 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
               width: double.infinity,
               height: 52,
               child: FilledButton(
-                onPressed: _gov == null || _mismatch
+                onPressed: (_locator != null && _gov == null) || _mismatch
                     ? null
                     : () => Navigator.of(context).pop(PickedLocation(_center, _gov, _locator == null ? null : GovernorateLocator.nearestArea(_gov!, _center))),
                 child: const Text('تأكيد الموقع'),
