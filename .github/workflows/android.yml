@@ -35,9 +35,9 @@ jobs:
         run: flutter analyze
         continue-on-error: true
 
-      # رقم البيلد بيزيد مع كل تشغيل والتوقيع ثابت. البداية 10000 عشان تكون أعلى من أي نسخة قديمة اتبنت بـ split-per-abi (1001/2001/4001).
+      # رقم البيلد بيزيد مع كل تشغيل والتوقيع ثابت. البداية 20000 عشان تكون أعلى من أي نسخة قديمة اتبنت بـ split-per-abi (1001/2001/4001).
       - name: Build release APK
-        run: flutter build apk --release --build-number=$((10000 + GITHUB_RUN_NUMBER))
+        run: flutter build apk --release --build-number=$((20000 + GITHUB_RUN_NUMBER))
 
       - name: Verify APK (package, version, SDK, signature)
         run: |
