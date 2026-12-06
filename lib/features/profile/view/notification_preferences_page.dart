@@ -73,7 +73,7 @@ class _NotificationPreferencesPageState extends State<NotificationPreferencesPag
                   padding: Tokens.pagePadding,
                   child: ZcStateStrip(
                     title: 'تعذر تحميل التفضيلات',
-                    message: _error == null ? 'لا توجد فئات' : 'الخادم رفض الطلب ($_error)',
+                    message: _error == null ? 'لا توجد فئات' : 'تعذّر تحميل الإعدادات. جرّب تاني.',
                     icon: Icons.notifications_off_outlined,
                     tone: IconTone.danger,
                   ),

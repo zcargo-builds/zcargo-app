@@ -58,7 +58,7 @@ class QuoteBreakdownPage extends StatelessWidget {
                     _Row('الإجمالي', _egp(q.total), strong: true),
                     const SizedBox(height: Tokens.s2),
                     Text(
-                      'المسافة محسوبة ${q.distanceSource == 'computed' ? 'من إحداثيات العنوانين' : 'من الخادم'}. السعر النهائي بيتأكد من التشغيل.',
+                      'المسافة محسوبة بين عنوان الاستلام وعنوان التسليم. السعر النهائي بيتأكد من التشغيل.',
                       style: Tokens.caption,
                     ),
                   ]),

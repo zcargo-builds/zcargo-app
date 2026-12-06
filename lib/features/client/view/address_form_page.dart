@@ -7,20 +7,25 @@ import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/brand_header.dart';
 import '../data/client_repository.dart';
 import '../model/client_models.dart';
+import '../../../core/geo/governorate_locator.dart';
 import 'location_picker_page.dart';
 
 /// إضافة عنوان منظّم: المحافظة، ثم المنطقة (تتحمّل من المحافظة المختارة)،
 /// ثم التفاصيل (شارع/عمارة)، وموبايل إضافي اختياري، ودبوس على الخريطة.
 /// بيرجع [SavedAddress] المحفوظ على الخادم.
 class AddressFormPage extends StatefulWidget {
-  const AddressFormPage({super.key, this.firstAddress = false, this.showTiles = true, this.initialPin});
+  const AddressFormPage({super.key, this.firstAddress = false, this.showTiles = true, this.initialPin, this.initialPicked, this.locator});
 
   /// أول عنوان للعميل: يتحدد كافتراضي.
   final bool firstAddress;
   final bool showTiles;
+  final GovernorateLocator? locator;
 
   /// موقع محدد مسبقاً (مثلاً من «موقعي الحالي»).
   final LatLng? initialPin;
+
+  /// نتيجة اختيار من الخريطة: بتملا المحافظة والمنطقة والدبوس تلقائي.
+  final PickedLocation? initialPicked;
 
   @override
   State<AddressFormPage> createState() => _AddressFormPageState();
@@ -31,9 +36,9 @@ class _AddressFormPageState extends State<AddressFormPage> {
   final _label = TextEditingController();
   final _details = TextEditingController();
   final _phone = TextEditingController();
-  EgyptGovernorate? _gov;
-  EgyptArea? _area;
-  late LatLng? _pin = widget.initialPin;
+  late EgyptGovernorate? _gov = widget.initialPicked?.governorate == null ? null : governorateByName(widget.initialPicked!.governorate!);
+  late EgyptArea? _area = widget.initialPicked?.area;
+  late LatLng? _pin = widget.initialPicked?.point ?? widget.initialPin;
   bool _busy = false;
   String? _error;
 
@@ -47,10 +52,18 @@ class _AddressFormPageState extends State<AddressFormPage> {
 
   Future<void> _pickPin() async {
     final start = _pin ?? (_area != null ? LatLng(_area!.lat, _area!.lng) : (_gov != null ? LatLng(_gov!.lat, _gov!.lng) : null));
-    final res = await Navigator.of(context).push<LatLng>(MaterialPageRoute(
-      builder: (_) => LocationPickerPage(initial: start, showTiles: widget.showTiles),
+    final res = await Navigator.of(context).push<PickedLocation>(MaterialPageRoute(
+      builder: (_) => LocationPickerPage(initial: start, showTiles: widget.showTiles, lockGovernorate: _gov?.name, locator: widget.locator),
     ));
-    if (res != null && mounted) setState(() => _pin = res);
+    if (res == null || !mounted) return;
+    setState(() {
+      _pin = res.point;
+      final g = res.governorate == null ? null : governorateByName(res.governorate!);
+      if (g != null) {
+        _gov = g;
+        if (_area == null || !g.areas.contains(_area)) _area = res.area;
+      }
+    });
   }
 
   Future<void> _save() async {
@@ -105,6 +118,7 @@ class _AddressFormPageState extends State<AddressFormPage> {
                   ),
                   const SizedBox(height: Tokens.s3),
                   DropdownButtonFormField<EgyptGovernorate>(
+                    key: ValueKey('gov-${_gov?.name}'),
                     initialValue: _gov,
                     isExpanded: true,
                     decoration: const InputDecoration(labelText: 'المحافظة'),
@@ -113,11 +127,12 @@ class _AddressFormPageState extends State<AddressFormPage> {
                     onChanged: (g) => setState(() {
                       _gov = g;
                       _area = null;
+                      _pin = null;
                     }),
                   ),
                   const SizedBox(height: Tokens.s3),
                   DropdownButtonFormField<EgyptArea>(
-                    key: ValueKey(_gov?.name),
+                    key: ValueKey('${_gov?.name}-${_area?.name}'),
                     initialValue: _area,
                     isExpanded: true,
                     decoration: InputDecoration(
@@ -149,14 +164,14 @@ class _AddressFormPageState extends State<AddressFormPage> {
                   ),
                   const SizedBox(height: Tokens.s4),
                   OutlinedButton.icon(
-                    onPressed: _area == null ? null : _pickPin,
+                    onPressed: _pickPin,
                     icon: Icon(_pin == null ? Icons.add_location_alt_outlined : Icons.check_circle_outline),
-                    label: Text(_pin == null ? 'حدد الموقع بدقة على الخريطة' : 'تم تحديد الموقع على الخريطة (تعديل)'),
+                    label: Text(_pin == null ? 'حدد الموقع على الخريطة' : 'تم تحديد الموقع على الخريطة (تعديل)'),
                   ),
                   const SizedBox(height: Tokens.s2),
                   Text(
-                    _area == null
-                        ? 'اختار المنطقة الأول عشان تفتح الخريطة.'
+                    _gov != null
+                        ? 'الدبوس لازم يكون جوه محافظة ${_gov!.name}.'
                         : (_pin == null
                             ? 'من غير دبوس هنستخدم مركز المنطقة لحساب المسافة. الدبوس بيدي سعر أدق.'
                             : 'هنستخدم موقع الدبوس لحساب المسافة.'),

@@ -256,7 +256,7 @@ class _AdminPartnerDetailsPageState extends State<AdminPartnerDetailsPage> {
                   )
                 : Text('جاري تجهيز الصورة…', style: Tokens.caption.copyWith(color: Tokens.inkSoft))
           else if (url != null)
-            Text('PDF مرفوع — افتحه من رابط موقّع على الخادم.',
+            Text('ملف PDF مرفوع.',
                 style: Tokens.caption.copyWith(color: Tokens.inkSoft))
           else
             Text('جاري تجهيز الرابط…', style: Tokens.caption.copyWith(color: Tokens.inkSoft)),

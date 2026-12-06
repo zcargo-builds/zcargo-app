@@ -269,7 +269,7 @@ abstract class AppLocalizations {
   /// No description provided for @notConfigured.
   ///
   /// In ar, this message translates to:
-  /// **'لم يتم ضبط إعدادات الاتصال بالخادم'**
+  /// **'التطبيق مش قادر يتصل دلوقتي. جرّب تاني بعد شوية.'**
   String get notConfigured;
 
   /// No description provided for @live.
@@ -1307,13 +1307,13 @@ abstract class AppLocalizations {
   /// No description provided for @createPricingIntl.
   ///
   /// In ar, this message translates to:
-  /// **'التسعير على الخادم: الوزن الحجمي (167 كجم/م³) + الشحن + الجمارك + المستندات.'**
+  /// **'السعر بيتحسب من الوزن الحجمي والشحن والجمارك والمستندات، وبتشوف التفاصيل بعد الإرسال.'**
   String get createPricingIntl;
 
   /// No description provided for @createPricingDomestic.
   ///
   /// In ar, this message translates to:
-  /// **'التسعير على الخادم: أجرة أساس + مسافة الطريق الفعلية + وزن الحمولة + التبريد + الضريبة.'**
+  /// **'السعر بيتحسب من المسافة ونوع العربية والإضافات، وبتشوف التفاصيل بعد الإرسال.'**
   String get createPricingDomestic;
 
   /// No description provided for @createNoAddresses.
@@ -1571,7 +1571,7 @@ abstract class AppLocalizations {
   /// No description provided for @createErrNetwork.
   ///
   /// In ar, this message translates to:
-  /// **'لا يوجد اتصال بالخادم. تحقق من الشبكة وأعد المحاولة.'**
+  /// **'مفيش اتصال بالإنترنت. اتأكد من الشبكة وجرّب تاني.'**
   String get createErrNetwork;
 
   /// No description provided for @createErrGeneric.
@@ -1637,7 +1637,7 @@ abstract class AppLocalizations {
   /// No description provided for @adminAccessDeniedHint.
   ///
   /// In ar, this message translates to:
-  /// **'الدور يأتي من الخادم مع التوكين، ولا يوجد تبديل محلي. راجع مالك الحساب لو كان دورك يجب أن يكون أدمن.'**
+  /// **'حسابك مش مفعّل كمدير. كلّم صاحب الحساب لو المفروض يكون عندك الصلاحية دي.'**
   String get adminAccessDeniedHint;
 
   /// No description provided for @adminOrders.

@@ -72,9 +72,7 @@ void main() {
     await shot(tester, '2_route');
     await tester.tap(find.text('التالي'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('زوّد سرير مزدوج'));
-    await tester.pump();
-    await tester.tap(find.byTooltip('زوّد سرير مزدوج'));
+    await tester.tap(find.text('ربع نقل'));
     await tester.pumpAndSettle();
     await shot(tester, '3_furniture');
     await tester.tap(find.text('التالي'));

@@ -3,13 +3,28 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../../../core/geo/egypt_locations.dart';
+import '../../../core/geo/governorate_locator.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/brand_header.dart';
 
 /// اختيار موقع على الخريطة: العميل بيحرّك الخريطة والدبوس ثابت في النص،
 /// أو بيضغط «موقعي الحالي». بيرجع [LatLng] أو null لو رجع من غير تأكيد.
+class PickedLocation {
+  const PickedLocation(this.point, this.governorate, this.area);
+  final LatLng point;
+  final String? governorate;
+  final EgyptArea? area;
+}
+
 class LocationPickerPage extends StatefulWidget {
-  const LocationPickerPage({super.key, this.initial, this.showTiles = true, this.autoLocate = false});
+  const LocationPickerPage({super.key, this.initial, this.showTiles = true, this.autoLocate = false, this.lockGovernorate, this.locator});
+
+  /// لو محدد: الدبوس لازم يكون جوه المحافظة دي.
+  final String? lockGovernorate;
+
+  /// للاختبارات.
+  final GovernorateLocator? locator;
 
   final LatLng? initial;
   final bool showTiles;
@@ -27,12 +42,33 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
   late LatLng _center = widget.initial ?? _egypt;
   bool _locating = false;
   String? _note;
+  GovernorateLocator? _locator;
+  String? _gov;
+  bool _outsideEgypt = false;
 
   @override
   void initState() {
     super.initState();
+    _loadLocator();
     if (widget.autoLocate) WidgetsBinding.instance.addPostFrameCallback((_) => _useMyLocation());
   }
+
+  Future<void> _loadLocator() async {
+    _locator = widget.locator ?? await GovernorateLocator.load();
+    if (mounted) _resolve();
+  }
+
+  void _resolve() {
+    final l = _locator;
+    if (l == null) return;
+    final g = l.governorateAt(_center);
+    setState(() {
+      _gov = g;
+      _outsideEgypt = g == null;
+    });
+  }
+
+  bool get _mismatch => widget.lockGovernorate != null && _gov != widget.lockGovernorate;
 
   Future<void> _useMyLocation() async {
     setState(() {
@@ -62,6 +98,7 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
         _center = here;
         _locating = false;
       });
+      _resolve();
     } catch (_) {
       _fail('مقدرناش نحدد موقعك. حرّك الخريطة واختار المكان بإيدك.');
     }
@@ -92,7 +129,11 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
                     initialZoom: widget.initial == null ? 6.5 : 15,
                     backgroundColor: const Color(0xFFEDF1F6),
                     interactionOptions: const InteractionOptions(flags: InteractiveFlag.all & ~InteractiveFlag.rotate),
-                    onPositionChanged: (camera, _) => _center = camera.center,
+                    onPositionChanged: (camera, hasGesture) {
+                      _center = camera.center;
+                      if (!hasGesture) return;
+                      _resolve();
+                    },
                   ),
                   children: [
                     if (widget.showTiles)
@@ -122,11 +163,29 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
                         : const Icon(Icons.my_location_rounded),
                   ),
                 ),
+                PositionedDirectional(
+                  start: Tokens.s3,
+                  top: Tokens.s3,
+                  child: Material(
+                    color: _mismatch || _outsideEgypt ? Tokens.danger : Tokens.surface,
+                    elevation: 2,
+                    borderRadius: BorderRadius.circular(Tokens.rMd),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: Tokens.s3, vertical: Tokens.s2),
+                      child: Text(
+                        _outsideEgypt
+                            ? 'الموقع ده برّا مصر'
+                            : (_gov == null ? '...' : (_mismatch ? 'برّا محافظة ${widget.lockGovernorate}' : _gov!)),
+                        style: Tokens.body.copyWith(fontWeight: FontWeight.w700, color: _mismatch || _outsideEgypt ? Colors.white : Tokens.ink),
+                      ),
+                    ),
+                  ),
+                ),
                 if (_note != null)
                   Positioned(
                     left: Tokens.s3,
                     right: Tokens.s3,
-                    top: Tokens.s3,
+                    top: Tokens.s3 + 52,
                     child: Material(
                       color: Tokens.surface,
                       elevation: 2,
@@ -147,7 +206,9 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
               width: double.infinity,
               height: 52,
               child: FilledButton(
-                onPressed: () => Navigator.of(context).pop(_center),
+                onPressed: _gov == null || _mismatch
+                    ? null
+                    : () => Navigator.of(context).pop(PickedLocation(_center, _gov, _locator == null ? null : GovernorateLocator.nearestArea(_gov!, _center))),
                 child: const Text('تأكيد الموقع'),
               ),
             ),

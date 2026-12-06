@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:latlong2/latlong.dart';
 
 import '../../../core/api/api_exception.dart';
 import '../../../core/di/locator.dart';
@@ -136,8 +135,7 @@ class _ServiceOrderPageState extends State<ServiceOrderPage> {
   LoadEstimate? get _load0 {
     switch (kind) {
       case ServiceKind.furniture:
-        final e = estimateFurniture(_qty);
-        return e.weightKg == 0 ? null : e;
+        return null; // النقل بالمركبة: العميل بيختار العربية، مفيش وزن ولا قطع.
       case ServiceKind.parcel:
         final e = estimateParcels(_qty);
         return e.weightKg == 0 ? null : e;
@@ -157,10 +155,11 @@ class _ServiceOrderPageState extends State<ServiceOrderPage> {
       final q = _trucks.where((t) => t.code == 'quarter');
       return q.isNotEmpty ? q.first : (_trucks.isNotEmpty ? _trucks.first : null);
     }
-    if (kind == ServiceKind.freight && _manualTruckId != null) {
+    if ((kind == ServiceKind.freight || kind == ServiceKind.furniture) && _manualTruckId != null) {
       final m = _trucks.where((t) => t.id == _manualTruckId);
       if (m.isNotEmpty) return m.first;
     }
+    if (kind == ServiceKind.furniture) return null;
     final l = _load0;
     if (l == null) return null;
     return pickTruck(_trucks, l, cooling: _cooling);
@@ -169,11 +168,7 @@ class _ServiceOrderPageState extends State<ServiceOrderPage> {
   String _loadSummary() {
     switch (kind) {
       case ServiceKind.furniture:
-        final parts = [
-          for (final i in furnitureCatalog)
-            if ((_qty[i.code] ?? 0) > 0) '${_qty[i.code]} ${i.name}',
-        ];
-        return parts.join('، ');
+        return _truck?.nameAr ?? '';
       case ServiceKind.parcel:
         return [
           for (final s in parcelSizes)
@@ -211,7 +206,7 @@ class _ServiceOrderPageState extends State<ServiceOrderPage> {
     if (step == 1) {
       switch (kind) {
         case ServiceKind.furniture:
-          if (_qty.values.every((v) => v == 0)) return 'ضيف قطعة أثاث واحدة على الأقل.';
+          if (_truck == null) return 'اختار نوع العربية اللي هتنقل بيها.';
         case ServiceKind.parcel:
           if (_qty.values.every((v) => v == 0)) return 'اختار مقاس الطرد وعدده.';
         case ServiceKind.governorates:
@@ -219,7 +214,7 @@ class _ServiceOrderPageState extends State<ServiceOrderPage> {
         case ServiceKind.freight:
           if (_load0 == null) return 'اكتب الوزن بالطن والحجم بالمتر المكعب.';
       }
-      if (_load0 != null && _truck == null) {
+      if (kind != ServiceKind.furniture && _load0 != null && _truck == null) {
         return 'الحمولة أكبر من أي مركبة متاحة${_cooling ? ' (أو مفيش مركبة مبرّدة تكفيها)' : ''}. قسّمها على أكتر من طلب أو كلّم الدعم.';
       }
     }
@@ -272,7 +267,7 @@ class _ServiceOrderPageState extends State<ServiceOrderPage> {
     }
     final p = _addr(_pickupId)!;
     final d = _addr(_dropoffId)!;
-    final load = _load0!;
+    final load = _load0;
     final truck = _truck!;
     setState(() {
       _busy = true;
@@ -285,8 +280,8 @@ class _ServiceOrderPageState extends State<ServiceOrderPage> {
       pickupLng: p.lng,
       dropoffLat: d.lat,
       dropoffLng: d.lng,
-      weightKg: double.parse(load.weightKg.toStringAsFixed(1)),
-      volumeM3: double.parse(load.volumeM3.toStringAsFixed(2)),
+      weightKg: load == null ? null : double.parse(load.weightKg.toStringAsFixed(1)),
+      volumeM3: load == null ? null : double.parse(load.volumeM3.toStringAsFixed(2)),
       cargoDescription: _description(),
       requiresCooling: _cooling,
       truckTypeId: truck.id,
@@ -353,15 +348,15 @@ class _ServiceOrderPageState extends State<ServiceOrderPage> {
   }
 
   Future<SavedAddress?> _addNew({required bool fromLocation}) async {
-    LatLng? pin;
+    PickedLocation? picked;
     if (fromLocation) {
-      pin = await Navigator.of(context).push<LatLng>(MaterialPageRoute(
+      picked = await Navigator.of(context).push<PickedLocation>(MaterialPageRoute(
         builder: (_) => const LocationPickerPage(autoLocate: true),
       ));
-      if (pin == null || !mounted) return null;
+      if (picked == null || !mounted) return null;
     }
     return Navigator.of(context).push<SavedAddress>(MaterialPageRoute(
-      builder: (_) => AddressFormPage(firstAddress: _addresses.isEmpty, initialPin: pin),
+      builder: (_) => AddressFormPage(firstAddress: _addresses.isEmpty, initialPicked: picked),
     ));
   }
 
@@ -481,13 +476,29 @@ class _ServiceOrderPageState extends State<ServiceOrderPage> {
     }
   }
 
+  List<Widget> _vehicleList({String title = 'نوع العربية', String? auto}) => [
+        Text(title, style: Tokens.h3),
+        const SizedBox(height: Tokens.s2),
+        for (final t in _trucks)
+          RadioListTile<String>(
+            contentPadding: EdgeInsets.zero,
+            value: t.id,
+            groupValue: _truck?.id,
+            title: Text(t.nameAr),
+            subtitle: Text('${_capacity(t)}${t.isRefrigerated ? ' • مبرّدة' : ''}${auto == t.id ? ' • المقترحة' : ''}'),
+            onChanged: (v) => setState(() => _manualTruckId = v),
+          ),
+      ];
+
+  String _capacity(TruckTypeOption t) {
+    final kg = t.maxWeightKg ?? 0;
+    final w = kg >= 1000 ? '${(kg / 1000).toStringAsFixed(kg % 1000 == 0 ? 0 : 1)} طن' : '${kg.toStringAsFixed(0)} كجم';
+    final v = t.maxVolumeM3;
+    return 'حتى $w${v != null ? ' • ${v.toStringAsFixed(0)} م³' : ''}';
+  }
+
   List<Widget> _furnitureStep() => [
-        Text('إيه اللي هتنقله؟', style: Tokens.h3),
-        const SizedBox(height: 2),
-        Text('مش محتاج تعرف الوزن. إحنا بنقدّر الحمولة ونختار العربية المناسبة.', style: Tokens.caption),
-        const SizedBox(height: Tokens.s3),
-        for (final i in furnitureCatalog)
-          _QtyRow(label: i.name, value: _qty[i.code] ?? 0, onChanged: (v) => setState(() => _qty[i.code] = v)),
+        ..._vehicleList(),
         const SizedBox(height: Tokens.s4),
         Text('تفاصيل المكان', style: Tokens.h3),
         const SizedBox(height: Tokens.s2),
@@ -506,7 +517,6 @@ class _ServiceOrderPageState extends State<ServiceOrderPage> {
           ),
         SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('محتاج تغليف'), value: _packing, onChanged: (v) => setState(() => _packing = v)),
         SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('محتاج فك وتركيب'), value: _assembly, onChanged: (v) => setState(() => _assembly = v)),
-        _TruckHint(truck: _truck, load: _load0),
       ];
 
   List<Widget> _parcelStep() => [
@@ -552,17 +562,7 @@ class _ServiceOrderPageState extends State<ServiceOrderPage> {
       ),
       SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('محتاج تبريد'), value: _cooling, onChanged: (v) => setState(() => _cooling = v)),
       const SizedBox(height: Tokens.s2),
-      Text('المركبة', style: Tokens.h3),
-      const SizedBox(height: Tokens.s2),
-      for (final t in _trucks)
-        RadioListTile<String>(
-          contentPadding: EdgeInsets.zero,
-          value: t.id,
-          groupValue: _truck?.id,
-          title: Text(t.nameAr),
-          subtitle: Text('حتى ${(t.maxWeightKg ?? 0) ~/ 1000 > 0 ? '${((t.maxWeightKg ?? 0) / 1000).toStringAsFixed(1)} طن' : '${(t.maxWeightKg ?? 0).toStringAsFixed(0)} كجم'}${t.isRefrigerated ? ' • مبرّدة' : ''}${auto?.id == t.id ? ' • المقترحة' : ''}'),
-          onChanged: (v) => setState(() => _manualTruckId = v),
-        ),
+      ..._vehicleList(title: 'المركبة', auto: auto?.id),
     ];
   }
 

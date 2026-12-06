@@ -39,8 +39,8 @@ class FakeOrdersRepository implements OrdersRepository {
   Future<Result<OrderQuoteResult>> create({
     required String pickupAddress,
     required String dropoffAddress,
-    required double weightKg,
-    required double volumeM3,
+    double? weightKg,
+    double? volumeM3,
     double? pickupLat,
     double? pickupLng,
     double? dropoffLat,

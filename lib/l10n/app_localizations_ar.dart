@@ -94,7 +94,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get company => 'الشركة';
 
   @override
-  String get notConfigured => 'لم يتم ضبط إعدادات الاتصال بالخادم';
+  String get notConfigured =>
+      'التطبيق مش قادر يتصل دلوقتي. جرّب تاني بعد شوية.';
 
   @override
   String get live => 'مباشر';
@@ -622,11 +623,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get createPricingIntl =>
-      'التسعير على الخادم: الوزن الحجمي (167 كجم/م³) + الشحن + الجمارك + المستندات.';
+      'السعر بيتحسب من الوزن الحجمي والشحن والجمارك والمستندات، وبتشوف التفاصيل بعد الإرسال.';
 
   @override
   String get createPricingDomestic =>
-      'التسعير على الخادم: أجرة أساس + مسافة الطريق الفعلية + وزن الحمولة + التبريد + الضريبة.';
+      'السعر بيتحسب من المسافة ونوع العربية والإضافات، وبتشوف التفاصيل بعد الإرسال.';
 
   @override
   String get createNoAddresses =>
@@ -762,7 +763,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get createErrNetwork =>
-      'لا يوجد اتصال بالخادم. تحقق من الشبكة وأعد المحاولة.';
+      'مفيش اتصال بالإنترنت. اتأكد من الشبكة وجرّب تاني.';
 
   @override
   String createErrGeneric(String code) {
@@ -809,7 +810,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get adminAccessDeniedHint =>
-      'الدور يأتي من الخادم مع التوكين، ولا يوجد تبديل محلي. راجع مالك الحساب لو كان دورك يجب أن يكون أدمن.';
+      'حسابك مش مفعّل كمدير. كلّم صاحب الحساب لو المفروض يكون عندك الصلاحية دي.';
 
   @override
   String get adminOrders => 'الطلبات';

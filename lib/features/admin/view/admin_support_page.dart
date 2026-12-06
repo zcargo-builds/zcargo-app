@@ -68,7 +68,7 @@ class _SupportView extends StatelessWidget {
               padding: const EdgeInsets.all(Tokens.s4),
               child: ZcStateStrip(
                 title: 'تعذر تحميل التذاكر',
-                message: 'الخادم رفض الطلب (${state.error!.code}).',
+                message: 'تعذّر تحميل الطلبات. جرّب تاني.',
                 icon: Icons.lock_outline,
                 tone: IconTone.danger,
               ),

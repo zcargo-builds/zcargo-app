@@ -68,7 +68,7 @@ class _RbacView extends StatelessWidget {
               padding: const EdgeInsets.all(Tokens.s4),
               child: ZcStateStrip(
                 title: 'تعذر تحميل الصلاحيات',
-                message: 'الخادم رفض الطلب (${state.error!.code}). الشاشة تحتاج صلاحية إدارة الصلاحيات.',
+                message: 'مش مسموح لك تفتح الشاشة دي. محتاج صلاحية إدارة الصلاحيات.',
                 icon: Icons.lock_outline,
                 tone: IconTone.danger,
               ),

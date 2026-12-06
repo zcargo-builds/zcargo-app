@@ -624,11 +624,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get createPricingIntl =>
-      'Pricing runs on the server: volumetric weight (167 kg/m³) + freight + customs + documents.';
+      'The price is based on volumetric weight, freight, customs and documents. You will see the full breakdown after sending.';
 
   @override
   String get createPricingDomestic =>
-      'Pricing runs on the server: base fare + actual road distance + cargo weight + cooling + tax.';
+      'The price is based on distance, vehicle type and extras. You will see the full breakdown after sending.';
 
   @override
   String get createNoAddresses =>
@@ -813,7 +813,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminAccessDeniedHint =>
-      'The role comes from the server with the token; there is no local switch. Check with the account owner if your role should be admin.';
+      'Your account is not set up as an admin. Ask the account owner if you should have this access.';
 
   @override
   String get adminOrders => 'Orders';

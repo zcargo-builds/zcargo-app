@@ -66,36 +66,29 @@ void main() {
     }
   });
 
-  testWidgets('furniture flow: no weight field, truck auto-picked, order sent with estimated load', (tester) async {
+  testWidgets('furniture flow: customer picks the vehicle, no items, no weight sent', (tester) async {
     final (_, orders, _) = await _setup(tester, const ServiceOrderPage(kind: ServiceKind.furniture));
-    expect(find.text('الوزن بالطن'), findsNothing);
     await _pickAddr(tester, 'من (الاستلام)', 'البيت');
     await _pickAddr(tester, 'إلى (التسليم)', 'المخزن');
     await tester.tap(find.text('التالي'));
     await tester.pumpAndSettle();
     expect(find.text('الوزن بالطن'), findsNothing);
-    // لازم قطعة واحدة على الأقل
+    expect(find.textContaining('سرير'), findsNothing);
+    // لازم يختار عربية
     await tester.tap(find.text('التالي'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('ضيف قطعة أثاث واحدة على الأقل.'), 300, scrollable: find.byType(Scrollable).first);
-    expect(find.text('ضيف قطعة أثاث واحدة على الأقل.'), findsOneWidget);
-    await tester.scrollUntilVisible(find.byTooltip('زوّد سرير مزدوج'), -300, scrollable: find.byType(Scrollable).first);
-    await tester.tap(find.byTooltip('زوّد سرير مزدوج'));
-    await tester.scrollUntilVisible(find.byTooltip('زوّد ثلاجة'), 300, scrollable: find.byType(Scrollable).first);
-    await tester.tap(find.byTooltip('زوّد ثلاجة'));
+    expect(find.text('اختار نوع العربية اللي هتنقل بيها.'), findsOneWidget);
+    await tester.tap(find.text('ربع نقل'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.textContaining('المركبة المناسبة'), 300, scrollable: find.byType(Scrollable).first);
-    expect(find.textContaining('المركبة المناسبة: ربع نقل'), findsOneWidget);
     await tester.tap(find.text('التالي'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('إرسال الطلب وعرض السعر'));
     await tester.pumpAndSettle();
     expect(orders.last!['truck'], 't1');
     expect(orders.last!['plat'], 31.2);
-    expect((orders.last!['w'] as double), closeTo((70 + 70) * 1.15, 0.1));
-    // صفحة الحساب سطر بسطر
+    expect(orders.last!['w'], isNull);
+    expect(orders.last!['v'], isNull);
     expect(find.text('إزاي اتحسب السعر'), findsOneWidget);
-    expect(find.textContaining('183'), findsWidgets);
     expect(find.textContaining('15 ج.م/كم'), findsOneWidget);
     expect(find.text('2995.46 ج.م'), findsOneWidget);
   });
@@ -123,21 +116,20 @@ void main() {
   });
 
   testWidgets('save as draft stores everything and the draft restores it', (tester) async {
-    final (_, _, drafts) = await _setup(tester, const ServiceOrderPage(kind: ServiceKind.furniture));
+    final (_, _, drafts) = await _setup(tester, const ServiceOrderPage(kind: ServiceKind.parcel));
     await _pickAddr(tester, 'من (الاستلام)', 'البيت');
     await _pickAddr(tester, 'إلى (التسليم)', 'المخزن');
     await tester.tap(find.text('التالي'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.byTooltip('زوّد كنبة ٣ مقاعد'), 300, scrollable: find.byType(Scrollable).first);
-    await tester.tap(find.byTooltip('زوّد كنبة ٣ مقاعد'));
+    await tester.tap(find.byTooltip('زوّد متوسط'));
     await tester.pump();
-    await tester.tap(find.byTooltip('زوّد كنبة ٣ مقاعد'));
+    await tester.tap(find.byTooltip('زوّد متوسط'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('حفظ كمسودة'));
     await tester.pumpAndSettle();
     final saved = await drafts.all();
     expect(saved.length, 1);
-    expect(saved.first.data['qty']['sofa'], 2);
+    expect(saved.first.data['qty']['m'], 2);
     expect(saved.first.data['pickupId'], 'a1');
     // فتح المسودة يرجّع نفس الخطوة والكميات
     await tester.pumpWidget(const SizedBox());
@@ -145,7 +137,7 @@ void main() {
       locale: const Locale('ar'),
       theme: AppTheme.light,
       builder: (c, child) => Directionality(textDirection: TextDirection.rtl, child: child!),
-      home: ServiceOrderPage(kind: ServiceKind.furniture, draft: saved.first),
+      home: ServiceOrderPage(kind: ServiceKind.parcel, draft: saved.first),
     ));
     await tester.pumpAndSettle();
     expect(find.text('خطوة 2 من 3: الحمولة'), findsOneWidget);

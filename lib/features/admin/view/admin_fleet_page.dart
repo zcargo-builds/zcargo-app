@@ -436,7 +436,7 @@ class _TypesTab extends StatelessWidget {
         child: EmptyState(
           icon: Icons.category_outlined,
           title: l10n.adminNoTypes,
-          subtitle: 'فئات الشاحنات تأتي من جدول truck_types في الخادم',
+          subtitle: 'لسه ما فيش فئات شاحنات. ضيف فئة من الأسطول.',
         ),
       );
     }
@@ -531,7 +531,7 @@ class _TypeCard extends StatelessWidget {
           else
             ZcStateStrip(
               title: l10n.adminNoPricing,
-              message: 'حدّد أجرة الفئة من إعدادات التسعير في الخادم لتظهر هنا',
+              message: 'حدّد أجرة الفئة من صفحة التسعير لتظهر هنا.',
               icon: Icons.price_change_outlined,
               tone: IconTone.neutral,
             ),

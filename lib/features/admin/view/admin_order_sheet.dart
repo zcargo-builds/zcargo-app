@@ -188,7 +188,7 @@ class _AdminOrderSheetState extends State<_AdminOrderSheet> {
             if (_notice != null) ...[
               ZcStateStrip(
                 title: _notice!,
-                message: 'تم تحديث البيانات من الخادم',
+                message: 'تم تحديث البيانات',
                 icon: Icons.check_circle_outline_rounded,
                 tone: IconTone.success,
               ),

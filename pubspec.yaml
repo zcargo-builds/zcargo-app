@@ -79,6 +79,7 @@ flutter:
     - assets/photos/trucks/
     - assets/maps/
     - assets/config/
+    - assets/geo/
 
   fonts:
     - family: Cairo
