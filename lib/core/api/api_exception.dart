@@ -38,6 +38,29 @@ class ApiException implements Exception {
   bool get isForbidden => statusCode == 403 || code == 'forbidden';
 
   /// 429 من الخادم (Supabase أو الـAPI) — حد الإرسال أو الطلبات.
+  /// رسالة عربية واضحة لأخطاء الدخول والتسجيل بدل نص الخادم الإنجليزي.
+  String get authMessageAr {
+    final c = code.toLowerCase();
+    final m = message.toLowerCase();
+    if (c == 'invalid_credentials' || m.contains('invalid login')) {
+      return 'البريد أو كلمة السر غلط. راجعهم وجرّب تاني.';
+    }
+    if (c == 'email_not_confirmed' || m.contains('not confirmed')) {
+      return 'لازم تأكّد بريدك الأول. افتح رسالة التأكيد اللي وصلتك وبعدها سجّل دخول.';
+    }
+    if (c == 'user_already_exists' || m.contains('already registered')) {
+      return 'البريد ده مسجّل قبل كده. جرّب تسجّل دخول أو استعد كلمة السر.';
+    }
+    if (c == 'weak_password' || m.contains('password should')) {
+      return 'كلمة السر ضعيفة. استخدم ٨ أحرف على الأقل.';
+    }
+    if (isRateLimited) return 'محاولات كتير. استنى دقيقة وجرّب تاني.';
+    if (statusCode == null && (c.contains('network') || c.contains('timeout') || c.contains('connection') || c == 'unknown')) {
+      return 'مفيش اتصال بالخادم. اتأكد من الإنترنت وجرّب تاني.';
+    }
+    return message;
+  }
+
   bool get isRateLimited => statusCode == 429 || code == '429' || code == 'over_email_send_rate_limit';
 
   @override

@@ -72,14 +72,26 @@ class _PartnerSignupViewState extends State<_PartnerSignupView> {
     if (!mounted) return;
     setState(() {
       _busy = false;
-      if (outcome == SignUpOutcome.confirmEmail) {
-        _message = 'تم إرسال الطلب. أكّد بريدك من الرسالة، وبعدها سجّل الدخول لمتابعة حالة الطلب.';
-      } else if (outcome == SignUpOutcome.rateLimited) {
-        _message = 'الخادم مشغول شوية — جرّب إنشاء الحساب بعد دقيقة.';
+      if (outcome == SignUpOutcome.rateLimited) {
+        _message = 'محاولات كتير. استنى دقيقة وجرّب تاني.';
       } else if (outcome == SignUpOutcome.error) {
-        _message = 'تعذر إرسال الطلب. جرّب تاني.';
+        final e = context.read<SessionCubit>().lastSignUpError;
+        _message = 'تعذر إرسال الطلب. ${e == null ? 'جرّب تاني بعد قليل.' : e.authMessageAr}';
       }
     });
+    if (_message != null) {
+      ScaffoldMessenger.of(context)
+        ..clearSnackBars()
+        ..showSnackBar(SnackBar(content: Text(_message!)));
+    }
+    if (outcome == SignUpOutcome.confirmEmail && mounted) {
+      Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
+        builder: (_) => const AuthResultPage(
+          title: 'تم إرسال طلبك',
+          message: 'بعتنا لك رسالة تأكيد على بريدك. أكّد البريد وبعدها سجّل دخول لمتابعة حالة طلب الشراكة. لو مش لاقيها شوف مجلد Spam.',
+        ),
+      ));
+    }
     if (outcome == SignUpOutcome.pendingReview && mounted) {
       Navigator.of(context).popUntil((r) => r.isFirst);
     }

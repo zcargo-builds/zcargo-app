@@ -35,6 +35,8 @@ import 'package:zcargo_app/features/client/view/support_page.dart';
 import 'package:zcargo_app/features/client/view/addresses_page.dart';
 import 'package:zcargo_app/features/profile/view/settings_page.dart';
 import 'package:zcargo_app/features/home/view/home_shell.dart';
+import 'package:zcargo_app/app.dart';
+import 'package:zcargo_app/features/auth/view/auth_widgets.dart';
 import 'package:zcargo_app/features/client/view/client_tracking_tab.dart';
 import 'package:zcargo_app/features/profile/view/edit_profile_page.dart';
 
@@ -259,4 +261,28 @@ void main() {
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/${c.$1}.png'));
     });
   }
+
+  testWidgets('app stays light even when the phone is in dark mode', (tester) async {
+    _sizePhone(tester);
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    await tester.pumpWidget(const ZCargoApp());
+    await tester.pump(const Duration(milliseconds: 300));
+    final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(app.themeMode, ThemeMode.light);
+    final ctx = tester.element(find.byType(Scaffold).first);
+    expect(Theme.of(ctx).brightness, Brightness.light);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 10));
+  });
+
+  testWidgets('signup result page', (tester) async {
+    _sizePhone(tester);
+    await tester.pumpWidget(_app(const AuthResultPage(
+      title: 'تم إنشاء حسابك',
+      message: 'بعتنا لك رسالة تأكيد على بريدك. افتحها واضغط على الرابط، وبعدها سجّل دخول.',
+    )));
+    await tester.pumpAndSettle();
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/20_signup_result.png'));
+  });
 }

@@ -109,7 +109,7 @@ class _LoginViewState extends State<_LoginView> {
                     title: l10n.signIn,
                     message: state.error!.code == 'auth_not_configured'
                         ? l10n.notConfigured
-                        : state.error!.message,
+                        : state.error!.authMessageAr,
                     icon: Icons.error_outline,
                     tone: IconTone.danger,
                   ),

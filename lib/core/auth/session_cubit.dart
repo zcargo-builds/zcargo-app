@@ -227,6 +227,8 @@ class SessionCubit extends Cubit<SessionState> {
     return null;
   }
 
+  ApiException? lastSignUpError;
+
   /// تسجيل عميل: حساب بريد يتفعّل فوراً على شركة شخصية، بلا موافقة.
   Future<SignUpOutcome> signUpClient({
     required String email,
@@ -235,6 +237,7 @@ class SessionCubit extends Cubit<SessionState> {
     String? phone,
   }) async {
     final res = await _auth.signUp(email: email, password: password);
+    lastSignUpError = res.errorOrNull;
     if (res.errorOrNull != null) {
       return res.errorOrNull!.isRateLimited ? SignUpOutcome.rateLimited : SignUpOutcome.error;
     }
@@ -246,7 +249,10 @@ class SessionCubit extends Cubit<SessionState> {
       'fullName': fullName,
       if (phone != null && phone.isNotEmpty) 'phone': phone,
     });
-    if (err != null) return SignUpOutcome.error;
+    if (err != null) {
+      lastSignUpError = err;
+      return SignUpOutcome.error;
+    }
     final st = await registrationState();
     final companyId = st?['companyId'] as String?;
     final permissions = await _permissions();
@@ -272,6 +278,7 @@ class SessionCubit extends Cubit<SessionState> {
     String? licenseNo,
   }) async {
     final res = await _auth.signUp(email: email, password: password);
+    lastSignUpError = res.errorOrNull;
     if (res.errorOrNull != null) {
       return res.errorOrNull!.isRateLimited ? SignUpOutcome.rateLimited : SignUpOutcome.error;
     }
@@ -286,7 +293,10 @@ class SessionCubit extends Cubit<SessionState> {
       if (plateNo != null) 'plateNo': plateNo,
       if (licenseNo != null) 'licenseNo': licenseNo,
     });
-    if (err != null) return SignUpOutcome.error;
+    if (err != null) {
+      lastSignUpError = err;
+      return SignUpOutcome.error;
+    }
     emit(SessionPendingReview(email: email));
     return SignUpOutcome.pendingReview;
   }

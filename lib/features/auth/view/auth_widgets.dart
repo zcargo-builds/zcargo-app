@@ -403,3 +403,50 @@ class _StepBar extends StatelessWidget {
     return Row(crossAxisAlignment: CrossAxisAlignment.start, children: children);
   }
 }
+
+
+/// شاشة نتيجة كاملة بعد التسجيل: أيقونة نجاح، رسالة واضحة، وزر رجوع للدخول.
+class AuthResultPage extends StatelessWidget {
+  const AuthResultPage({required this.title, required this.message, super.key});
+
+  final String title;
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Tokens.canvas,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(Tokens.s5),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 96,
+                  height: 96,
+                  decoration: const BoxDecoration(color: Tokens.successSoft, shape: BoxShape.circle),
+                  child: const Icon(Icons.mark_email_read_outlined, color: Tokens.success, size: 48),
+                ),
+              ),
+              const SizedBox(height: Tokens.s5),
+              Text(title, style: Tokens.h1, textAlign: TextAlign.center),
+              const SizedBox(height: Tokens.s3),
+              Text(message,
+                  style: Tokens.body.copyWith(color: Tokens.inkSoft, height: 1.6),
+                  textAlign: TextAlign.center),
+              const SizedBox(height: Tokens.s6),
+              AuthPrimaryButton(
+                label: 'رجوع لتسجيل الدخول',
+                busy: false,
+                onPressed: () => Navigator.of(context).popUntil((r) => r.isFirst),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

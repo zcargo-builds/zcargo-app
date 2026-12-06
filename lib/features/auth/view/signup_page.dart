@@ -62,14 +62,26 @@ class _SignupViewState extends State<_SignupView> {
     if (!mounted) return;
     setState(() {
       _busy = false;
-      if (outcome == SignUpOutcome.confirmEmail) {
-        _message = 'تم إنشاء الحساب. أكّد بريدك من الرسالة اللي وصلتك، وبعدها سجّل الدخول.';
-      } else if (outcome == SignUpOutcome.rateLimited) {
-        _message = 'الخادم مشغول شوية — جرّب إنشاء الحساب بعد دقيقة.';
+      if (outcome == SignUpOutcome.rateLimited) {
+        _message = 'محاولات كتير. استنى دقيقة وجرّب تاني.';
       } else if (outcome == SignUpOutcome.error) {
-        _message = 'تعذر إنشاء الحساب. جرّب بريداً آخر أو حاول بعد قليل.';
+        final e = context.read<SessionCubit>().lastSignUpError;
+        _message = 'تعذر إنشاء الحساب. ${e == null ? 'جرّب تاني بعد قليل.' : e.authMessageAr}';
       }
     });
+    if (_message != null) {
+      ScaffoldMessenger.of(context)
+        ..clearSnackBars()
+        ..showSnackBar(SnackBar(content: Text(_message!)));
+    }
+    if (outcome == SignUpOutcome.confirmEmail && mounted) {
+      Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
+        builder: (_) => const AuthResultPage(
+          title: 'تم إنشاء حسابك',
+          message: 'بعتنا لك رسالة تأكيد على بريدك. افتحها واضغط على الرابط، وبعدها سجّل دخول. لو مش لاقيها شوف مجلد الرسائل غير المرغوبة (Spam).',
+        ),
+      ));
+    }
     if (outcome == SignUpOutcome.active && mounted) {
       Navigator.of(context).popUntil((r) => r.isFirst);
     }

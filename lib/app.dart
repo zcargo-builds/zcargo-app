@@ -19,7 +19,7 @@ class ZCargoApp extends StatelessWidget {
         title: 'ZCargo',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
-        darkTheme: AppTheme.dark,
+        themeMode: ThemeMode.light,
         locale: const Locale('ar'),
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
