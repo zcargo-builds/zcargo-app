@@ -24,6 +24,27 @@ class ClientTrackingTab extends StatefulWidget {
 
 class _ClientTrackingTabState extends State<ClientTrackingTab> {
   late Future<List<Order>> _future = _load();
+  final TextEditingController _search = TextEditingController();
+  String _query = '';
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  /// البحث بالرقم أو عنوان الاستلام أو التسليم.
+  List<Order> _filter(List<Order> orders) {
+    final q = _query.trim().toLowerCase();
+    if (q.isEmpty) return orders;
+    return orders
+        .where((o) => [
+              o.clientReference ?? '',
+              o.pickupAddress ?? '',
+              o.dropoffAddress ?? '',
+            ].any((v) => v.toLowerCase().contains(q)))
+        .toList(growable: false);
+  }
 
   Future<List<Order>> _load() async {
     final result = await locator<OrdersRepository>().list(limit: 100);
@@ -93,14 +114,51 @@ class _ClientTrackingTabState extends State<ClientTrackingTab> {
                     ),
                   );
                 }
-                return ListView.separated(
+                final shown = _filter(orders);
+                return Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(Tokens.s4, Tokens.s3, Tokens.s4, 0),
+                      child: TextField(
+                        controller: _search,
+                        onChanged: (v) => setState(() => _query = v),
+                        decoration: InputDecoration(
+                          hintText: 'ابحث برقم الشحنة أو العنوان',
+                          prefixIcon: const Icon(Icons.search_rounded, size: 20),
+                          suffixIcon: _query.isEmpty
+                              ? null
+                              : IconButton(
+                                  tooltip: 'مسح البحث',
+                                  icon: const Icon(Icons.close_rounded, size: 18),
+                                  onPressed: () {
+                                    _search.clear();
+                                    setState(() => _query = '');
+                                  },
+                                ),
+                          isDense: true,
+                        ),
+                      ),
+                    ),
+                    if (shown.isEmpty)
+                      const Expanded(
+                        child: Center(
+                          child: Padding(
+                            padding: EdgeInsets.all(Tokens.s4),
+                            child: Text('مفيش شحنة مطابقة للبحث', style: TextStyle(fontSize: 14, color: Tokens.inkSoft)),
+                          ),
+                        ),
+                      )
+                    else
+                      Expanded(child: ListView.separated(
                   padding: const EdgeInsets.all(Tokens.s4),
-                  itemCount: orders.length,
+                  itemCount: shown.length,
                   separatorBuilder: (_, __) => const SizedBox(height: Tokens.s3),
                   itemBuilder: (context, i) => _TrackingCard(
-                    order: orders[i],
+                    order: shown[i],
                     statusAr: _statusAr,
                   ),
+                )),
+                  ],
                 );
               },
             ),
