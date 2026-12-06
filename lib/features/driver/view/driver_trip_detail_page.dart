@@ -1,3 +1,4 @@
+import 'package:url_launcher/url_launcher.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -237,6 +238,26 @@ class _DriverTripDetailPageState extends State<DriverTripDetailPage> {
                         ),
                         icon: const Icon(Icons.navigation_outlined, size: 18),
                         label: Text(l10n.tripStartNav),
+                      ),
+                    ),
+                    const SizedBox(height: Tokens.s2),
+                    SizedBox(
+                      height: 46,
+                      child: OutlinedButton.icon(
+                        onPressed: () {
+                          final dest = (trip.dropoffAddress ?? '').trim();
+                          if (dest.isEmpty) return;
+                          launchUrl(
+                            Uri.https('www.google.com', '/maps/dir/', {
+                              'api': '1',
+                              'destination': dest,
+                              if ((trip.pickupAddress ?? '').trim().isNotEmpty) 'origin': trip.pickupAddress!.trim(),
+                            }),
+                            mode: LaunchMode.externalApplication,
+                          );
+                        },
+                        icon: const Icon(Icons.map_outlined, size: 18),
+                        label: const Text('افتح في خرائط جوجل'),
                       ),
                     ),
                   ],
