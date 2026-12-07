@@ -15,6 +15,7 @@ import '../model/document.dart';
 import '../model/rbac.dart';
 import '../model/support_ticket.dart';
 import '../model/fleet.dart';
+import '../model/intl_pricing.dart';
 import '../model/partner_application.dart';
 import 'admin_endpoints.dart';
 
@@ -29,6 +30,24 @@ abstract class AdminRepository {
 
   /// السائقون مع شاحناتهم وشركاتهم (للتعيين).
   Future<Result<List<AssignableDriver>>> assignableDrivers();
+
+  /// اقتراح السواق للطلب: الترتيب في الخادم، والقرار النهائي للمشغّل
+  /// عن طريق التعيين العادي بعد ما يختار.
+  Future<Result<List<DriverSuggestion>>> driverSuggestions(String orderId);
+
+  /// قائمة أسعار النقل الدولي المبرد (بيانات قابلة للتعديل) وقيمة الورقة
+  /// لكل عملة وسعر الصرف المسجّل.
+  Future<Result<List<IntlTariff>>> intlTariffs();
+  Future<Result<void>> setIntlTariffAmount(String id, double amount);
+  Future<Result<List<CurrencyNote>>> currencyNotes();
+  Future<Result<void>> setCurrencyNote(String code, double noteValue);
+  Future<Result<List<CurrencyRate>>> currencyRates();
+  Future<Result<void>> setCurrencyRate(
+    String code,
+    double egpPerUnit, {
+    bool? convertToEgp,
+    String? source,
+  });
 
   /// يجهّز رحلة للطلب (لازم قبل التعيين). يرجع رقم الرحلة.
   Future<Result<String>> createTrip(String orderId);
@@ -281,8 +300,82 @@ class ApiAdminRepository implements AdminRepository {
     );
   }
 
-  Future<Map<String, String>> _driverStatuses() async {
-    final result = await _api.getJson(AdminEndpoints.fleetDrivers);
+  @override
+  Future<Result<List<DriverSuggestion>>> driverSuggestions(String orderId) async {
+    final result = await _api.getJson(AdminEndpoints.driverSuggestions(orderId));
+    return result.fold(
+      (json) => Success(asList(json, ['candidates']).map(DriverSuggestion.fromJson).toList()),
+      (error) => Err<List<DriverSuggestion>>(error),
+    );
+  }
+
+  @override
+  Future<Result<List<IntlTariff>>> intlTariffs() async {
+    final result = await _api.getJson(AdminEndpoints.intlTariffs);
+    return result.fold(
+      (json) => Success(asList(json, ['tariffs']).map(IntlTariff.fromJson).toList()),
+      (error) => Err<List<IntlTariff>>(error),
+    );
+  }
+
+  @override
+  Future<Result<void>> setIntlTariffAmount(String id, double amount) async {
+    final result = await _api.patchJson(AdminEndpoints.intlTariff(id), body: {'amount': amount});
+    return result.fold(
+      (_) => const Success<void>(null),
+      (error) => Err<void>(error),
+    );
+  }
+
+  @override
+  Future<Result<List<CurrencyNote>>> currencyNotes() async {
+    final result = await _api.getJson(AdminEndpoints.currencyNotes);
+    return result.fold(
+      (json) => Success(asList(json, ['notes']).map(CurrencyNote.fromJson).toList()),
+      (error) => Err<List<CurrencyNote>>(error),
+    );
+  }
+
+  @override
+  Future<Result<void>> setCurrencyNote(String code, double noteValue) async {
+    final result = await _api.putJson(AdminEndpoints.currencyNote(code), body: {'noteValue': noteValue});
+    return result.fold(
+      (_) => const Success<void>(null),
+      (error) => Err<void>(error),
+    );
+  }
+
+  @override
+  Future<Result<List<CurrencyRate>>> currencyRates() async {
+    final result = await _api.getJson(AdminEndpoints.currencyRates);
+    return result.fold(
+      (json) => Success(asList(json, ['rates']).map(CurrencyRate.fromJson).toList()),
+      (error) => Err<List<CurrencyRate>>(error),
+    );
+  }
+
+  @override
+  Future<Result<void>> setCurrencyRate(
+    String code,
+    double egpPerUnit, {
+    bool? convertToEgp,
+    String? source,
+  }) async {
+    final result = await _api.putJson(
+      AdminEndpoints.currencyRate(code),
+      body: {
+        'egpPerUnit': egpPerUnit,
+        if (convertToEgp != null) 'convertToEgp': convertToEgp,
+        if (source != null) 'source': source,
+      },
+    );
+    return result.fold(
+      (_) => const Success<void>(null),
+      (error) => Err<void>(error),
+    );
+  }
+
+  Future<Map<String, String>> _driverStatuses() async {    final result = await _api.getJson(AdminEndpoints.fleetDrivers);
     final json = result.valueOrNull;
     if (json == null) return const <String, String>{};
     final map = <String, String>{};
@@ -320,8 +413,7 @@ class ApiAdminRepository implements AdminRepository {
   }
 
   @override
-  Future<Result<void>> assignTrip({
-    required String tripId,
+  Future<Result<void>> assignTrip({    required String tripId,
     required String truckId,
     required String driverId,
   }) async {

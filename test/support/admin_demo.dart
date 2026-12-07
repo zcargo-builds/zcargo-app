@@ -14,12 +14,30 @@ import 'package:zcargo_app/features/admin/model/document.dart';
 import 'package:zcargo_app/features/admin/model/rbac.dart';
 import 'package:zcargo_app/features/admin/model/support_ticket.dart';
 import 'package:zcargo_app/features/admin/model/fleet.dart';
+import 'package:zcargo_app/features/admin/model/intl_pricing.dart';
 
 /// بيانات اختبار فقط — ليست في مسار التطبيق ولا تُحمَّل معه.
 /// الشاشات في الإنتاج تقرأ من الـAPI وحده، وفراغ القاعدة يظهر كحالة فارغة مصمَّمة.
 /// وجود هذا الملف تحت `test/` مقصود: لا بيانات وهمية داخل `lib/`.
 class AdminDemoData {
   const AdminDemoData._();
+
+  /// قائمة النقل الدولي كما تظهر للأدمن: السعر الأساسي بعملة السطر،
+  /// ونطاق المجمد والجاف بفارق ٣–٥ ورقات (الورقة ١٠٠ من العملة).
+  static List<IntlTariff> intlTariffs() => const <IntlTariff>[
+        IntlTariff(id: 'l1', laneAr: 'جده / المدينة', amount: 22000, currency: 'SAR', noteValue: 100, frozenMin: 22300, frozenMax: 22500, dryMin: 21500, dryMax: 21700),
+        IntlTariff(id: 'l2', laneAr: 'بريده / الرياض', amount: 23000, currency: 'SAR', noteValue: 100, frozenMin: 23300, frozenMax: 23500, dryMin: 22500, dryMax: 22700),
+        IntlTariff(id: 'l3', laneAr: 'الدمام / خميس', amount: 23500, currency: 'SAR', noteValue: 100, frozenMin: 23800, frozenMax: 24000, dryMin: 23000, dryMax: 23200),
+        IntlTariff(id: 'l4', laneAr: 'المملكة الاردنية', amount: 4500, currency: 'USD', noteValue: 100, frozenMin: 4800, frozenMax: 5000, dryMin: 4000, dryMax: 4200, egpAmount: 218250, convertsToEgp: true),
+        IntlTariff(id: 'l5', laneAr: 'بين الحدين', amount: 7000, currency: 'USD', noteValue: 100, frozenMin: 7300, frozenMax: 7500, dryMin: 6500, dryMax: 6700, egpAmount: 339500, convertsToEgp: true),
+        IntlTariff(id: 'l6', laneAr: 'سوريا نصيب', amount: 7000, currency: 'USD', noteValue: 100, frozenMin: 7300, frozenMax: 7500, dryMin: 6500, dryMax: 6700, egpAmount: 339500, convertsToEgp: true),
+        IntlTariff(id: 'l7', laneAr: 'الكويت', amount: 7500, currency: 'USD', noteValue: 100, frozenMin: 7800, frozenMax: 8000, dryMin: 7000, dryMax: 7200, egpAmount: 363750, convertsToEgp: true),
+        IntlTariff(id: 'l8', laneAr: 'البحرين', amount: 8500, currency: 'USD', noteValue: 100, frozenMin: 8800, frozenMax: 9000, dryMin: 8000, dryMax: 8200, egpAmount: 412250, convertsToEgp: true),
+        IntlTariff(id: 'l9', laneAr: 'قطر', amount: 8500, currency: 'USD', noteValue: 100, frozenMin: 8800, frozenMax: 9000, dryMin: 8000, dryMax: 8200, egpAmount: 412250, convertsToEgp: true),
+        IntlTariff(id: 'l10', laneAr: 'دبي', amount: 10000, currency: 'USD', noteValue: 100, frozenMin: 10300, frozenMax: 10500, dryMin: 9500, dryMax: 9700, egpAmount: 485000, convertsToEgp: true),
+        IntlTariff(id: 'l11', laneAr: 'مسقط', amount: 10000, currency: 'USD', noteValue: 100, frozenMin: 10300, frozenMax: 10500, dryMin: 9500, dryMax: 9700, egpAmount: 485000, convertsToEgp: true),
+        IntlTariff(id: 'l12', laneAr: 'ليبيا طرابلس', amount: 30000, currency: 'LYD', noteValue: 100, frozenMin: 30300, frozenMax: 30500, dryMin: 29500, dryMax: 29700),
+      ];
 
   static final DateTime _today = DateTime(2026, 12, 3, 20, 0);
 
@@ -276,6 +294,86 @@ class DemoAdminRepository implements AdminRepository {
       for (final d in AdminDemoData.drivers())
         AssignableDriver(id: d.id, name: d.name, status: d.status ?? 'active', companyName: 'شريك تجريبي', truckId: 't-${d.id}', truckPlate: 'ا ب ج ١٢٣٤', truckStatus: 'available', truckTypeName: 'نقل 5 طن'),
     ]);
+  }
+
+  @override
+  Future<Result<List<DriverSuggestion>>> driverSuggestions(String orderId) async {
+    await _wait();
+    return Success(<DriverSuggestion>[
+      const DriverSuggestion(
+        driverId: 'd-1',
+        name: 'محمود عبد الرحمن',
+        truckId: 't-1',
+        plateNo: 'ا ب ج ٤٨٢١',
+        truckTypeName: 'جامبو',
+        companyName: 'شريك تجريبي',
+        rating: 4.8,
+        distanceKm: 3.2,
+        activeTrips: 0,
+        score: 92.4,
+        reasons: <String>['نفس الشركة', 'نوع العربية مطابق', 'فاضي دلوقتي', 'على بعد 3.2 كم'],
+      ),
+      const DriverSuggestion(
+        driverId: 'd-2',
+        name: 'سيد إبراهيم',
+        truckId: 't-2',
+        plateNo: 'د هـ و ١٩٣٠',
+        truckTypeName: 'نقل 5 طن',
+        companyName: 'شركة النيل',
+        rating: 4.4,
+        distanceKm: 11.7,
+        activeTrips: 1,
+        score: 41.2,
+        reasons: <String>['مشغول برحلة واحدة', 'على بعد 11.7 كم'],
+      ),
+    ]);
+  }
+
+  @override
+  Future<Result<List<IntlTariff>>> intlTariffs() async {
+    await _wait();
+    return Success(AdminDemoData.intlTariffs());
+  }
+
+  @override
+  Future<Result<void>> setIntlTariffAmount(String id, double amount) async {
+    await _wait();
+    return const Success<void>(null);
+  }
+
+  @override
+  Future<Result<List<CurrencyNote>>> currencyNotes() async {
+    await _wait();
+    return Success(<CurrencyNote>[
+      const CurrencyNote(code: 'USD', noteValue: 100),
+      const CurrencyNote(code: 'SAR', noteValue: 100),
+      const CurrencyNote(code: 'LYD', noteValue: 100),
+    ]);
+  }
+
+  @override
+  Future<Result<void>> setCurrencyNote(String code, double noteValue) async {
+    await _wait();
+    return const Success<void>(null);
+  }
+
+  @override
+  Future<Result<List<CurrencyRate>>> currencyRates() async {
+    await _wait();
+    return Success(<CurrencyRate>[
+      const CurrencyRate(code: 'USD', egpPerUnit: 48.5, convertToEgp: true, source: 'cbe'),
+    ]);
+  }
+
+  @override
+  Future<Result<void>> setCurrencyRate(
+    String code,
+    double egpPerUnit, {
+    bool? convertToEgp,
+    String? source,
+  }) async {
+    await _wait();
+    return const Success<void>(null);
   }
 
   @override

@@ -9,7 +9,9 @@ import '../support/admin_demo.dart';
 import 'package:zcargo_app/features/admin/view/admin_customers_page.dart';
 import 'package:zcargo_app/features/admin/view/admin_dashboard_page.dart';
 import 'package:zcargo_app/features/admin/view/admin_fleet_page.dart';
+import 'package:zcargo_app/features/admin/view/admin_intl_pricing_page.dart';
 import 'package:zcargo_app/features/admin/view/admin_money_page.dart';
+import 'package:zcargo_app/features/admin/view/admin_order_sheet.dart';
 import 'package:zcargo_app/features/admin/view/admin_more_page.dart';
 import 'package:zcargo_app/features/admin/view/admin_orders_page.dart';
 import 'package:zcargo_app/features/admin/view/admin_shell.dart';
@@ -141,6 +143,42 @@ void main() {
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/admin_06_money.png'),
+    );
+  });
+
+  testWidgets('admin intl pricing', (tester) async {
+    _sizePhone(tester);
+    await tester.pumpWidget(_app(const AdminIntlPricingPage()));
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/admin_08_intl_pricing.png'),
+    );
+  });
+
+  testWidgets('admin order sheet with driver suggestion', (tester) async {
+    _sizePhone(tester);
+    final order = AdminDemoData.orders().first;
+    await tester.pumpWidget(_app(
+      Builder(
+        builder: (context) => Scaffold(
+          body: Center(
+            child: FilledButton(
+              onPressed: () => showAdminOrderSheet(context, order),
+              child: const Text('افتح'),
+            ),
+          ),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('افتح'));
+    await tester.pumpAndSettle();
+    // ننزل لكارت الاقتراح وزرار الاعتماد
+    await tester.drag(find.byType(ListView).last, const Offset(0, -300));
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/admin_09_order_suggestion.png'),
     );
   });
 }

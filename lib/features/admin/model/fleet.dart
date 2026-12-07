@@ -168,3 +168,56 @@ class AssignableDriver {
     return null;
   }
 }
+
+/// اقتراح سائق للطلب من `GET /v1/admin/orders/:id/driver-suggestions`.
+/// الترتيب في الخادم: نفس الشركة، نوع العربية، التبريد، فاضي، الأقرب، التقييم.
+/// الأسباب جاهزة للعرض، والقرار النهائي للمشغّل عن طريق التعيين العادي.
+class DriverSuggestion {
+  const DriverSuggestion({
+    required this.driverId,
+    required this.name,
+    required this.truckId,
+    this.phone,
+    this.companyId,
+    this.companyName,
+    this.plateNo,
+    this.truckTypeName,
+    this.rating,
+    this.distanceKm,
+    this.activeTrips = 0,
+    this.score = 0,
+    this.reasons = const <String>[],
+  });
+
+  final String driverId;
+  final String name;
+  final String truckId;
+  final String? phone;
+  final String? companyId;
+  final String? companyName;
+  final String? plateNo;
+  final String? truckTypeName;
+  final double? rating;
+  final double? distanceKm;
+  final int activeTrips;
+  final double score;
+  final List<String> reasons;
+
+  factory DriverSuggestion.fromJson(Map<String, dynamic> json) => DriverSuggestion(
+        driverId: asString(json, ['driverId', 'driver_id']) ?? '',
+        name: asString(json, ['name', 'full_name']) ?? 'سائق',
+        truckId: asString(json, ['truckId', 'truck_id']) ?? '',
+        phone: asString(json, ['phone']),
+        companyId: asString(json, ['companyId', 'company_id']),
+        companyName: asString(json, ['companyName', 'company_name']),
+        plateNo: asString(json, ['plateNo', 'plate_no']),
+        truckTypeName: asString(json, ['truckTypeNameAr', 'truck_type_name_ar']),
+        rating: asDouble(json, ['rating']),
+        distanceKm: asDouble(json, ['distanceKm', 'distance_km']),
+        activeTrips: (asDouble(json, ['activeTrips', 'active_trips']) ?? 0).round(),
+        score: asDouble(json, ['score']) ?? 0,
+        reasons: (json['reasons'] is List)
+            ? (json['reasons'] as List).map((e) => e.toString()).toList(growable: false)
+            : const <String>[],
+      );
+}

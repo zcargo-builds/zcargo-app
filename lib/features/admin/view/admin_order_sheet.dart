@@ -7,6 +7,7 @@ import '../../../core/widgets/info_row.dart';
 import '../../../core/widgets/stat_strip.dart';
 import '../../../core/widgets/state_strip.dart';
 import 'admin_status_badge.dart';
+import 'driver_suggestion_card.dart';
 import '../data/admin_repository.dart';
 import '../model/admin_order.dart';
 import '../model/fleet.dart';
@@ -51,6 +52,8 @@ class _AdminOrderSheetState extends State<_AdminOrderSheet> {
 
   final TextEditingController _reason = TextEditingController();
   List<AssignableDriver> _drivers = const <AssignableDriver>[];
+  List<DriverSuggestion> _suggestions = const <DriverSuggestion>[];
+  bool _loadingSuggestions = true;
   bool _loadingFleet = true;
   bool _busy = false;
   late String? _tripId = widget.order.tripId;
@@ -75,14 +78,19 @@ class _AdminOrderSheetState extends State<_AdminOrderSheet> {
 
   Future<void> _loadFleet() async {
     final drivers = await widget.repository.assignableDrivers();
+    final suggestions = await widget.repository.driverSuggestions(widget.order.id);
     if (!mounted) return;
     setState(() {
       _drivers = drivers.valueOrNull ?? const <AssignableDriver>[];
+      _suggestions = suggestions.valueOrNull ?? const <DriverSuggestion>[];
+      _loadingSuggestions = false;
       final ready = _drivers.where((d) => d.blocker == null);
       _driverId ??= ready.isEmpty ? null : ready.first.id;
       _loadingFleet = false;
     });
   }
+
+  DriverSuggestion? get _suggestion => _suggestions.isEmpty ? null : _suggestions.first;
 
   AssignableDriver? get _driver {
     for (final d in _drivers) {
@@ -299,6 +307,19 @@ class _AdminOrderSheetState extends State<_AdminOrderSheet> {
                   child: Center(child: CircularProgressIndicator()),
                 )
               else ...[
+                if (_loadingSuggestions)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: Tokens.s3),
+                    child: Center(child: CircularProgressIndicator()),
+                  )
+                else if (_suggestion != null) ...[
+                  DriverSuggestionCard(
+                    suggestion: _suggestion!,
+                    onApprove: _busy || !hasTrip ? null : _assignSuggestion,
+                    approving: _busy,
+                  ),
+                  const SizedBox(height: Tokens.s3),
+                ],
                 _label('اختار السائق'),
                 if (_drivers.isEmpty)
                   const ZcStateStrip(
@@ -308,22 +329,41 @@ class _AdminOrderSheetState extends State<_AdminOrderSheet> {
                     tone: IconTone.warning,
                   ),
                 for (final d in _drivers)
-                  Container(
-                    margin: const EdgeInsets.only(bottom: Tokens.s2),
-                    decoration: BoxDecoration(
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: Tokens.s2),
+                    child: Material(
                       color: Tokens.surface,
-                      borderRadius: BorderRadius.circular(Tokens.rMd),
-                      border: Border.all(color: _driverId == d.id ? Tokens.brand : Tokens.line),
-                    ),
-                    child: ListTile(
-                      enabled: d.blocker == null,
-                      onTap: d.blocker == null ? () => setState(() => _driverId = d.id) : null,
-                      leading: Icon(_driverId == d.id ? Icons.radio_button_checked : Icons.radio_button_off, color: d.blocker == null ? Tokens.brand : Tokens.inkFaint),
-                      title: Text(d.name, style: Tokens.body.copyWith(fontWeight: FontWeight.w700)),
-                      subtitle: Text(
-                        d.blocker ??
-                            [if (d.truckTypeName != null) d.truckTypeName!, if (d.truckPlate != null) d.truckPlate!, if (d.companyName != null) d.companyName!].join(' • '),
-                        style: Tokens.caption.copyWith(color: d.blocker == null ? Tokens.inkSoft : Tokens.warning),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(Tokens.rMd),
+                        side: BorderSide(color: _driverId == d.id ? Tokens.brand : Tokens.line),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: ListTile(
+                        enabled: d.blocker == null,
+                        onTap: d.blocker == null ? () => setState(() => _driverId = d.id) : null,
+                        leading: Icon(_driverId == d.id ? Icons.radio_button_checked : Icons.radio_button_off, color: d.blocker == null ? Tokens.brand : Tokens.inkFaint),
+                        title: Text(d.name, style: Tokens.body.copyWith(fontWeight: FontWeight.w700)),
+                        subtitle: Text(
+                          d.blocker ??
+                              [if (d.truckTypeName != null) d.truckTypeName!, if (d.truckPlate != null) d.truckPlate!, if (d.companyName != null) d.companyName!].join(' • '),
+                          style: Tokens.caption.copyWith(color: d.blocker == null ? Tokens.inkSoft : Tokens.warning),
+                        ),
+                        trailing: _suggestion?.driverId == d.id
+                            ? Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                decoration: BoxDecoration(
+                                  color: Tokens.brandSoft,
+                                  borderRadius: BorderRadius.circular(Tokens.rPill),
+                                ),
+                                child: Text(
+                                  'مقترح',
+                                  style: Tokens.caption.copyWith(
+                                    color: Tokens.brandDeep,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              )
+                            : null,
                       ),
                     ),
                   ),
@@ -410,6 +450,29 @@ class _AdminOrderSheetState extends State<_AdminOrderSheet> {
         padding: const EdgeInsets.only(bottom: Tokens.s2),
         child: Text(text, style: Tokens.caption.copyWith(color: Tokens.inkSoft)),
       );
+
+  Future<void> _assignSuggestion() async {
+    final tripId = _tripId;
+    final suggestion = _suggestion;
+    if (tripId == null || suggestion == null) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+      _notice = null;
+    });
+    final result = await widget.repository.assignTrip(
+      tripId: tripId,
+      truckId: suggestion.truckId,
+      driverId: suggestion.driverId,
+    );
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _error = result.errorOrNull?.message;
+      _notice = result.isSuccess ? 'تم تعيين السائق المقترح' : null;
+    });
+    if (result.isSuccess) _finish();
+  }
 
   Future<void> _assign() async {
     final tripId = _tripId;

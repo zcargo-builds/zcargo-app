@@ -8,6 +8,7 @@ import '../../profile/view/profile_page.dart';
 import '../data/admin_repository.dart';
 import 'admin_money_page.dart';
 import 'admin_partners_page.dart';
+import 'admin_intl_pricing_page.dart';
 import 'admin_pricing_page.dart';
 import 'admin_rbac_page.dart';
 import 'admin_scope.dart';
@@ -73,6 +74,14 @@ class AdminMorePage extends StatelessWidget {
                   title: 'أسعار الشحن',
                   subtitle: 'أساس الرحلة، الكيلومتر لكل فئة، الانتظار، والضريبة — لكل شركة',
                   onTap: () => _open(context, AdminPricingPage(repository: repo)),
+                ),
+                const SizedBox(height: Tokens.s2),
+                _MoreRow(
+                  icon: Icons.public_outlined,
+                  tone: IconTone.brand,
+                  title: 'أسعار النقل الدولي',
+                  subtitle: 'الوجهات بعملتها، الورقات للمجمد والجاف، وسعر الدولار',
+                  onTap: () => _open(context, AdminIntlPricingPage(repository: repo)),
                 ),
                 const SizedBox(height: Tokens.s2),
                 _MoreRow(

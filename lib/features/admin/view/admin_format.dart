@@ -44,6 +44,23 @@ class AdminFormat {
   /// 3775.5 → «3,775.50 ج.م»
   static String money(num value) => '${_twoDecimals(value)} ج.م';
 
+  /// مبلغ بعملة السطر نفسها — الدولار والريال والدينار مش جنيه، واللي بيتعرض
+  /// بعملته مايتقالش عليه ج.م.
+  static String moneyIn(num value, String currency) =>
+      '${_twoDecimals(value)} ${currencyLabel(currency)}';
+
+  static String currencyLabel(String code) => switch (code.toUpperCase()) {
+        'EGP' => 'ج.م',
+        'USD' => r'$',
+        'SAR' => 'ر.س',
+        'LYD' => 'د.ل',
+        _ => code,
+      };
+
+  /// رقم من غير عملة، لحقول الإدخال (٤٨.٥ مش «٤٨.٥٠ ج.م»).
+  static String plain(num value) =>
+      value == value.roundToDouble() ? value.toStringAsFixed(0) : value.toString();
+
   static String _twoDecimals(num value) {
     final fixed = value.toStringAsFixed(2);
     final parts = fixed.split('.');

@@ -36,4 +36,13 @@ class AdminEndpoints {
   static String rbacGrantsOf(String profileId) => '/v1/rbac/grants/$profileId';
   static String supportTicketStatus(String id) => '/v1/admin/support/tickets/$id/status';
   static String pricingRulesFor(String companyId) => '/v1/pricing-rules?companyId=$companyId';
+
+  // اقتراح السواق وبيانات قائمة النقل الدولي
+  static String driverSuggestions(String orderId) => '/v1/admin/orders/$orderId/driver-suggestions';
+  static const String intlTariffs = '/v1/intl-tariffs';
+  static String intlTariff(String id) => '/v1/admin/intl-tariffs/$id';
+  static const String currencyNotes = '/v1/admin/currency-notes';
+  static String currencyNote(String code) => '/v1/admin/currency-notes/$code';
+  static const String currencyRates = '/v1/admin/currency-rates';
+  static String currencyRate(String code) => '/v1/admin/currency-rates/$code';
 }

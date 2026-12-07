@@ -1,0 +1,342 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/brand_header.dart';
+import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/icon_tile.dart';
+import '../data/admin_repository.dart';
+import '../model/intl_pricing.dart';
+import 'admin_format.dart';
+import 'admin_scope.dart';
+
+/// أسعار النقل الدولي المبرد: كل الأسعار بيانات في الخادم، والشاشة دي بتعدّلها.
+/// السعر الأساسي لكل وجهة بعملة السطر، وتحته نطاق الأحمال المجمدة (زيادة ٣–٥
+/// ورقات) والجافة (نقص ٣–٥ ورقات). الورقة = ورقة من عملة السطر، وقيمتها لكل
+/// عملة قابلة للتعديل تحت. الدولار بس هو اللي بيتحوّل للجنيه، وبسعر البنك المركزي.
+class AdminIntlPricingPage extends StatefulWidget {
+  const AdminIntlPricingPage({this.repository, super.key});
+
+  final AdminRepository? repository;
+
+  @override
+  State<AdminIntlPricingPage> createState() => _AdminIntlPricingPageState();
+}
+
+class _AdminIntlPricingPageState extends State<AdminIntlPricingPage> {
+  AdminRepository? _repo;
+
+  List<IntlTariff> _tariffs = const <IntlTariff>[];
+  List<CurrencyNote> _notes = const <CurrencyNote>[];
+  List<CurrencyRate> _rates = const <CurrencyRate>[];
+  bool _loading = true;
+  bool _busy = false;
+  String? _error;
+  String? _notice;
+
+  final Map<String, TextEditingController> _noteFields = {
+    for (final code in ['USD', 'SAR', 'LYD']) code: TextEditingController(),
+  };
+  final _usdRate = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _repo = widget.repository;
+    if (_repo != null) _load();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // المستودع من الـscope مش متاح قبل initState؛ بنقراه هنا أول مرة بس.
+    if (_repo == null) {
+      _repo = AdminScope.of(context);
+      _load();
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final c in _noteFields.values) {
+      c.dispose();
+    }
+    _usdRate.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    final tariffs = await _repo!.intlTariffs();
+    final notes = await _repo!.currencyNotes();
+    final rates = await _repo!.currencyRates();
+    if (!mounted) return;
+    setState(() {
+      _tariffs = tariffs.valueOrNull ?? const <IntlTariff>[];
+      _notes = notes.valueOrNull ?? const <CurrencyNote>[];
+      _rates = rates.valueOrNull ?? const <CurrencyRate>[];
+      for (final note in _notes) {
+        final field = _noteFields[note.code];
+        if (field != null && field.text.isEmpty) field.text = AdminFormat.plain(note.noteValue);
+      }
+      final usd = _rates.where((r) => r.code == 'USD');
+      if (usd.isNotEmpty && _usdRate.text.isEmpty) {
+        _usdRate.text = AdminFormat.plain(usd.first.egpPerUnit);
+      }
+      _error = tariffs.errorOrNull?.message;
+      _loading = false;
+    });
+  }
+
+  Future<void> _saveRate() async {
+    final value = double.tryParse(_usdRate.text.trim().replaceAll(',', ''));
+    if (value == null || value <= 0) {
+      setState(() => _error = 'اكتب سعر صرف صحيح للدولار.');
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+      _notice = null;
+    });
+    final r = await _repo!.setCurrencyRate('USD', value, convertToEgp: true, source: 'cbe');
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _error = r.errorOrNull?.message;
+      _notice = r.isSuccess ? 'اتحفظ سعر الدولار. التسعيرات الجديدة هتستخدمه.' : null;
+    });
+    if (r.isSuccess) await _load();
+  }
+
+  Future<void> _saveNotes() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+      _notice = null;
+    });
+    for (final entry in _noteFields.entries) {
+      final value = double.tryParse(entry.value.text.trim().replaceAll(',', ''));
+      if (value == null || value <= 0) continue;
+      final r = await _repo!.setCurrencyNote(entry.key, value);
+      if (r.errorOrNull != null) {
+        if (!mounted) return;
+        setState(() {
+          _busy = false;
+          _error = r.errorOrNull?.message;
+        });
+        return;
+      }
+    }
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _notice = 'اتحفظت قيمة الورقة. النطاقات تحت اتحدّثت.';
+    });
+    await _load();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Tokens.canvas,
+      body: ListView(
+        padding: EdgeInsets.zero,
+        children: [
+          SafeArea(
+            bottom: false,
+            child: BrandHeader(
+              title: 'أسعار النقل الدولي',
+              subtitle: 'الوجهات، الورقات، وسعر الدولار',
+              showBack: true,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(Tokens.s4, Tokens.s4, Tokens.s4, Tokens.s6),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (_loading)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: Tokens.s6),
+                    child: Center(child: CircularProgressIndicator()),
+                  )
+                else ...[
+                  if (_error != null) _banner(_error!, danger: true),
+                  if (_notice != null) _banner(_notice!),
+                  _sectionTitle('سعر الدولار (البنك المركزي)'),
+                  _card(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'الدولار هو العملة الوحيدة اللي بتتحول للجنيه. التسعيرة بتقفل السعر وقتها، '
+                          'فإجمالي العميل مبيتحركش لما السعر يتغير — التسعيرات الجديدة بس بتاخد السعر الجديد.',
+                          style: Tokens.caption.copyWith(color: Tokens.inkSoft),
+                        ),
+                        const SizedBox(height: Tokens.s3),
+                        Row(
+                          children: [
+                            Expanded(child: _field(_usdRate, 'جنيه لكل دولار')),
+                            const SizedBox(width: Tokens.s2),
+                            SizedBox(
+                              height: 52,
+                              width: 92,
+                              child: FilledButton(
+                                onPressed: _busy ? null : _saveRate,
+                                child: Text(_busy ? '...' : 'حفظ'),
+                              ),
+                            ),
+                          ],
+                        ),
+                        if (_rates.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(top: Tokens.s2),
+                            child: Text(
+                              'آخر حفظ: ${AdminFormat.time(DateTime.tryParse(_rates.first.updatedAt ?? '') ?? DateTime.now())}'
+                              '${_rates.first.source == null ? '' : ' • ${_rates.first.source}'}',
+                              style: Tokens.caption.copyWith(color: Tokens.inkFaint),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: Tokens.s4),
+                  _sectionTitle('قيمة الورقة لكل عملة'),
+                  _card(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'الورقة = ورقة من عملة السطر نفسه. المجمد والحساس بيزيد ٣–٥ ورقات، '
+                          'والجاف بدون تبريد بيقل ٣–٥ ورقات.',
+                          style: Tokens.caption.copyWith(color: Tokens.inkSoft),
+                        ),
+                        const SizedBox(height: Tokens.s3),
+                        for (final code in ['USD', 'SAR', 'LYD'])
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: Tokens.s2),
+                            child: _field(_noteFields[code]!, 'قيمة الورقة — $code'),
+                          ),
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: OutlinedButton(
+                            onPressed: _busy ? null : _saveNotes,
+                            child: const Text('حفظ قيم الورقات'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: Tokens.s4),
+                  _sectionTitle('أسعار الوجهات'),
+                  if (_tariffs.isEmpty)
+                    const EmptyState(
+                      icon: Icons.public_outlined,
+                      title: 'لا توجد وجهات',
+                      subtitle: 'الجدول بيتحمّل من الخادم، ولو فاضي يبقى لسه ما اتحمّلش.',
+                    )
+                  else
+                    for (final tariff in _tariffs) _laneCard(tariff),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _laneCard(IntlTariff tariff) {
+    final spread = tariff.hasSpread
+        ? 'مجمد ${AdminFormat.moneyIn(tariff.frozenMin!, tariff.currency)}'
+            ' – ${AdminFormat.moneyIn(tariff.frozenMax!, tariff.currency)}'
+            '\nجاف ${AdminFormat.moneyIn(tariff.dryMin!, tariff.currency)}'
+            ' – ${AdminFormat.moneyIn(tariff.dryMax!, tariff.currency)}'
+        : 'قيمة الورقة مش مسجّلة للعملة دي';
+    return Container(
+      margin: const EdgeInsets.only(bottom: Tokens.s2),
+      padding: Tokens.cardPadding,
+      decoration: BoxDecoration(
+        color: Tokens.surface,
+        borderRadius: BorderRadius.circular(Tokens.rLg),
+        border: Border.all(color: Tokens.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const ZcIconTile(icon: Icons.local_shipping_outlined, tone: IconTone.brand, size: 32, iconSize: 16),
+              const SizedBox(width: Tokens.s2),
+              Expanded(child: Text(tariff.laneAr, style: Tokens.body.copyWith(fontWeight: FontWeight.w700))),
+              Text(
+                AdminFormat.moneyIn(tariff.amount, tariff.currency),
+                style: Tokens.body.copyWith(fontWeight: FontWeight.w800),
+              ),
+            ],
+          ),
+          const SizedBox(height: Tokens.s2),
+          Text(spread, style: Tokens.caption.copyWith(color: Tokens.inkSoft, height: 1.6)),
+          if (tariff.convertsToEgp)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(
+                tariff.egpAmount == null
+                    ? 'بالجنيه: محتاج سعر صرف مسجّل'
+                    : 'بالجنيه: ${AdminFormat.money(tariff.egpAmount!)}',
+                style: Tokens.caption.copyWith(
+                  color: tariff.egpAmount == null ? Tokens.warning : Tokens.brandDeep,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _sectionTitle(String text) => Padding(
+        padding: const EdgeInsets.only(bottom: Tokens.s2),
+        child: Text(text, style: Tokens.h3),
+      );
+
+  Widget _card({required Widget child}) => Container(
+        padding: Tokens.cardPadding,
+        decoration: BoxDecoration(
+          color: Tokens.surface,
+          borderRadius: BorderRadius.circular(Tokens.rLg),
+          border: Border.all(color: Tokens.line),
+        ),
+        child: child,
+      );
+
+  Widget _banner(String message, {bool danger = false}) => Container(
+        margin: const EdgeInsets.only(bottom: Tokens.s3),
+        padding: const EdgeInsets.symmetric(horizontal: Tokens.s3, vertical: Tokens.s2),
+        decoration: BoxDecoration(
+          color: danger ? Tokens.dangerSoft : Tokens.brandSoft,
+          borderRadius: BorderRadius.circular(Tokens.rMd),
+        ),
+        child: Text(
+          message,
+          style: Tokens.caption.copyWith(color: danger ? Tokens.danger : Tokens.brandDeep),
+        ),
+      );
+
+  Widget _field(TextEditingController controller, String label) => Padding(
+        padding: const EdgeInsets.only(bottom: Tokens.s2),
+        child: TextField(
+          controller: controller,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          style: Tokens.body,
+          decoration: InputDecoration(
+            labelText: label,
+            filled: true,
+            fillColor: Tokens.surfaceMuted,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(Tokens.rMd),
+              borderSide: const BorderSide(color: Tokens.line),
+            ),
+          ),
+        ),
+      );
+}
