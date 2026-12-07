@@ -5,6 +5,7 @@ import 'package:zcargo_app/core/result/result.dart';
 import 'package:zcargo_app/features/admin/data/admin_repository.dart';
 import 'package:zcargo_app/features/admin/model/admin_account.dart';
 import 'package:zcargo_app/features/admin/model/admin_order.dart';
+import 'package:zcargo_app/features/admin/model/order_pii.dart';
 import 'package:zcargo_app/features/admin/model/admin_summary.dart';
 import 'package:zcargo_app/features/admin/model/cod_collection.dart';
 import 'package:zcargo_app/features/admin/model/partner_application.dart';
@@ -532,6 +533,12 @@ class DemoAdminRepository implements AdminRepository {
     await _wait();
     grantsSeed.add(RbacGrant(id: 'g-${grantsSeed.length + 1}', roleCode: roleCode, companyId: companyId));
     return const Success(null);
+  }
+
+  @override
+  Future<Result<OrderPii>> orderPii(String orderId) async {
+    await Future<void>.delayed(latency);
+    return const Success(OrderPii(recipientName: 'عميل تجربة', recipientPhone: '+201000000001'));
   }
 
   @override

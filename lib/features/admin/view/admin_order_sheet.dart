@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/icon_tile.dart';
@@ -57,6 +58,8 @@ class _AdminOrderSheetState extends State<_AdminOrderSheet> {
   String _status = 'in_transit';
   String? _error;
   String? _notice;
+  String? _customerPhone;
+  bool _loadingCustomer = false;
 
   @override
   void initState() {
@@ -86,6 +89,41 @@ class _AdminOrderSheetState extends State<_AdminOrderSheet> {
       if (d.id == _driverId) return d;
     }
     return null;
+  }
+
+  /// الاتصال بعميل الطلب: الرقم مشفر في قاعدة البيانات، فبيتقرأ من
+  /// `/v1/orders/:id/pii` بسبب مكتوب وبيتسجل في سجل الوصول، بعدها بيفتح
+  /// لوحة الاتصال. الرقم بيظهر على الزرار بعد أول قراءة.
+  Future<void> _callCustomer() async {
+    setState(() {
+      _loadingCustomer = true;
+      _error = null;
+      _notice = null;
+    });
+    final r = await widget.repository.orderPii(widget.order.id);
+    if (!mounted) return;
+    final pii = r.valueOrNull;
+    setState(() {
+      _loadingCustomer = false;
+      _customerPhone = pii?.recipientPhone;
+    });
+    if (pii == null) {
+      setState(() => _notice = 'تعذّر قراءة بيانات العميل.');
+      return;
+    }
+    final phone = (pii.recipientPhone ?? '').trim();
+    if (phone.isEmpty) {
+      setState(() => _notice = 'مفيش رقم مسجل لعميل الطلب ده.');
+      return;
+    }
+    final launched = await launchUrl(
+      Uri(scheme: 'tel', path: phone),
+      mode: LaunchMode.externalApplication,
+    );
+    if (!mounted) return;
+    if (!launched) {
+      setState(() => _notice = 'مش قادر يفتح لوحة الاتصال. الرقم: $phone');
+    }
   }
 
   Future<void> _createTrip() async {
@@ -189,6 +227,20 @@ class _AdminOrderSheetState extends State<_AdminOrderSheet> {
                   ),
                   InfoRow(label: 'أُنشئ', value: AdminFormat.time(order.createdAt)),
                 ],
+              ),
+            ),
+            const SizedBox(height: Tokens.s3),
+            SizedBox(
+              height: 46,
+              child: OutlinedButton.icon(
+                onPressed: _loadingCustomer ? null : _callCustomer,
+                icon: const Icon(Icons.call_outlined, size: 18),
+                label: Text(
+                  (_customerPhone ?? '').trim().isEmpty
+                      ? 'اتصل بالعميل'
+                      : 'اتصل بالعميل · ${_customerPhone!.trim()}',
+                  textDirection: TextDirection.rtl,
+                ),
               ),
             ),
             const SizedBox(height: Tokens.s4),

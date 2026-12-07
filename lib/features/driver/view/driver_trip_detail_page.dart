@@ -17,6 +17,8 @@ import '../../../core/widgets/route_line.dart';
 import '../../../core/widgets/stat_strip.dart';
 import '../../../core/widgets/state_strip.dart';
 import '../../../core/api/api_client.dart';
+import '../../../core/api/endpoints.dart';
+import '../../../core/api/json_util.dart';
 import '../../../core/format/refs.dart';
 import '../../../core/device/battery_monitor.dart';
 import '../../../core/offline/offline_queue.dart';
@@ -59,6 +61,37 @@ class _DriverTripDetailPageState extends State<DriverTripDetailPage> {
   bool _reporting = false;
   bool _syncing = false;
   String? _battery;
+  String? _customerPhone;
+  bool _calling = false;
+
+  /// الاتصال بعميل الشحنة. الرقم مشفر في الخادم، فبيتقرأ من
+  /// `/v1/orders/:id/pii` بسبب مكتوب وبيتسجل في سجل الوصول.
+  Future<void> _callCustomer(DriverTrip trip) async {
+    final orderId = trip.orderId;
+    if (orderId == null || orderId.isEmpty) {
+      setState(() => _banner = 'الرحلة مش مربوطة بطلب، فمفيش رقم عميل.');
+      return;
+    }
+    setState(() {
+      _calling = true;
+      _banner = null;
+    });
+    final result = await locator<ApiClient>()
+        .getJson(Endpoints.orderPii(orderId), query: {'reason': 'driver_call_customer'});
+    if (!mounted) return;
+    final phone = (asString(result.valueOrNull, ['recipient_phone', 'recipientPhone']) ?? '').trim();
+    setState(() {
+      _calling = false;
+      _customerPhone = phone.isEmpty ? null : phone;
+    });
+    if (phone.isEmpty) {
+      setState(() => _banner = 'مفيش رقم مسجل لعميل الشحنة دي.');
+      return;
+    }
+    final launched = await launchUrl(Uri(scheme: 'tel', path: phone), mode: LaunchMode.externalApplication);
+    if (!mounted) return;
+    if (!launched) setState(() => _banner = 'مش قادر يفتح لوحة الاتصال. الرقم: $phone');
+  }
 
   @override
   void initState() {
@@ -258,6 +291,17 @@ class _DriverTripDetailPageState extends State<DriverTripDetailPage> {
                         },
                         icon: const Icon(Icons.map_outlined, size: 18),
                         label: const Text('افتح في خرائط جوجل'),
+                      ),
+                    ),
+                    const SizedBox(height: Tokens.s2),
+                    SizedBox(
+                      height: 46,
+                      child: OutlinedButton.icon(
+                        onPressed: _calling ? null : () => _callCustomer(trip),
+                        icon: const Icon(Icons.call_outlined, size: 18),
+                        label: Text(
+                          _customerPhone == null ? 'اتصل بالعميل' : 'اتصل بالعميل · $_customerPhone',
+                        ),
                       ),
                     ),
                   ],

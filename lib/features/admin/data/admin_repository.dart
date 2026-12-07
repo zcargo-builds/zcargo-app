@@ -2,11 +2,13 @@ import 'dart:typed_data';
 
 import '../../../core/api/api_client.dart';
 import '../../../core/api/api_exception.dart';
+import '../../../core/api/endpoints.dart';
 import '../../../core/api/json_util.dart';
 import '../../../core/result/result.dart';
 import '../model/admin_account.dart';
 import '../model/admin_order.dart';
 import '../model/admin_summary.dart';
+import '../model/order_pii.dart';
 import '../model/company_pricing.dart';
 import '../model/cod_collection.dart';
 import '../model/document.dart';
@@ -113,6 +115,9 @@ abstract class AdminRepository {
   /// حفظ أسعار شركة، والرد هو الصف المحفوظ من الخادم.
   Future<Result<CompanyPricing>> savePricingRules(String companyId, CompanyPricing rules);
 
+  /// اسم ورقم عميل الطلب — بتُقرأ عند الحاجة فقط وبتتسجل في سجل الوصول.
+  Future<Result<OrderPii>> orderPii(String orderId);
+
   Future<Result<void>> revokeRole({
     required String profileId,
     required String roleCode,
@@ -122,6 +127,18 @@ abstract class AdminRepository {
 }
 
 class ApiAdminRepository implements AdminRepository {
+  @override
+  Future<Result<OrderPii>> orderPii(String orderId) async {
+    final result = await _api.getJson(
+      Endpoints.orderPii(orderId),
+      query: {'reason': 'admin_call_customer'},
+    );
+    return result.fold(
+      (json) => Success(OrderPii.fromJson(json)),
+      (error) => Err<OrderPii>(error),
+    );
+  }
+
   ApiAdminRepository(this._api);
 
   final ApiClient _api;
