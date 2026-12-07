@@ -19,6 +19,7 @@ class AdminOrder {
     this.companyName,
     this.createdAt,
     this.tripId,
+    this.shipmentScope,
   });
 
   final String id;
@@ -36,6 +37,12 @@ class AdminOrder {
   final String? companyName;
   final DateTime? createdAt;
   final String? tripId;
+
+  /// 'domestic' أو 'international'. الشحن الدولي بيتسعّر بالوزن، والمسافة
+  /// بتتخزن صفر، فإظهارها "0 كم" في القائمة كان بيتقري كرقم غلط.
+  final String? shipmentScope;
+
+  bool get showsRoadDistance => (shipmentScope ?? 'domestic') == 'domestic';
 
   bool get needsAssignment => tripId == null || tripId!.isEmpty;
 
@@ -70,6 +77,7 @@ class AdminOrder {
       companyName: asString(json, ['company_name']) ?? asString(company, ['name']),
       createdAt: asDate(json, ['created_at', 'createdAt']),
       tripId: asString(json, ['trip_id', 'current_trip_id']),
+      shipmentScope: asString(json, ['shipment_scope', 'shipmentScope']),
     );
   }
 }

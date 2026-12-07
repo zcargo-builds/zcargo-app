@@ -168,11 +168,11 @@ class _AdminOrderSheetState extends State<_AdminOrderSheet> {
                         label: l10n.adminWeight,
                       ),
                       ZcStat(
-                        value: AdminFormat.km(order.distanceKm),
+                        value: order.showsRoadDistance ? AdminFormat.km(order.distanceKm) : '—',
                         label: l10n.adminDistance,
                       ),
                       ZcStat(
-                        value: order.amount == null ? '—' : AdminFormat.thousands(order.amount!),
+                        value: order.amount == null ? '—' : AdminFormat.money(order.amount!),
                         label: l10n.adminAmount,
                       ),
                     ],

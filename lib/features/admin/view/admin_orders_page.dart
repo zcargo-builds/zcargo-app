@@ -302,7 +302,7 @@ class _SummaryBar extends StatelessWidget {
       child: ZcStatStrip(
         stats: [
           ZcStat(value: '$visibleCount', label: l10n.adminVisibleOrders),
-          ZcStat(value: AdminFormat.thousands(state.visibleValue), label: l10n.adminVisibleValue),
+          ZcStat(value: AdminFormat.money(state.visibleValue), label: l10n.adminVisibleValue),
           ZcStat(value: '${state.unassignedCount}', label: l10n.adminUnassigned),
         ],
       ),
@@ -368,9 +368,9 @@ class _OrderCard extends StatelessWidget {
               ZcStatStrip(
                 stats: [
                   ZcStat(value: AdminFormat.weight(order.weightKg), label: l10n.adminWeight),
-                  ZcStat(value: AdminFormat.km(order.distanceKm), label: l10n.adminDistance),
+                  ZcStat(value: order.showsRoadDistance ? AdminFormat.km(order.distanceKm) : '—', label: l10n.adminDistance),
                   ZcStat(
-                    value: order.amount == null ? '—' : AdminFormat.thousands(order.amount!),
+                    value: order.amount == null ? '—' : AdminFormat.money(order.amount!),
                     label: l10n.adminAmount,
                   ),
                 ],
@@ -464,7 +464,7 @@ class _CompactOrderCard extends StatelessWidget {
               ),
               const SizedBox(width: Tokens.s2),
               Text(
-                order.amount == null ? '—' : AdminFormat.thousands(order.amount!),
+                order.amount == null ? '—' : AdminFormat.money(order.amount!),
                 style: Tokens.caption.copyWith(color: Tokens.brandDeep, fontWeight: FontWeight.w700),
               ),
             ],
