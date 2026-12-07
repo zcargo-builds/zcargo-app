@@ -12,7 +12,8 @@ import 'admin_scope.dart';
 /// أسعار النقل الدولي المبرد: كل الأسعار بيانات في الخادم، والشاشة دي بتعدّلها.
 /// السعر الأساسي لكل وجهة بعملة السطر، وتحته نطاق الأحمال المجمدة (زيادة ٣–٥
 /// ورقات) والجافة (نقص ٣–٥ ورقات). الورقة = ورقة من عملة السطر، وقيمتها لكل
-/// عملة قابلة للتعديل تحت. الدولار بس هو اللي بيتحوّل للجنيه، وبسعر البنك المركزي.
+/// عملة قابلة للتعديل تحت. كل سطر بيتحوّل للجنيه بسعر البنك المركزي لعملته،
+/// والأسعار بتتجيب تلقائياً من صفحة البنك.
 class AdminIntlPricingPage extends StatefulWidget {
   const AdminIntlPricingPage({this.repository, super.key});
 
@@ -107,6 +108,30 @@ class _AdminIntlPricingPageState extends State<AdminIntlPricingPage> {
     if (r.isSuccess) await _load();
   }
 
+  Future<void> _refreshRates() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+      _notice = null;
+    });
+    final r = await _repo!.refreshCurrencyRates();
+    if (!mounted) return;
+    final data = r.valueOrNull;
+    setState(() {
+      _busy = false;
+      if (data == null) {
+        _error = r.errorOrNull?.message ?? 'الجلب من البنك المركزي فشل، والأسعار القديمة زي ما هي.';
+      } else if (!data.ok) {
+        _error = 'الجلب من البنك المركزي فشل (${data.error ?? 'خطأ غير معروف'})، والأسعار القديمة زي ما هي.';
+      } else {
+        final written = data.written.isEmpty ? 'مفيش' : data.written.join('، ');
+        final skipped = data.skipped.isEmpty ? '' : ' • البنك مش بينشر: ${data.skipped.join('، ')}';
+        _notice = 'اتحدّثت أسعار: $written$skipped';
+      }
+    });
+    if (data?.ok == true) await _load();
+  }
+
   Future<void> _saveNotes() async {
     setState(() {
       _busy = true;
@@ -148,7 +173,7 @@ class _AdminIntlPricingPageState extends State<AdminIntlPricingPage> {
             bottom: false,
             child: BrandHeader(
               title: 'أسعار النقل الدولي',
-              subtitle: 'الوجهات، الورقات، وسعر الدولار',
+              subtitle: 'الوجهات، الورقات، وأسعار الصرف',
               showBack: true,
             ),
           ),
@@ -165,19 +190,43 @@ class _AdminIntlPricingPageState extends State<AdminIntlPricingPage> {
                 else ...[
                   if (_error != null) _banner(_error!, danger: true),
                   if (_notice != null) _banner(_notice!),
-                  if (rateExpired) _banner('سعر الدولار أقدم من ٤٨ ساعة، فالتحويل للجنيه متوقف. حدّثه من البنك المركزي.', danger: true)
-                  else if (rateStale) _banner('سعر الدولار أقدم من ٢٤ ساعة. التسعيرات الجديدة هتستخدمه لحد ما تحدّثه.', danger: false),
-                  _sectionTitle('سعر الدولار (البنك المركزي)'),
+                  if (rateExpired) _banner('سعر الصرف أقدم من ٤٨ ساعة، فالتحويل للجنيه متوقف. اضغط "جلب الأسعار الآن".', danger: true)
+                  else if (rateStale) _banner('سعر الصرف أقدم من ٢٤ ساعة. التسعيرات الجديدة هتستخدمه لحد ما يتحدّث.', danger: false),
+                  _sectionTitle('أسعار البنك المركزي'),
                   _card(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'الدولار هو العملة الوحيدة اللي بتتحول للجنيه. التسعيرة بتقفل السعر وقتها، '
-                          'فإجمالي العميل مبيتحركش لما السعر يتغير — التسعيرات الجديدة بس بتاخد السعر الجديد.',
+                          'الأسعار بتتجيب تلقائياً من صفحة البنك المركزي مرة كل يوم، وكل سطر بيتحوّل '
+                          'للجنيه بسعر عملته. لو الجلب فشل، آخر سعر معروف بيفضل زي ما هو، والتحويل '
+                          'بيقف بعد ٤٨ ساعة من غير تحديث. التسعيرة بتقفل السعر وقتها، فإجمالي العميل '
+                          'مبيتحركش لما السعر يتغير — التسعيرات الجديدة بس بتاخد السعر الجديد.',
                           style: Tokens.caption.copyWith(color: Tokens.inkSoft),
                         ),
                         const SizedBox(height: Tokens.s3),
+                        if (_rates.isEmpty)
+                          Text(
+                            'مفيش أسعار مسجّلة لسه — اضغط «جلب الأسعار الآن».',
+                            style: Tokens.caption.copyWith(color: Tokens.warning),
+                          )
+                        else
+                          for (final rate in _rates) _rateRow(rate),
+                        const SizedBox(height: Tokens.s3),
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: FilledButton.icon(
+                            onPressed: _busy ? null : _refreshRates,
+                            icon: const Icon(Icons.sync, size: 18),
+                            label: Text(_busy ? '...' : 'جلب الأسعار الآن'),
+                          ),
+                        ),
+                        const SizedBox(height: Tokens.s4),
+                        Text(
+                          'تجاوز يدوي لسعر الدولار (لو الجلب التلقائي فشل):',
+                          style: Tokens.caption.copyWith(color: Tokens.inkFaint),
+                        ),
+                        const SizedBox(height: Tokens.s1),
                         Row(
                           children: [
                             Expanded(child: _field(_usdRate, 'جنيه لكل دولار')),
@@ -185,22 +234,13 @@ class _AdminIntlPricingPageState extends State<AdminIntlPricingPage> {
                             SizedBox(
                               height: 52,
                               width: 92,
-                              child: FilledButton(
+                              child: OutlinedButton(
                                 onPressed: _busy ? null : _saveRate,
-                                child: Text(_busy ? '...' : 'حفظ'),
+                                child: const Text('حفظ'),
                               ),
                             ),
                           ],
                         ),
-                        if (_rates.isNotEmpty)
-                          Padding(
-                            padding: const EdgeInsets.only(top: Tokens.s2),
-                            child: Text(
-                              'آخر حفظ: ${_rates.first.updatedAt == null ? '—' : AdminFormat.time(DateTime.tryParse(_rates.first.updatedAt!))}'
-                              '${_rates.first.source == null ? '' : ' • ${_rates.first.source}'}',
-                              style: Tokens.caption.copyWith(color: Tokens.inkFaint),
-                            ),
-                          ),
                       ],
                     ),
                   ),
@@ -281,19 +321,45 @@ class _AdminIntlPricingPageState extends State<AdminIntlPricingPage> {
           ),
           const SizedBox(height: Tokens.s2),
           Text(spread, style: Tokens.caption.copyWith(color: Tokens.inkSoft, height: 1.6)),
-          if (tariff.convertsToEgp)
-            Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: Text(
-                tariff.egpAmount == null
-                    ? (tariff.rateExpired ? 'بالجنيه: التحويل متوقف — سعر الصرف قديم' : 'بالجنيه: محتاج سعر صرف مسجّل')
-                    : 'بالجنيه: ${AdminFormat.money(tariff.egpAmount!)}',
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Text(
+              tariff.egpAmount == null
+                  ? (tariff.rateExpired
+                      ? 'بالجنيه: التحويل متوقف — سعر الصرف قديم'
+                      : 'بالجنيه: البنك المركزي مش بينشر سعر العملة دي، فالسطر مش بيتسعّر')
+                  : 'بالجنيه: ${AdminFormat.money(tariff.egpAmount!)}',
                 style: Tokens.caption.copyWith(
                   color: tariff.egpAmount == null ? Tokens.warning : Tokens.brandDeep,
                   fontWeight: FontWeight.w700,
                 ),
               ),
             ),
+        ],
+      ),
+    );
+  }
+
+  Widget _rateRow(CurrencyRate rate) {
+    final at = rate.updatedAt == null ? null : DateTime.tryParse(rate.updatedAt!)?.toLocal();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Tokens.s1),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 46,
+            child: Text(rate.code, style: Tokens.body.copyWith(fontWeight: FontWeight.w800)),
+          ),
+          Expanded(
+            child: Text(
+              '${AdminFormat.plain(rate.egpPerUnit)} ج.م',
+              style: Tokens.body.copyWith(fontWeight: FontWeight.w700, color: Tokens.brandDeep),
+            ),
+          ),
+          Text(
+            '${rate.source ?? ''} • ${AdminFormat.time(at)}',
+            style: Tokens.caption.copyWith(color: Tokens.inkFaint),
+          ),
         ],
       ),
     );

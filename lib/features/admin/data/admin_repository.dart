@@ -49,6 +49,9 @@ abstract class AdminRepository {
     String? source,
   });
 
+  /// جلب أسعار البنك المركزي دلوقتي بدل ما نستنى الجلب اليومي.
+  Future<Result<CurrencyRateRefresh>> refreshCurrencyRates();
+
   /// يجهّز رحلة للطلب (لازم قبل التعيين). يرجع رقم الرحلة.
   Future<Result<String>> createTrip(String orderId);
   Future<Result<List<AdminAccount>>> accounts();
@@ -372,6 +375,15 @@ class ApiAdminRepository implements AdminRepository {
     return result.fold(
       (_) => const Success<void>(null),
       (error) => Err<void>(error),
+    );
+  }
+
+  @override
+  Future<Result<CurrencyRateRefresh>> refreshCurrencyRates() async {
+    final result = await _api.postJson(AdminEndpoints.currencyRatesRefresh);
+    return result.fold(
+      (json) => Success(CurrencyRateRefresh.fromJson(json)),
+      (error) => Err<CurrencyRateRefresh>(error),
     );
   }
 

@@ -44,7 +44,7 @@ class IntlTariff {
   final double? dryMin;
   final double? dryMax;
 
-  /// السعر بالجنيه لو العملة بتتحول (الدولار بس حالياً).
+  /// سعر السطر بالجنيه بسعر البنك المركزي لعملته. المبلغ الأصلي بيفضل بعملته.
   final double? egpAmount;
   final bool convertsToEgp;
   final bool rateMissing;
@@ -96,8 +96,7 @@ class CurrencyNote {
       );
 }
 
-/// سعر صرف مسجّل (`GET /v1/admin/currency-rates`). التحويل للجنيه بيحصل
-/// بس للعملة المعلَّمة `convertToEgp` — الدولار حسب كلام عمر.
+/// سعر صرف مسجّل (`GET /v1/admin/currency-rates`) من البنك المركزي.
 class CurrencyRate {
   const CurrencyRate({
     required this.code,
@@ -119,5 +118,39 @@ class CurrencyRate {
         convertToEgp: json['convert_to_egp'] == true,
         source: asString(json, ['source']),
         updatedAt: asString(json, ['updated_at', 'updatedAt']),
+      );
+}
+
+/// نتيجة جلب أسعار البنك المركزي (`POST /v1/admin/currency-rates/refresh`).
+/// `written` العملات اللي اتحدّثت، و`skipped` العملات اللي البنك مش بينشرها
+/// (زي الدينار الليبي) — دي بتفضل من غير سعر ومفيش استبدال بمصدر تاني.
+class CurrencyRateRefresh {
+  const CurrencyRateRefresh({
+    required this.ok,
+    this.asOf,
+    this.written = const <String>[],
+    this.skipped = const <String>[],
+    this.error,
+    this.fetchedAt,
+  });
+
+  final bool ok;
+  final String? asOf;
+  final List<String> written;
+  final List<String> skipped;
+  final String? error;
+  final String? fetchedAt;
+
+  factory CurrencyRateRefresh.fromJson(Map<String, dynamic> json) => CurrencyRateRefresh(
+        ok: json['ok'] == true,
+        asOf: asString(json, ['asOf', 'as_of']),
+        written: (json['written'] as List<dynamic>? ?? const <dynamic>[])
+            .map((e) => e.toString())
+            .toList(growable: false),
+        skipped: (json['skipped'] as List<dynamic>? ?? const <dynamic>[])
+            .map((e) => e.toString())
+            .toList(growable: false),
+        error: asString(json, ['error']),
+        fetchedAt: asString(json, ['fetchedAt', 'fetched_at']),
       );
 }

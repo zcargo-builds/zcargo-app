@@ -45,4 +45,5 @@ class AdminEndpoints {
   static String currencyNote(String code) => '/v1/admin/currency-notes/$code';
   static const String currencyRates = '/v1/admin/currency-rates';
   static String currencyRate(String code) => '/v1/admin/currency-rates/$code';
+  static const String currencyRatesRefresh = '/v1/admin/currency-rates/refresh';
 }
