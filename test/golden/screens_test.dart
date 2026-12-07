@@ -238,6 +238,20 @@ void main() {
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/11_client_home.png'));
   });
 
+  testWidgets('16_settings_driver', (tester) async {
+    _sizePhone(tester);
+    await tester.pumpWidget(_app(
+      const SettingsPage(),
+      session: DemoSessionCubit(role: UserRole.driver),
+    ));
+    await tester.pumpAndSettle();
+    await _precacheImages(tester);
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/16_settings_driver.png'),
+    );
+  });
+
   testWidgets('create order', (tester) async {
     _sizePhone(tester);
     await tester.pumpWidget(_app(const CreateOrderPage()));

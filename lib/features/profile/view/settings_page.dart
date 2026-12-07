@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/auth/session_cubit.dart';
+import '../../../core/auth/user_role.dart';
 import '../../../core/di/locator.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/brand_header.dart';
@@ -53,6 +54,13 @@ class _SettingsPageState extends State<SettingsPage> {
     final l10n = AppLocalizations.of(context);
     final session = context.watch<SessionCubit>().state;
     final email = session is SessionActive ? (session.email ?? '') : '';
+    final role = session is SessionActive ? session.effectiveRole : null;
+    // العناوين المحفوظة معناها للعميل اللي بيطلب شحنات. السواق والأدمن مالهمش
+    // فيها حاجة، وكانت بتظهرلهم كأنها إعداد مطلوب منهم.
+    final showsAddresses = role == null ||
+        role == UserRole.client ||
+        role == UserRole.companyAdmin ||
+        role == UserRole.dispatcher;
     return Scaffold(
       backgroundColor: Tokens.surfaceMuted,
       appBar: PreferredSize(
@@ -84,14 +92,20 @@ class _SettingsPageState extends State<SettingsPage> {
             subtitle: (_profile?.phone ?? '').isEmpty ? l10n.settingsPhoneMissing : _profile!.phone!,
             ltr: true,
           ),
+          _row(
+            icon: Icons.badge_outlined,
+            title: 'نوع الحساب',
+            subtitle: role?.labelAr ?? '—',
+          ),
           const SizedBox(height: Tokens.s4),
           _section(l10n.settingsSectionService),
-          _row(
-            icon: Icons.place_outlined,
-            title: l10n.settingsAddresses,
-            subtitle: l10n.settingsAddressesSubtitle,
-            onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AddressesPage())),
-          ),
+          if (showsAddresses)
+            _row(
+              icon: Icons.place_outlined,
+              title: l10n.settingsAddresses,
+              subtitle: l10n.settingsAddressesSubtitle,
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AddressesPage())),
+            ),
           _row(
             icon: Icons.notifications_none_rounded,
             title: l10n.settingsNotifications,
