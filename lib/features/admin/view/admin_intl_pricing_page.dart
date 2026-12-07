@@ -136,6 +136,9 @@ class _AdminIntlPricingPageState extends State<AdminIntlPricingPage> {
 
   @override
   Widget build(BuildContext context) {
+    final usd = _tariffs.where((t) => t.convertsToEgp);
+    final rateExpired = usd.any((t) => t.rateExpired);
+    final rateStale = usd.any((t) => t.rateStale);
     return Scaffold(
       backgroundColor: Tokens.canvas,
       body: ListView(
@@ -162,6 +165,8 @@ class _AdminIntlPricingPageState extends State<AdminIntlPricingPage> {
                 else ...[
                   if (_error != null) _banner(_error!, danger: true),
                   if (_notice != null) _banner(_notice!),
+                  if (rateExpired) _banner('سعر الدولار أقدم من ٤٨ ساعة، فالتحويل للجنيه متوقف. حدّثه من البنك المركزي.', danger: true)
+                  else if (rateStale) _banner('سعر الدولار أقدم من ٢٤ ساعة. التسعيرات الجديدة هتستخدمه لحد ما تحدّثه.', danger: false),
                   _sectionTitle('سعر الدولار (البنك المركزي)'),
                   _card(
                     child: Column(
@@ -191,7 +196,7 @@ class _AdminIntlPricingPageState extends State<AdminIntlPricingPage> {
                           Padding(
                             padding: const EdgeInsets.only(top: Tokens.s2),
                             child: Text(
-                              'آخر حفظ: ${AdminFormat.time(DateTime.tryParse(_rates.first.updatedAt ?? '') ?? DateTime.now())}'
+                              'آخر حفظ: ${_rates.first.updatedAt == null ? '—' : AdminFormat.time(DateTime.tryParse(_rates.first.updatedAt!))}'
                               '${_rates.first.source == null ? '' : ' • ${_rates.first.source}'}',
                               style: Tokens.caption.copyWith(color: Tokens.inkFaint),
                             ),
@@ -281,7 +286,7 @@ class _AdminIntlPricingPageState extends State<AdminIntlPricingPage> {
               padding: const EdgeInsets.only(top: 2),
               child: Text(
                 tariff.egpAmount == null
-                    ? 'بالجنيه: محتاج سعر صرف مسجّل'
+                    ? (tariff.rateExpired ? 'بالجنيه: التحويل متوقف — سعر الصرف قديم' : 'بالجنيه: محتاج سعر صرف مسجّل')
                     : 'بالجنيه: ${AdminFormat.money(tariff.egpAmount!)}',
                 style: Tokens.caption.copyWith(
                   color: tariff.egpAmount == null ? Tokens.warning : Tokens.brandDeep,

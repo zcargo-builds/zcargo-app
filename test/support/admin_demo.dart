@@ -361,7 +361,7 @@ class DemoAdminRepository implements AdminRepository {
   Future<Result<List<CurrencyRate>>> currencyRates() async {
     await _wait();
     return Success(<CurrencyRate>[
-      const CurrencyRate(code: 'USD', egpPerUnit: 48.5, convertToEgp: true, source: 'cbe'),
+      const CurrencyRate(code: 'USD', egpPerUnit: 54.0731, convertToEgp: true, source: 'cbe', updatedAt: '2026-12-07T08:00:00.000Z'),
     ]);
   }
 

@@ -19,6 +19,10 @@ class IntlTariff {
     this.egpAmount,
     this.convertsToEgp = false,
     this.rateMissing = false,
+    this.rateAsOf,
+    this.rateAgeHours,
+    this.rateStale = false,
+    this.rateExpired = false,
     this.noteAr,
     this.isActive = true,
   });
@@ -45,6 +49,12 @@ class IntlTariff {
   final bool convertsToEgp;
   final bool rateMissing;
 
+  /// حارس السلامة: بعد ٢٤ ساعة السعر قديم، وبعد ٤٨ ساعة التحويل بيقف.
+  final String? rateAsOf;
+  final double? rateAgeHours;
+  final bool rateStale;
+  final bool rateExpired;
+
   bool get hasSpread => frozenMin != null && dryMin != null;
 
   factory IntlTariff.fromJson(Map<String, dynamic> json) => IntlTariff(
@@ -64,6 +74,10 @@ class IntlTariff {
         egpAmount: asDouble(json, ['egp_amount', 'egpAmount']),
         convertsToEgp: json['converts_to_egp'] == true,
         rateMissing: json['rate_missing'] == true,
+        rateAsOf: asString(json, ['rate_as_of', 'rateAsOf']),
+        rateAgeHours: asDouble(json, ['rate_age_hours', 'rateAgeHours']),
+        rateStale: json['rate_stale'] == true,
+        rateExpired: json['rate_expired'] == true,
       );
 }
 
