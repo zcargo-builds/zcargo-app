@@ -11,11 +11,7 @@ import '../../../core/widgets/state_strip.dart';
 import '../cubit/admin_dashboard_cubit.dart';
 import '../model/admin_summary.dart';
 import 'admin_format.dart';
-import 'admin_rbac_page.dart';
 import 'admin_scope.dart';
-import 'admin_partners_page.dart';
-import 'admin_pricing_page.dart';
-import 'admin_support_page.dart';
 import '../../../l10n/app_localizations.dart';
 
 /// أول ما تبدأ شركة جديدة: ترحيب وخطوات بدل لوحة أصفار.
@@ -231,14 +227,6 @@ class _DashboardView extends StatelessWidget {
                               onOpenCustomers: onOpenCustomers,
                               onOpenMoney: onOpenMoney,
                             ),
-                            const SizedBox(height: Tokens.s5),
-                            SectionHeader(title: l10n.adminQuickTools),
-                            _QuickTools(
-                              onOpenOrders: onOpenOrders,
-                              onOpenFleet: onOpenFleet,
-                              onOpenMoney: onOpenMoney,
-                              onOpenCustomers: onOpenCustomers,
-                            ),
                             const SizedBox(height: Tokens.s6),
                           ] else if (summary != null) ...[
                             _RevenueHero(summary: summary),
@@ -256,14 +244,6 @@ class _DashboardView extends StatelessWidget {
                             const SizedBox(height: Tokens.s5),
                             SectionHeader(title: l10n.adminSystemState),
                             _Flags(flags: summary.flags),
-                            const SizedBox(height: Tokens.s5),
-                            SectionHeader(title: l10n.adminQuickTools),
-                            _QuickTools(
-                              onOpenOrders: onOpenOrders,
-                              onOpenFleet: onOpenFleet,
-                              onOpenMoney: onOpenMoney,
-                              onOpenCustomers: onOpenCustomers,
-                            ),
                             const SizedBox(height: Tokens.s6),
                           ],
                           ],
@@ -724,154 +704,6 @@ class _Flags extends StatelessWidget {
             ),
           ),
       ],
-    );
-  }
-}
-
-class _QuickTools extends StatelessWidget {
-  const _QuickTools({
-    this.onOpenOrders,
-    this.onOpenFleet,
-    this.onOpenMoney,
-    this.onOpenCustomers,
-  });
-
-  final VoidCallback? onOpenOrders;
-  final VoidCallback? onOpenFleet;
-  final VoidCallback? onOpenMoney;
-  final VoidCallback? onOpenCustomers;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Column(
-      children: [
-        _row(
-          icon: Icons.list_alt_rounded,
-          tone: IconTone.brand,
-          title: l10n.adminOrders,
-          subtitle: 'تصفية بالحالة، تعيين شاحنة وسائق، وتغيير حالة الرحلة',
-          onTap: onOpenOrders,
-        ),
-        const SizedBox(height: Tokens.s2),
-        _row(
-          icon: Icons.local_shipping_outlined,
-          tone: IconTone.info,
-          title: l10n.adminFleet,
-          subtitle: 'الشاحنات والسائقون وفئات الشاحنات بأسعارها',
-          onTap: onOpenFleet,
-        ),
-        const SizedBox(height: Tokens.s2),
-        _row(
-          icon: Icons.business_outlined,
-          tone: IconTone.success,
-          title: l10n.adminCustomers,
-          subtitle: 'حدود الائتمان والمستحقات وتجاوزاتها',
-          onTap: onOpenCustomers,
-        ),
-        const SizedBox(height: Tokens.s2),
-        _row(
-          icon: Icons.payments_outlined,
-          tone: IconTone.warning,
-          title: l10n.adminMoney,
-          subtitle: 'تحصيلات COD، النقص، والتسوية',
-          onTap: onOpenMoney,
-        ),
-        const SizedBox(height: Tokens.s2),
-        _row(
-          icon: Icons.support_agent_outlined,
-          tone: IconTone.info,
-          title: 'الدعم',
-          subtitle: 'تذاكر العملاء ومشاكل السواقين في صندوق واحد',
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => AdminSupportPage(repository: AdminScope.of(context)),
-            ),
-          ),
-        ),
-        const SizedBox(height: Tokens.s2),
-        _row(
-          icon: Icons.how_to_reg_outlined,
-          tone: IconTone.success,
-          title: 'طلبات الشراكة',
-          subtitle: 'السواقين الجدد: موافقة تفعّل الحساب، ورفض محفوظ بسببه',
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => AdminPartnersPage(repository: AdminScope.of(context)),
-            ),
-          ),
-        ),
-        const SizedBox(height: Tokens.s2),
-        _row(
-          icon: Icons.price_change_outlined,
-          tone: IconTone.brand,
-          title: 'أسعار الشحن',
-          subtitle: 'أساس الرحلة، الكيلومتر لكل فئة، الانتظار، والضريبة — لكل شركة',
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => AdminPricingPage(repository: AdminScope.of(context)),
-            ),
-          ),
-        ),
-        const SizedBox(height: Tokens.s2),
-        _row(
-          icon: Icons.shield_outlined,
-          tone: IconTone.neutral,
-          title: 'الأدوار والصلاحيات',
-          subtitle: 'مين عنده أي دور، ومنح أو سحب دور بسبب مكتوب',
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => AdminRbacPage(repository: AdminScope.of(context)),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _row({
-    required IconData icon,
-    required IconTone tone,
-    required String title,
-    required String subtitle,
-    VoidCallback? onTap,
-  }) {
-    return Material(
-      color: Tokens.surfaceMuted,
-      borderRadius: BorderRadius.circular(Tokens.rMd),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(Tokens.rMd),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.all(Tokens.s3),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(Tokens.rMd),
-            border: Border.all(color: Tokens.line),
-          ),
-          child: Row(
-            children: [
-              ZcIconTile(icon: icon, tone: tone, size: 38, iconSize: 18),
-              const SizedBox(width: Tokens.s3),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title, style: Tokens.h3),
-                    const SizedBox(height: 2),
-                    Text(
-                      subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Tokens.caption.copyWith(color: Tokens.inkSoft),
-                    ),
-                  ],
-                ),
-              ),
-              const Icon(Icons.arrow_back_ios_new_rounded, size: 14, color: Tokens.inkFaint),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

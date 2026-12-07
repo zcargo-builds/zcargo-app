@@ -10,7 +10,9 @@ import 'package:zcargo_app/features/admin/view/admin_customers_page.dart';
 import 'package:zcargo_app/features/admin/view/admin_dashboard_page.dart';
 import 'package:zcargo_app/features/admin/view/admin_fleet_page.dart';
 import 'package:zcargo_app/features/admin/view/admin_money_page.dart';
+import 'package:zcargo_app/features/admin/view/admin_more_page.dart';
 import 'package:zcargo_app/features/admin/view/admin_orders_page.dart';
+import 'package:zcargo_app/features/admin/view/admin_shell.dart';
 import 'package:zcargo_app/features/admin/view/admin_scope.dart';
 import 'package:zcargo_app/l10n/app_localizations.dart';
 
@@ -67,6 +69,26 @@ void main() {
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/admin_01_dashboard.png'),
+    );
+  });
+
+  testWidgets('admin shell navigation', (tester) async {
+    _sizePhone(tester);
+    await tester.pumpWidget(_app(const AdminShell()));
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/admin_00_shell.png'),
+    );
+  });
+
+  testWidgets('admin more tab', (tester) async {
+    _sizePhone(tester);
+    await tester.pumpWidget(_app(const AdminMorePage()));
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/admin_07_more.png'),
     );
   });
 
