@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/di/locator.dart';
+import '../../../core/format/money.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/brand_header.dart';
 import '../../../core/widgets/empty_state.dart';
@@ -188,9 +189,8 @@ class _WalletViewState extends State<_WalletView> {
                   border: Border.all(color: Tokens.line),
                 ),
                 child: Text(
-                  wallet.currency,
+                  currencySymbol(wallet.currency),
                   style: Tokens.overline.copyWith(color: Tokens.inkSoft),
-                  textDirection: TextDirection.ltr,
                 ),
               ),
             ],
@@ -198,7 +198,7 @@ class _WalletViewState extends State<_WalletView> {
           const SizedBox(height: Tokens.s2),
           MoneyText(
             amount: wallet.available,
-            currency: '',
+            currency: wallet.currency,
             style: Tokens.display.copyWith(fontSize: 30, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: Tokens.s4),

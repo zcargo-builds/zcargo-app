@@ -9,6 +9,7 @@ import '../../../core/widgets/icon_tile.dart';
 import '../../../core/widgets/money_text.dart';
 import '../../../core/widgets/state_strip.dart';
 import '../../../core/widgets/status_badge.dart';
+import '../../../core/format/money.dart';
 import '../../../core/format/refs.dart';
 import '../../../l10n/app_localizations.dart';
 import '../cubit/cod_cubit.dart';
@@ -216,9 +217,8 @@ class _CodViewState extends State<_CodView> {
                   border: Border.all(color: Tokens.line),
                 ),
                 child: Text(
-                  currency,
+                  currencySymbol(currency),
                   style: Tokens.overline.copyWith(color: Tokens.inkSoft),
-                  textDirection: TextDirection.ltr,
                 ),
               ),
             ],
@@ -226,7 +226,7 @@ class _CodViewState extends State<_CodView> {
           const SizedBox(height: Tokens.s2),
           MoneyText(
             amount: expected,
-            currency: '',
+            currency: currency,
             style: Tokens.display.copyWith(fontSize: 30, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: Tokens.s4),

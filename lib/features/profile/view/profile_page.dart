@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/auth/session_cubit.dart';
+import '../../../core/auth/sign_out.dart';
 import '../../../core/auth/user_role.dart';
 import '../../uploads/view/upload_cards.dart';
 import '../../../core/di/locator.dart';
@@ -188,7 +189,7 @@ class _ProfilePageState extends State<ProfilePage> {
           SizedBox(
             width: double.infinity,
             child: OutlinedButton.icon(
-              onPressed: () => context.read<SessionCubit>().signOut(),
+              onPressed: () => confirmSignOut(context, actionLabel: l10n.logout),
               icon: const Icon(Icons.logout_rounded, size: 18, color: Tokens.danger),
               label: Text(l10n.logout, style: Tokens.h3.copyWith(color: Tokens.danger)),
               style: OutlinedButton.styleFrom(side: const BorderSide(color: Tokens.line)),
