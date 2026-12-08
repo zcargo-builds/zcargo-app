@@ -2,6 +2,7 @@ import '../../../core/api/api_client.dart';
 import '../../../core/api/endpoints.dart';
 import '../../../core/result/result.dart';
 import '../model/client_models.dart';
+import '../model/intl_lane.dart';
 import '../model/notification_prefs.dart';
 
 /// كل نداءات سطح العميل الجديدة: العناوين، الإشعارات، الدعم، والملف.
@@ -110,6 +111,15 @@ class ClientRepository {
     return r.fold(
       (json) => Success(_list(json['truckTypes'], TruckTypeOption.fromJson)),
       (e) => Err<List<TruckTypeOption>>(e),
+    );
+  }
+
+  /// وجهات النقل الدولي بأسعارها: التسعير الدولي بيتحسب على السطر مش على الوزن.
+  Future<Result<List<IntlLane>>> intlLanes() async {
+    final r = await _api.getJson(Endpoints.intlTariffs);
+    return r.fold(
+      (json) => Success(_list(json['tariffs'], IntlLane.fromJson)),
+      (e) => Err<List<IntlLane>>(e),
     );
   }
 

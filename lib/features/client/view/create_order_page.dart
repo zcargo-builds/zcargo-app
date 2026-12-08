@@ -8,6 +8,9 @@ import '../../../core/widgets/brand_header.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../client/data/client_repository.dart';
 import '../../client/model/client_models.dart';
+import '../../client/model/intl_lane.dart';
+import '../../../core/format/money.dart';
+import '../../../core/widgets/money_text.dart';
 import '../../client/view/addresses_page.dart';
 import '../../orders/data/orders_repository.dart';
 import '../../orders/model/quote.dart';
@@ -44,13 +47,7 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
   final _volume = TextEditingController();
   final _cargo = TextEditingController();
   final _reference = TextEditingController();
-  final _originCountry = TextEditingController();
-  final _destinationCountry = TextEditingController();
-  final _originCity = TextEditingController();
-  final _destinationCity = TextEditingController();
-
   late bool _international = false;
-  String _mode = 'sea';
   String _incoterm = 'CIF';
   bool _cooling = false;
   bool _busy = false;
@@ -62,7 +59,16 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
   List<SavedAddress> _addresses = const [];
   List<TruckTypeOption> _truckTypes = const [];
 
-  bool _prefilled = false;
+  /// وجهات النقل الدولي: التسعير الدولي على سطر الوجهة (تريلا) مش على الوزن.
+  String? _laneId;
+  List<IntlLane> _lanes = const [];
+
+  IntlLane? get _lane {
+    for (final l in _lanes) {
+      if (l.id == _laneId) return l;
+    }
+    return null;
+  }
 
   @override
   void initState() {
@@ -74,27 +80,8 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
   }
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (_prefilled) return;
-    _prefilled = true;
-    // بلد المنشأ الافتراضي حسب لغة التطبيق (مصر / Egypt)
-    _originCountry.text = AppLocalizations.of(context)
-        .createOriginCountryDefault;
-  }
-
-  @override
   void dispose() {
-    for (final c in [
-      _weight,
-      _volume,
-      _cargo,
-      _reference,
-      _originCountry,
-      _destinationCountry,
-      _originCity,
-      _destinationCity,
-    ]) {
+    for (final c in [_weight, _volume, _cargo, _reference]) {
       c.dispose();
     }
     super.dispose();
@@ -104,10 +91,13 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
     final client = locator<ClientRepository>();
     final addresses = await client.addresses();
     final trucks = await client.truckTypes();
+    final lanes = await client.intlLanes();
     if (!mounted) return;
     setState(() {
       _addresses = addresses.valueOrNull ?? const [];
       _truckTypes = trucks.valueOrNull ?? const [];
+      _lanes = lanes.valueOrNull ?? const [];
+      if (_laneId == null && _lanes.isNotEmpty) _laneId = _lanes.first.id;
       final def = _addresses.where((a) => a.isDefault).toList();
       if (def.isNotEmpty) _pickupId ??= def.first.id;
       if (_pickupId == null && _addresses.isNotEmpty) {
@@ -136,7 +126,6 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
-    final l10n = AppLocalizations.of(context);
     setState(() {
       _busy = true;
       _error = null;
@@ -147,18 +136,8 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
     final dropoff = _addr(_dropoffId);
 
     final result = await repo.create(
-      pickupAddress: _international
-          ? l10n.createAddressJoin(
-              _originCity.text.trim(),
-              _originCountry.text.trim(),
-            )
-          : (pickup?.address ?? ''),
-      dropoffAddress: _international
-          ? l10n.createAddressJoin(
-              _destinationCity.text.trim(),
-              _destinationCountry.text.trim(),
-            )
-          : (dropoff?.address ?? ''),
+      pickupAddress: pickup?.address ?? '',
+      dropoffAddress: _international ? (_lane?.laneAr ?? '') : (dropoff?.address ?? ''),
       pickupLat: pickup?.lat,
       pickupLng: pickup?.lng,
       dropoffLat: dropoff?.lat,
@@ -170,12 +149,10 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
       truckTypeId: _international ? null : _truckTypeId,
       clientReference: _reference.text.trim(),
       scope: _international ? 'international' : 'domestic',
-      originCountry: _international ? _originCountry.text.trim() : null,
-      destinationCountry: _international
-          ? _destinationCountry.text.trim()
-          : null,
+      originCountry: _international ? 'مصر' : null,
+      destinationCountry: _international ? _lane?.laneAr : null,
       incoterm: _international ? _incoterm : null,
-      mode: _international ? _mode : null,
+      intlLaneId: _international ? _laneId : null,
     );
 
     if (!mounted) return;
@@ -211,6 +188,14 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
         return l10n.createErrVolume;
       case 'truck_type_cannot_carry_cooled_cargo':
         return l10n.createErrCooling;
+      case 'order_without_truck_type':
+        return 'اختار نوع المركبة قبل إرسال الطلب.';
+      case 'intl_lane_required':
+        return 'اختار وجهة الشحنة من القايمة.';
+      case 'intl_tariff_not_found':
+        return 'الوجهة دي مش متسجّلة في جدول الأسعار. اختار وجهة تانية أو كلّم الدعم.';
+      case 'currency_rate_missing':
+        return 'سعر صرف عملة الوجهة دي مش موثّق، فمش بنقدر نحسب السعر بالجنيه. اختار وجهة تانية أو كلّم الدعم.';
       default:
         return l10n.createErrGeneric(e?.code ?? 'unknown_error');
     }
@@ -250,52 +235,17 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
                   if (_international)
                     _Card(
                       title: l10n.createIntlSection,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(l10n.createShippingMode, style: Tokens.caption),
-                          const SizedBox(height: Tokens.s2),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: _ModeChip(
-                                  label: l10n.modeSea,
-                                  hint: l10n.createSeaRate,
-                                  selected: _mode == 'sea',
-                                  onTap: () => setState(() => _mode = 'sea'),
-                                ),
-                              ),
-                              const SizedBox(width: Tokens.s2),
-                              Expanded(
-                                child: _ModeChip(
-                                  label: l10n.modeAir,
-                                  hint: l10n.createAirRate,
-                                  selected: _mode == 'air',
-                                  onTap: () => setState(() => _mode = 'air'),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: Tokens.s4),
-                          DropdownButtonFormField<String>(
-                            initialValue: _incoterm,
-                            decoration: InputDecoration(
-                              labelText: l10n.createIncoterm,
-                            ),
-                            items: _incoterms
-                                .map(
-                                  (c) => DropdownMenuItem(
-                                    value: c,
-                                    child: Text(c),
-                                  ),
-                                )
-                                .toList(growable: false),
-                            onChanged: (v) =>
-                                setState(() => _incoterm = v ?? 'CIF'),
-                          ),
-                        ],
+                      child: DropdownButtonFormField<String>(
+                        initialValue: _incoterm,
+                        decoration: InputDecoration(labelText: l10n.createIncoterm),
+                        items: _incoterms
+                            .map((c) => DropdownMenuItem(value: c, child: Text(c)))
+                            .toList(growable: false),
+                        onChanged: (v) => setState(() => _incoterm = v ?? 'CIF'),
                       ),
                     ),
+                  if (_international)
+                    _Card(title: 'السعر', child: _lanePrice()),
                   const SizedBox(height: Tokens.s3),
                   _Card(
                     title: l10n.createExtraSection,
@@ -483,69 +433,115 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
 
   Widget _intlRoute() {
     final l10n = AppLocalizations.of(context);
+    final lane = _lane;
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: TextFormField(
-                controller: _originCountry,
-                textInputAction: TextInputAction.next,
-                decoration: InputDecoration(
-                  labelText: l10n.createOriginCountry,
-                ),
-                validator: (v) => (v == null || v.trim().length < 2)
-                    ? l10n.requiredField
-                    : null,
-              ),
-            ),
-            const SizedBox(width: Tokens.s2),
-            Expanded(
-              child: TextFormField(
-                controller: _destinationCountry,
-                textInputAction: TextInputAction.next,
-                decoration: InputDecoration(
-                  labelText: l10n.createDestCountry,
-                  hintText: l10n.createDestCountryHint,
-                ),
-                validator: (v) => (v == null || v.trim().length < 2)
-                    ? l10n.requiredField
-                    : null,
-              ),
-            ),
-          ],
+        DropdownButtonFormField<String>(
+          initialValue: _pickupId,
+          isExpanded: true,
+          decoration: InputDecoration(labelText: l10n.createPickupAddress),
+          items: _addresses
+              .map((a) => DropdownMenuItem(
+                    value: a.id,
+                    child: Text('${a.label} — ${a.address}', overflow: TextOverflow.ellipsis),
+                  ))
+              .toList(growable: false),
+          validator: (v) => v == null ? l10n.createPickupRequired : null,
+          onChanged: (v) => setState(() => _pickupId = v),
         ),
         const SizedBox(height: Tokens.s3),
-        Row(
-          children: [
-            Expanded(
-              child: TextFormField(
-                controller: _originCity,
-                textInputAction: TextInputAction.next,
-                decoration: InputDecoration(
-                  labelText: l10n.createOriginCity,
-                  hintText: l10n.createOriginCityHint,
-                ),
-                validator: (v) =>
-                    (v == null || v.trim().isEmpty) ? l10n.requiredField : null,
-              ),
-            ),
-            const SizedBox(width: Tokens.s2),
-            Expanded(
-              child: TextFormField(
-                controller: _destinationCity,
-                decoration: InputDecoration(
-                  labelText: l10n.createDestCity,
-                  hintText: l10n.createDestCityHint,
-                ),
-                validator: (v) =>
-                    (v == null || v.trim().isEmpty) ? l10n.requiredField : null,
-              ),
-            ),
-          ],
+        DropdownButtonFormField<String>(
+          initialValue: _laneId,
+          isExpanded: true,
+          decoration: const InputDecoration(labelText: 'وجهة الشحنة'),
+          items: _lanes
+              .map((l) => DropdownMenuItem(
+                    value: l.id,
+                    child: Text(l.laneAr, overflow: TextOverflow.ellipsis),
+                  ))
+              .toList(growable: false),
+          validator: (v) => v == null ? 'اختار وجهة الشحنة.' : null,
+          onChanged: (v) => setState(() => _laneId = v),
         ),
+        if (_lanes.isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: Tokens.s2),
+            child: Text(
+              'مفيش وجهات مسجّلة دلوقتي. كلّم الدعم.',
+              style: Tokens.caption.copyWith(color: Tokens.warning),
+            ),
+          )
+        else if (lane?.vehicle != null)
+          Padding(
+            padding: const EdgeInsets.only(top: Tokens.s2),
+            child: Text(
+              'الحمولة على ${lane!.vehicle!.nameAr}: لحد ${lane.vehicle!.maxWeightKg.toStringAsFixed(0)} كجم و${lane.vehicle!.maxVolumeM3.toStringAsFixed(0)} م³.',
+              style: Tokens.caption.copyWith(color: Tokens.inkSoft),
+            ),
+          ),
       ],
     );
+  }
+
+  /// السعر بيظهر قبل الإرسال: العميل مش بيدفع ولا بيرسل طلب وهو مش عارف الرقم.
+  Widget _lanePrice() {
+    final lane = _lane;
+    if (lane == null) {
+      return Text(
+        'اختار وجهة الشحنة علشان يظهر السعر.',
+        style: Tokens.caption.copyWith(color: Tokens.inkSoft),
+      );
+    }
+    final original = '${lane.amount.toStringAsFixed(2)} ${currencySymbol(lane.currency)}';
+    if (!lane.priceable) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(original, style: Tokens.h2),
+          const SizedBox(height: Tokens.s2),
+          Container(
+            padding: Tokens.cardPadding,
+            decoration: BoxDecoration(
+              color: Tokens.warningSoft,
+              borderRadius: BorderRadius.circular(Tokens.rMd),
+            ),
+            child: Text(
+              'سعر صرف ${currencySymbol(lane.currency)} مش موثّق دلوقتي، فمش بنقدر نحسب السعر بالجنيه. اختار وجهة تانية أو كلّم الدعم.',
+              style: Tokens.caption.copyWith(color: Tokens.warning),
+            ),
+          ),
+        ],
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(original, style: Tokens.caption.copyWith(color: Tokens.inkSoft)),
+        const SizedBox(height: 2),
+        MoneyText(amount: lane.egpAmount!, style: Tokens.display, color: Tokens.brandDeep),
+        const SizedBox(height: Tokens.s2),
+        Text(_rateLine(lane), style: Tokens.caption.copyWith(color: Tokens.inkSoft)),
+        if (lane.rateStale)
+          Padding(
+            padding: const EdgeInsets.only(top: Tokens.s1),
+            child: Text(
+              'سعر الصرف قديم (أكتر من 24 ساعة) — السعر بيتأكد قبل التنفيذ.',
+              style: Tokens.caption.copyWith(color: Tokens.warning),
+            ),
+          ),
+      ],
+    );
+  }
+
+  String _rateLine(IntlLane lane) {
+    final src = lane.officialRate
+        ? 'سعر البنك المركزي'
+        : (lane.rateManual ? 'سعر مُدخل يدويًا من الإدارة' : 'سعر صرف مسجّل');
+    final age = lane.rateAgeHours;
+    if (age == null) return src;
+    if (age < 1) return '$src — محدَّث دلوقتي';
+    return '$src — محدَّث قبل ${age.toStringAsFixed(0)} ساعة';
   }
 
   Widget _cargoFields() {
@@ -682,52 +678,6 @@ class _Pill extends StatelessWidget {
   }
 }
 
-class _ModeChip extends StatelessWidget {
-  const _ModeChip({
-    required this.label,
-    required this.hint,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final String hint;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: selected ? Tokens.brandSoft : Tokens.surfaceMuted,
-      borderRadius: BorderRadius.circular(Tokens.rMd),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(Tokens.rMd),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.all(Tokens.s3),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(Tokens.rMd),
-            border: Border.all(color: selected ? Tokens.brand : Tokens.line),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: Tokens.h3.copyWith(
-                  color: selected ? Tokens.brandDeep : Tokens.ink,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(hint, style: Tokens.caption.copyWith(color: Tokens.inkSoft)),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _Card extends StatelessWidget {
   const _Card({required this.title, required this.child});
 
@@ -800,7 +750,15 @@ class _ResultSheet extends StatelessWidget {
               _kv(l10n.createReference, result.order.clientReference!),
             if (q != null) ...[
               const Divider(height: Tokens.s5),
-              if (international) ...[
+              if (international && q.isLanePriced) ...[
+                _kv('الوجهة', q.laneAr!),
+                if (q.baseAmount != null)
+                  _kv('سعر الوجهة', moneyLabel(q.baseAmount!, currency: q.laneCurrency ?? 'EGP')),
+                _kv(
+                  'سعر الصرف',
+                  q.rateManual ? 'مُدخل يدويًا من الإدارة' : 'البنك المركزي',
+                ),
+              ] else if (international) ...[
                 _kv(
                   l10n.createChargeableWeight,
                   l10n.unitKg(q.chargeableWeightKg?.toStringAsFixed(1) ?? '-'),

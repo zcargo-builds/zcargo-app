@@ -21,6 +21,12 @@ class Quote {
     this.taxPercent,
     this.taxAmount,
     this.perKm,
+    this.laneAr,
+    this.laneCurrency,
+    this.baseAmount,
+    this.adjustedAmount,
+    this.rateSource,
+    this.rateManual = false,
   });
 
   final String scope;
@@ -43,6 +49,18 @@ class Quote {
 
   /// سعر الكيلومتر المستخدم في الحساب (من breakdown الخادم).
   final double? perKm;
+
+  /// تسعير سطر الوجهة الدولي: اسم السطر، عملته، سعره الأساسي، والتعديل،
+  /// ومصدر سعر الصرف اللي اتحوّل بيه للجنيه.
+  final String? laneAr;
+  final String? laneCurrency;
+  final double? baseAmount;
+  final double? adjustedAmount;
+  final String? rateSource;
+  final bool rateManual;
+
+  /// التسعير جاي من سطر وجهة (تريلا) مش من معادلة الوزن.
+  bool get isLanePriced => laneAr != null;
 
   bool get isInternational => scope == 'international';
 
@@ -67,6 +85,14 @@ class Quote {
       taxPercent: d(json['taxPercent'] ?? json['tax_percent']),
       taxAmount: d(json['taxAmount'] ?? json['tax_amount']),
       perKm: json['breakdown'] is Map ? d((json['breakdown'] as Map)['perKm']) : null,
+      laneAr: json['laneAr'] as String? ?? json['lane_ar'] as String?,
+      laneCurrency: json['breakdown'] is Map
+          ? (json['breakdown'] as Map)['currency'] as String?
+          : null,
+      baseAmount: d(json['baseAmount'] ?? json['base_amount']),
+      adjustedAmount: d(json['adjustedAmount'] ?? json['adjusted_amount']),
+      rateSource: json['rateSource'] as String? ?? json['rate_source'] as String?,
+      rateManual: json['rateManual'] == true || json['rate_manual'] == true,
     );
   }
 }

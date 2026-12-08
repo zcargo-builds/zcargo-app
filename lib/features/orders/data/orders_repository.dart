@@ -29,6 +29,7 @@ abstract class OrdersRepository {
     String? destinationCountry,
     String? incoterm,
     String? mode,
+    String? intlLaneId,
   });
 
   /// إعادة تسعير طلب موجود (بعد تعديل الحمولة مثلاً).
@@ -99,6 +100,7 @@ class ApiOrdersRepository implements OrdersRepository {
     String? destinationCountry,
     String? incoterm,
     String? mode,
+    String? intlLaneId,
   }) async {
     final created = await _api.postJson(Endpoints.orders, body: {
       // إحداثيات العنوان المحفوظ بتتبعت لما تكون معروفة. لو مش معروفة بنسيبها
@@ -124,14 +126,26 @@ class ApiOrdersRepository implements OrdersRepository {
       if (originCountry != null) 'originCountry': originCountry,
       if (destinationCountry != null) 'destinationCountry': destinationCountry,
       if (incoterm != null) 'incoterm': incoterm,
+      // سطر الوجهة الدولي: الخادم بيسعّر عليه وقت الإنشاء.
+      if (intlLaneId != null) 'intlLaneId': intlLaneId,
       'source': 'dashboard',
     });
     final orderJson = created.valueOrNull;
     if (orderJson == null) return Err<OrderQuoteResult>(created.errorOrNull!);
     final order = Order.fromJson(orderJson);
 
+    // الخادم بيسعّر الطلب وقت الإنشاء وبيرجّع التسعير معه. استدعاء التسعير
+    // تاني كان بيعيد الحساب بمعادلة الوزن ويلغي تسعير سطر الوجهة.
+    final embedded = orderJson['quote'];
+    if (embedded is Map) {
+      return Success(OrderQuoteResult(
+        order: order,
+        quote: Quote.fromJson(Map<String, dynamic>.from(embedded)),
+      ));
+    }
+
     final quoted = await quote(order.id, mode: mode);
-    // الطلب أُنشئ بالفعل؛ فشل التسعير لا يلغيه، نرجعه مع سبب واضح.
+    // خادم قديم بيرجع الطلب من غير تسعير: نسأل عنه.
     return Success(OrderQuoteResult(
       order: order,
       quote: quoted.valueOrNull,

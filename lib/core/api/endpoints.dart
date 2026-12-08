@@ -35,6 +35,7 @@ class Endpoints {
   static String tripSettle(String id) => '/v1/trips/$id/settle';
 
   static const String truckTypes = '/v1/fleet/truck-types';
+  static const String intlTariffs = '/v1/intl-tariffs';
   static const String trucks = '/v1/fleet/trucks';
   static const String drivers = '/v1/fleet/drivers';
 

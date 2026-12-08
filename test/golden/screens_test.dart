@@ -28,6 +28,7 @@ import 'package:zcargo_app/l10n/app_localizations.dart';
 import 'package:zcargo_app/core/result/result.dart';
 import 'package:zcargo_app/features/client/data/client_repository.dart';
 import 'package:zcargo_app/features/client/model/client_models.dart';
+import 'package:zcargo_app/features/client/model/intl_lane.dart';
 import 'package:zcargo_app/features/client/view/client_home_page.dart';
 import 'package:zcargo_app/features/client/view/create_order_page.dart';
 import 'package:zcargo_app/features/orders/data/orders_repository.dart';
@@ -50,6 +51,27 @@ class _FakeClientRepo implements ClientRepository {
   @override
   Future<Result<List<TruckTypeOption>>> truckTypes() async => const Success([
         TruckTypeOption(id: 't1', code: 'truck_5t', nameAr: 'نقل ٥ طن'),
+      ]);
+  @override
+  Future<Result<List<IntlLane>>> intlLanes() async => const Success([
+        IntlLane(
+          id: 'l1',
+          laneAr: 'دبي',
+          amount: 10000,
+          currency: 'USD',
+          egpAmount: 540731,
+          rateSource: 'cbe_auto',
+          rateAgeHours: 3,
+          vehicle: IntlLaneVehicle(code: 'trailer', nameAr: 'تريلا', maxWeightKg: 25000, maxVolumeM3: 90),
+        ),
+        IntlLane(
+          id: 'l2',
+          laneAr: 'ليبيا طرابلس',
+          amount: 30000,
+          currency: 'LYD',
+          rateMissing: true,
+          vehicle: IntlLaneVehicle(code: 'trailer', nameAr: 'تريلا', maxWeightKg: 25000, maxVolumeM3: 90),
+        ),
       ]);
   @override
   Future<Result<ClientProfile>> profile() async =>
