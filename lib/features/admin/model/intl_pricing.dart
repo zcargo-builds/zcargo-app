@@ -23,6 +23,9 @@ class IntlTariff {
     this.rateAgeHours,
     this.rateStale = false,
     this.rateExpired = false,
+    this.rateSource,
+    this.rateManual = false,
+    this.vehicle,
     this.noteAr,
     this.isActive = true,
   });
@@ -55,6 +58,13 @@ class IntlTariff {
   final bool rateStale;
   final bool rateExpired;
 
+  /// مصدر سعر الصرف: cbe_auto من البنك المركزي، manual إدخال يدوي من الأدمن.
+  final String? rateSource;
+  final bool rateManual;
+
+  /// الشاحنة اللي السعر محسوب عليها (التريلا) وسعتها.
+  final IntlVehicle? vehicle;
+
   bool get hasSpread => frozenMin != null && dryMin != null;
 
   factory IntlTariff.fromJson(Map<String, dynamic> json) => IntlTariff(
@@ -78,6 +88,11 @@ class IntlTariff {
         rateAgeHours: asDouble(json, ['rate_age_hours', 'rateAgeHours']),
         rateStale: json['rate_stale'] == true,
         rateExpired: json['rate_expired'] == true,
+        rateSource: asString(json, ['rate_source', 'rateSource']),
+        rateManual: json['rate_manual'] == true,
+        vehicle: json['vehicle'] is Map<String, dynamic>
+            ? IntlVehicle.fromJson(json['vehicle'] as Map<String, dynamic>)
+            : null,
       );
 }
 
@@ -104,6 +119,9 @@ class CurrencyRate {
     this.convertToEgp = false,
     this.source,
     this.updatedAt,
+    this.setBy,
+    this.setByName,
+    this.isAutomatic = false,
   });
 
   final String code;
@@ -112,12 +130,42 @@ class CurrencyRate {
   final String? source;
   final String? updatedAt;
 
+  /// مين كتب السعر اليدوي ووقته، وهل العملة دي البنك المركزي بينشرها (تلقائي).
+  final String? setBy;
+  final String? setByName;
+  final bool isAutomatic;
+
   factory CurrencyRate.fromJson(Map<String, dynamic> json) => CurrencyRate(
         code: asString(json, ['code']) ?? '—',
         egpPerUnit: asDouble(json, ['egp_per_unit', 'egpPerUnit']) ?? 0,
         convertToEgp: json['convert_to_egp'] == true,
         source: asString(json, ['source']),
         updatedAt: asString(json, ['updated_at', 'updatedAt']),
+        setBy: asString(json, ['set_by', 'setBy']),
+        setByName: asString(json, ['set_by_name', 'setByName']),
+        isAutomatic: json['is_automatic'] == true,
+      );
+}
+
+/// شاحنة سطر النقل الدولي: كل الأسعار للتريلا.
+class IntlVehicle {
+  const IntlVehicle({
+    required this.code,
+    required this.nameAr,
+    this.maxWeightKg = 0,
+    this.maxVolumeM3 = 0,
+  });
+
+  final String code;
+  final String nameAr;
+  final double maxWeightKg;
+  final double maxVolumeM3;
+
+  factory IntlVehicle.fromJson(Map<String, dynamic> json) => IntlVehicle(
+        code: asString(json, ['code']) ?? '',
+        nameAr: asString(json, ['name_ar', 'nameAr']) ?? '',
+        maxWeightKg: asDouble(json, ['max_weight_kg', 'maxWeightKg']) ?? 0,
+        maxVolumeM3: asDouble(json, ['max_volume_m3', 'maxVolumeM3']) ?? 0,
       );
 }
 

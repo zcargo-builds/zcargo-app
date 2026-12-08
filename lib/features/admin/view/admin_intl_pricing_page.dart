@@ -39,6 +39,11 @@ class _AdminIntlPricingPageState extends State<AdminIntlPricingPage> {
   };
   final _usdRate = TextEditingController();
 
+  /// حقول الأسعار اليدوية للعملات اللي البنك المركزي مش بينشرها (زي الدينار الليبي).
+  final Map<String, TextEditingController> _manualRates = {
+    for (final code in ['LYD']) code: TextEditingController(),
+  };
+
   @override
   void initState() {
     super.initState();
@@ -59,6 +64,9 @@ class _AdminIntlPricingPageState extends State<AdminIntlPricingPage> {
   @override
   void dispose() {
     for (final c in _noteFields.values) {
+      c.dispose();
+    }
+    for (final c in _manualRates.values) {
       c.dispose();
     }
     _usdRate.dispose();
@@ -98,12 +106,38 @@ class _AdminIntlPricingPageState extends State<AdminIntlPricingPage> {
       _error = null;
       _notice = null;
     });
-    final r = await _repo!.setCurrencyRate('USD', value, convertToEgp: true, source: 'cbe');
+    // الدولار بينشره البنك المركزي، فالكتابة اليدوية دي تجاوز صريح (override).
+    final r = await _repo!.setCurrencyRate('USD', value, convertToEgp: true, source: 'manual', override: true);
     if (!mounted) return;
     setState(() {
       _busy = false;
       _error = r.errorOrNull?.message;
       _notice = r.isSuccess ? 'اتحفظ سعر الدولار. التسعيرات الجديدة هتستخدمه.' : null;
+    });
+    if (r.isSuccess) await _load();
+  }
+
+  /// حفظ سعر يدوي لعملة البنك المركزي مش بينشرها.
+  Future<void> _saveManualRate(String code) async {
+    final field = _manualRates[code];
+    final value = double.tryParse((field?.text ?? '').trim().replaceAll(',', ''));
+    if (value == null || value <= 0) {
+      setState(() => _error = 'اكتب سعر صرف صحيح لعملة $code.');
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+      _notice = null;
+    });
+    final r = await _repo!.setCurrencyRate(code, value, convertToEgp: true, source: 'manual');
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _error = r.errorOrNull?.message;
+      _notice = r.isSuccess
+          ? 'اتحفظ سعر $code يدوي. السعر ده مش رسمي من البنك المركزي، وبيخضع لنفس حارس الـ٢٤/٤٨ ساعة.'
+          : null;
     });
     if (r.isSuccess) await _load();
   }
@@ -212,6 +246,7 @@ class _AdminIntlPricingPageState extends State<AdminIntlPricingPage> {
                           )
                         else
                           for (final rate in _rates) _rateRow(rate),
+                        for (final code in _manualRateCodes) _manualRateRow(code),
                         const SizedBox(height: Tokens.s3),
                         Align(
                           alignment: AlignmentDirectional.centerStart,
@@ -273,6 +308,16 @@ class _AdminIntlPricingPageState extends State<AdminIntlPricingPage> {
                   ),
                   const SizedBox(height: Tokens.s4),
                   _sectionTitle('أسعار الوجهات'),
+                  if (_vehicle != null)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: Tokens.s2),
+                      child: Text(
+                        'الأسعار دي لشاحنة ${_vehicle!.nameAr} — '
+                        '${AdminFormat.thousands(_vehicle!.maxWeightKg.round())} كجم / '
+                        '${AdminFormat.thousands(_vehicle!.maxVolumeM3.round())} م³ للسطر الواحد.',
+                        style: Tokens.caption.copyWith(color: Tokens.inkSoft, fontWeight: FontWeight.w700),
+                      ),
+                    ),
                   if (_tariffs.isEmpty)
                     const EmptyState(
                       icon: Icons.public_outlined,
@@ -357,8 +402,70 @@ class _AdminIntlPricingPageState extends State<AdminIntlPricingPage> {
             ),
           ),
           Text(
-            '${rate.source ?? ''} • ${AdminFormat.time(at)}',
+            '${rate.isAutomatic ? 'تلقائي من البنك' : 'يدوي'}${rate.setByName == null ? '' : ' • ${rate.setByName}'}'
+            ' • ${AdminFormat.time(at)}',
+            style: Tokens.caption.copyWith(
+              color: rate.isAutomatic ? Tokens.inkFaint : Tokens.warning,
+              fontWeight: rate.isAutomatic ? FontWeight.w400 : FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// أول شاحنة مسجّلة على سطور الجدول (التريلا).
+  IntlVehicle? get _vehicle {
+    for (final tariff in _tariffs) {
+      if (tariff.vehicle != null) return tariff.vehicle;
+    }
+    return null;
+  }
+
+  /// العملات اللي البنك المركزي مش بينشرها: سعرها إدخال يدوي من هنا.
+  List<String> get _manualRateCodes {
+    final codes = <String>{};
+    for (final tariff in _tariffs) {
+      final rate = _rates.where((r) => r.code == tariff.currency);
+      final automatic = rate.isNotEmpty && rate.first.isAutomatic;
+      if (!automatic) codes.add(tariff.currency);
+    }
+    for (final code in _manualRates.keys) {
+      codes.add(code);
+    }
+    return codes.toList()..sort();
+  }
+
+  Widget _manualRateRow(String code) {
+    final existing = _rates.where((r) => r.code == code);
+    final rate = existing.isEmpty ? null : existing.first;
+    final controller = _manualRates.putIfAbsent(code, () => TextEditingController());
+    if (controller.text.isEmpty && rate != null) {
+      controller.text = AdminFormat.plain(rate.egpPerUnit);
+    }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Tokens.s2),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'البنك المركزي مش بينشر سعر $code، فالسعر ده إدخال يدوي منك (مش رسمي).',
             style: Tokens.caption.copyWith(color: Tokens.inkFaint),
+          ),
+          const SizedBox(height: Tokens.s1),
+          Row(
+            children: [
+              Expanded(child: _field(controller, 'جنيه لكل $code')),
+              const SizedBox(width: Tokens.s2),
+              SizedBox(
+                height: 52,
+                width: 92,
+                child: OutlinedButton(
+                  onPressed: _busy ? null : () => _saveManualRate(code),
+                  child: const Text('حفظ'),
+                ),
+              ),
+            ],
           ),
         ],
       ),

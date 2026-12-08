@@ -16,6 +16,9 @@ import 'package:zcargo_app/features/admin/model/support_ticket.dart';
 import 'package:zcargo_app/features/admin/model/fleet.dart';
 import 'package:zcargo_app/features/admin/model/intl_pricing.dart';
 
+const IntlVehicle _trailer =
+    IntlVehicle(code: 'trailer', nameAr: 'تريلا', maxWeightKg: 25000, maxVolumeM3: 90);
+
 /// بيانات اختبار فقط — ليست في مسار التطبيق ولا تُحمَّل معه.
 /// الشاشات في الإنتاج تقرأ من الـAPI وحده، وفراغ القاعدة يظهر كحالة فارغة مصمَّمة.
 /// وجود هذا الملف تحت `test/` مقصود: لا بيانات وهمية داخل `lib/`.
@@ -25,18 +28,18 @@ class AdminDemoData {
   /// قائمة النقل الدولي كما تظهر للأدمن: السعر الأساسي بعملة السطر،
   /// ونطاق المجمد والجاف بفارق ٣–٥ ورقات (الورقة ١٠٠ من العملة).
   static List<IntlTariff> intlTariffs() => const <IntlTariff>[
-        IntlTariff(id: 'l1', laneAr: 'جده / المدينة', amount: 22000, currency: 'SAR', noteValue: 100, frozenMin: 22300, frozenMax: 22500, dryMin: 21500, dryMax: 21700, egpAmount: 317009, convertsToEgp: true),
-        IntlTariff(id: 'l2', laneAr: 'بريده / الرياض', amount: 23000, currency: 'SAR', noteValue: 100, frozenMin: 23300, frozenMax: 23500, dryMin: 22500, dryMax: 22700, egpAmount: 331418.5, convertsToEgp: true),
-        IntlTariff(id: 'l3', laneAr: 'الدمام / خميس', amount: 23500, currency: 'SAR', noteValue: 100, frozenMin: 23800, frozenMax: 24000, dryMin: 23000, dryMax: 23200, egpAmount: 338623.25, convertsToEgp: true),
-        IntlTariff(id: 'l4', laneAr: 'المملكة الاردنية', amount: 4500, currency: 'USD', noteValue: 100, frozenMin: 4800, frozenMax: 5000, dryMin: 4000, dryMax: 4200, egpAmount: 243328.95, convertsToEgp: true),
-        IntlTariff(id: 'l5', laneAr: 'بين الحدين', amount: 7000, currency: 'USD', noteValue: 100, frozenMin: 7300, frozenMax: 7500, dryMin: 6500, dryMax: 6700, egpAmount: 378511.7, convertsToEgp: true),
-        IntlTariff(id: 'l6', laneAr: 'سوريا نصيب', amount: 7000, currency: 'USD', noteValue: 100, frozenMin: 7300, frozenMax: 7500, dryMin: 6500, dryMax: 6700, egpAmount: 378511.7, convertsToEgp: true),
-        IntlTariff(id: 'l7', laneAr: 'الكويت', amount: 7500, currency: 'USD', noteValue: 100, frozenMin: 7800, frozenMax: 8000, dryMin: 7000, dryMax: 7200, egpAmount: 405548.25, convertsToEgp: true),
-        IntlTariff(id: 'l8', laneAr: 'البحرين', amount: 8500, currency: 'USD', noteValue: 100, frozenMin: 8800, frozenMax: 9000, dryMin: 8000, dryMax: 8200, egpAmount: 459621.35, convertsToEgp: true),
-        IntlTariff(id: 'l9', laneAr: 'قطر', amount: 8500, currency: 'USD', noteValue: 100, frozenMin: 8800, frozenMax: 9000, dryMin: 8000, dryMax: 8200, egpAmount: 459621.35, convertsToEgp: true),
-        IntlTariff(id: 'l10', laneAr: 'دبي', amount: 10000, currency: 'USD', noteValue: 100, frozenMin: 10300, frozenMax: 10500, dryMin: 9500, dryMax: 9700, egpAmount: 540731, convertsToEgp: true),
-        IntlTariff(id: 'l11', laneAr: 'مسقط', amount: 10000, currency: 'USD', noteValue: 100, frozenMin: 10300, frozenMax: 10500, dryMin: 9500, dryMax: 9700, egpAmount: 540731, convertsToEgp: true),
-        IntlTariff(id: 'l12', laneAr: 'ليبيا طرابلس', amount: 30000, currency: 'LYD', noteValue: 100, frozenMin: 30300, frozenMax: 30500, dryMin: 29500, dryMax: 29700, convertsToEgp: true, rateMissing: true),
+        IntlTariff(id: 'l1', laneAr: 'جده / المدينة', amount: 22000, currency: 'SAR', noteValue: 100, frozenMin: 22300, frozenMax: 22500, dryMin: 21500, dryMax: 21700, egpAmount: 317009, convertsToEgp: true, vehicle: _trailer),
+        IntlTariff(id: 'l2', laneAr: 'بريده / الرياض', amount: 23000, currency: 'SAR', noteValue: 100, frozenMin: 23300, frozenMax: 23500, dryMin: 22500, dryMax: 22700, egpAmount: 331418.5, convertsToEgp: true, vehicle: _trailer),
+        IntlTariff(id: 'l3', laneAr: 'الدمام / خميس', amount: 23500, currency: 'SAR', noteValue: 100, frozenMin: 23800, frozenMax: 24000, dryMin: 23000, dryMax: 23200, egpAmount: 338623.25, convertsToEgp: true, vehicle: _trailer),
+        IntlTariff(id: 'l4', laneAr: 'المملكة الاردنية', amount: 4500, currency: 'USD', noteValue: 100, frozenMin: 4800, frozenMax: 5000, dryMin: 4000, dryMax: 4200, egpAmount: 243328.95, convertsToEgp: true, vehicle: _trailer),
+        IntlTariff(id: 'l5', laneAr: 'بين الحدين', amount: 7000, currency: 'USD', noteValue: 100, frozenMin: 7300, frozenMax: 7500, dryMin: 6500, dryMax: 6700, egpAmount: 378511.7, convertsToEgp: true, vehicle: _trailer),
+        IntlTariff(id: 'l6', laneAr: 'سوريا نصيب', amount: 7000, currency: 'USD', noteValue: 100, frozenMin: 7300, frozenMax: 7500, dryMin: 6500, dryMax: 6700, egpAmount: 378511.7, convertsToEgp: true, vehicle: _trailer),
+        IntlTariff(id: 'l7', laneAr: 'الكويت', amount: 7500, currency: 'USD', noteValue: 100, frozenMin: 7800, frozenMax: 8000, dryMin: 7000, dryMax: 7200, egpAmount: 405548.25, convertsToEgp: true, vehicle: _trailer),
+        IntlTariff(id: 'l8', laneAr: 'البحرين', amount: 8500, currency: 'USD', noteValue: 100, frozenMin: 8800, frozenMax: 9000, dryMin: 8000, dryMax: 8200, egpAmount: 459621.35, convertsToEgp: true, vehicle: _trailer),
+        IntlTariff(id: 'l9', laneAr: 'قطر', amount: 8500, currency: 'USD', noteValue: 100, frozenMin: 8800, frozenMax: 9000, dryMin: 8000, dryMax: 8200, egpAmount: 459621.35, convertsToEgp: true, vehicle: _trailer),
+        IntlTariff(id: 'l10', laneAr: 'دبي', amount: 10000, currency: 'USD', noteValue: 100, frozenMin: 10300, frozenMax: 10500, dryMin: 9500, dryMax: 9700, egpAmount: 540731, convertsToEgp: true, vehicle: _trailer),
+        IntlTariff(id: 'l11', laneAr: 'مسقط', amount: 10000, currency: 'USD', noteValue: 100, frozenMin: 10300, frozenMax: 10500, dryMin: 9500, dryMax: 9700, egpAmount: 540731, convertsToEgp: true, vehicle: _trailer),
+        IntlTariff(id: 'l12', laneAr: 'ليبيا طرابلس', amount: 30000, currency: 'LYD', noteValue: 100, frozenMin: 30300, frozenMax: 30500, dryMin: 29500, dryMax: 29700, convertsToEgp: true, rateMissing: true, vehicle: _trailer),
       ];
 
   static final DateTime _today = DateTime(2026, 12, 3, 20, 0);
@@ -361,8 +364,8 @@ class DemoAdminRepository implements AdminRepository {
   Future<Result<List<CurrencyRate>>> currencyRates() async {
     await _wait();
     return Success(<CurrencyRate>[
-      const CurrencyRate(code: 'USD', egpPerUnit: 54.0731, convertToEgp: true, source: 'cbe_auto', updatedAt: '2026-12-07T08:00:00.000Z'),
-      const CurrencyRate(code: 'SAR', egpPerUnit: 14.4095, convertToEgp: true, source: 'cbe_auto', updatedAt: '2026-12-07T08:00:00.000Z'),
+      const CurrencyRate(code: 'USD', egpPerUnit: 54.0731, convertToEgp: true, source: 'cbe_auto', updatedAt: '2026-12-07T08:00:00.000Z', isAutomatic: true),
+      const CurrencyRate(code: 'SAR', egpPerUnit: 14.4095, convertToEgp: true, source: 'cbe_auto', updatedAt: '2026-12-07T08:00:00.000Z', isAutomatic: true),
     ]);
   }
 
@@ -372,6 +375,7 @@ class DemoAdminRepository implements AdminRepository {
     double egpPerUnit, {
     bool? convertToEgp,
     String? source,
+    bool override = false,
   }) async {
     await _wait();
     return const Success<void>(null);

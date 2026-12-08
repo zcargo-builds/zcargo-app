@@ -47,6 +47,7 @@ abstract class AdminRepository {
     double egpPerUnit, {
     bool? convertToEgp,
     String? source,
+    bool override = false,
   });
 
   /// جلب أسعار البنك المركزي دلوقتي بدل ما نستنى الجلب اليومي.
@@ -363,6 +364,7 @@ class ApiAdminRepository implements AdminRepository {
     double egpPerUnit, {
     bool? convertToEgp,
     String? source,
+    bool override = false,
   }) async {
     final result = await _api.putJson(
       AdminEndpoints.currencyRate(code),
@@ -370,6 +372,7 @@ class ApiAdminRepository implements AdminRepository {
         'egpPerUnit': egpPerUnit,
         if (convertToEgp != null) 'convertToEgp': convertToEgp,
         if (source != null) 'source': source,
+        if (override) 'override': true,
       },
     );
     return result.fold(
