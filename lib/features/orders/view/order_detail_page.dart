@@ -152,7 +152,7 @@ class _OrderDetailView extends StatelessWidget {
                             icon: Icons.event_outlined,
                           ),
                           ZcStat(
-                            value: order.tripId == null ? '—' : '١',
+                            value: order.tripId == null ? 'لسه' : '١',
                             label: 'رحلة مرتبطة',
                             icon: Icons.route_outlined,
                           ),
@@ -217,7 +217,7 @@ class _OrderDetailView extends StatelessWidget {
                               InfoRow(
                                 icon: Icons.confirmation_number_outlined,
                                 label: l10n.reference,
-                                value: (order.clientReference ?? '').isEmpty ? '—' : order.clientReference!,
+                                value: (order.clientReference ?? '').isEmpty ? 'بدون مرجع' : order.clientReference!,
                               ),
                               const Divider(height: 20),
                               InfoRow(

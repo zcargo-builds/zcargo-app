@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../format/money.dart';
 import '../theme/tokens.dart';
 
 /// مبلغ مالي بأرقام LTR داخل واجهة RTL، مع رمز العملة.
@@ -22,7 +23,7 @@ class MoneyText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sign = showSign && amount > 0 ? '+' : '';
-    final text = '$sign${amount.toStringAsFixed(2)} $currency';
+    final text = '$sign${moneyLabel(amount, currency: currency)}';
     return Text(
       text,
       textDirection: TextDirection.ltr,

@@ -632,6 +632,11 @@ class OrderCard extends StatelessWidget {
                             amount: order.priceTotal!,
                             style: Tokens.h3,
                             color: Tokens.brandDeep,
+                          )
+                        else
+                          Text(
+                            AppLocalizations.of(context).priceOnQuote,
+                            style: Tokens.caption.copyWith(color: Tokens.inkSoft),
                           ),
                       ],
                     ),
