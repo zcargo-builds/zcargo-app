@@ -13,6 +13,8 @@ const fakeTrucks = [
 
 class FakeClientRepo implements ClientRepository {
   final saved = <Map<String, dynamic>>[];
+  final updates = <Map<String, dynamic>>[];
+  final deleted = <String>[];
   var list = <SavedAddress>[
     const SavedAddress(id: 'a1', label: 'البيت', address: 'الإسكندرية - سموحة - شارع 14', lat: 31.2, lng: 29.9, isDefault: true),
     const SavedAddress(id: 'a2', label: 'المخزن', address: 'القاهرة - مدينة نصر - شارع 9', lat: 30.06, lng: 31.32),
@@ -25,6 +27,44 @@ class FakeClientRepo implements ClientRepository {
   Future<Result<SavedAddress>> addAddress({required String label, required String address, double? lat, double? lng, String? contactName, String? contactPhone, bool isDefault = false}) async {
     saved.add({'label': label, 'address': address, 'lat': lat, 'lng': lng, 'phone': contactPhone});
     return Success(SavedAddress(id: 'new', label: label, address: address, lat: lat, lng: lng, contactPhone: contactPhone));
+  }
+
+  @override
+  Future<Result<SavedAddress>> updateAddress({required String id, String? label, String? address, double? lat, double? lng, String? contactPhone, bool? isDefault}) async {
+    updates.add({
+      'id': id,
+      if (label != null) 'label': label,
+      if (address != null) 'address': address,
+      if (contactPhone != null) 'phone': contactPhone,
+      if (isDefault != null) 'isDefault': isDefault,
+    });
+    final old = list.firstWhere((a) => a.id == id);
+    final updated = SavedAddress(
+      id: id,
+      label: label ?? old.label,
+      address: address ?? old.address,
+      lat: lat ?? old.lat,
+      lng: lng ?? old.lng,
+      contactPhone: contactPhone ?? old.contactPhone,
+      isDefault: isDefault ?? old.isDefault,
+    );
+    list = [
+      for (final a in list)
+        if (a.id == id)
+          updated
+        else if (isDefault == true)
+          SavedAddress(id: a.id, label: a.label, address: a.address, lat: a.lat, lng: a.lng, contactPhone: a.contactPhone)
+        else
+          a,
+    ];
+    return Success(updated);
+  }
+
+  @override
+  Future<Result<void>> deleteAddress(String id) async {
+    deleted.add(id);
+    list = [for (final a in list) if (a.id != id) a];
+    return const Success(null);
   }
 
   @override

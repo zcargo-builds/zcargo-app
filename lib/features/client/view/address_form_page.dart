@@ -14,7 +14,18 @@ import 'location_picker_page.dart';
 /// ثم التفاصيل (شارع/عمارة)، وموبايل إضافي اختياري، ودبوس على الخريطة.
 /// بيرجع [SavedAddress] المحفوظ على الخادم.
 class AddressFormPage extends StatefulWidget {
-  const AddressFormPage({super.key, this.firstAddress = false, this.showTiles = true, this.initialPin, this.initialPicked, this.locator});
+  const AddressFormPage({
+    super.key,
+    this.firstAddress = false,
+    this.showTiles = true,
+    this.initialPin,
+    this.initialPicked,
+    this.locator,
+    this.initial,
+  });
+
+  /// عنوان موجود بيتعدّل: بيملا الفورم بقيمه ويحفظ بـPATCH بدل ما يعمل عنوان جديد.
+  final SavedAddress? initial;
 
   /// أول عنوان للعميل: يتحدد كافتراضي.
   final bool firstAddress;
@@ -33,14 +44,34 @@ class AddressFormPage extends StatefulWidget {
 
 class _AddressFormPageState extends State<AddressFormPage> {
   final _formKey = GlobalKey<FormState>();
-  final _label = TextEditingController();
-  final _details = TextEditingController();
-  final _phone = TextEditingController();
-  late EgyptGovernorate? _gov = widget.initialPicked?.governorate == null ? null : governorateByName(widget.initialPicked!.governorate!);
-  late EgyptArea? _area = widget.initialPicked?.area;
+  late final _label = TextEditingController(text: widget.initial?.label ?? '');
+  late final _details = TextEditingController(text: _parsed.details);
+  late final _phone = TextEditingController(text: widget.initial?.contactPhone ?? '');
+  late final ({EgyptGovernorate? gov, EgyptArea? area, String details}) _parsed = _parseInitial();
+  late EgyptGovernorate? _gov = widget.initialPicked?.governorate == null
+      ? _parsed.gov
+      : governorateByName(widget.initialPicked!.governorate!);
+  late EgyptArea? _area = widget.initialPicked?.area ?? _parsed.area;
   late LatLng? _pin = widget.initialPicked?.point ?? widget.initialPin;
   bool _busy = false;
   String? _error;
+
+  /// العنوان المحفوظ متخزّن كنص «المحافظة - المنطقة - التفاصيل».
+  /// بنفكّه تاني لو الأسماء معروفة عندنا؛ لو مش معروفة بنسيب المحافظة
+  /// والمنطقة للعميل يختارهم من جديد.
+  ({EgyptGovernorate? gov, EgyptArea? area, String details}) _parseInitial() {
+    final text = widget.initial?.address ?? '';
+    final parts = text.split(' - ');
+    if (parts.length < 3) return (gov: null, area: null, details: text);
+    final details = parts.skip(2).join(' - ').trim();
+    final gov = governorateByName(parts[0].trim());
+    if (gov == null) return (gov: null, area: null, details: details);
+    EgyptArea? area;
+    for (final a in gov.areas) {
+      if (a.name == parts[1].trim()) area = a;
+    }
+    return (gov: gov, area: area, details: details);
+  }
 
   @override
   void dispose() {
@@ -77,14 +108,27 @@ class _AddressFormPageState extends State<AddressFormPage> {
     // الدبوس أدق؛ لو مفيش نستخدم مركز المنطقة عشان المسافة تتحسب.
     final lat = _pin?.latitude ?? area.lat;
     final lng = _pin?.longitude ?? area.lng;
-    final r = await locator<ClientRepository>().addAddress(
-      label: _label.text.trim(),
-      address: '${gov.name} - ${area.name} - ${_details.text.trim()}',
-      lat: lat,
-      lng: lng,
-      contactPhone: _phone.text.trim().isEmpty ? null : _phone.text.trim(),
-      isDefault: widget.firstAddress,
-    );
+    final repo = locator<ClientRepository>();
+    final address = '${gov.name} - ${area.name} - ${_details.text.trim()}';
+    final phone = _phone.text.trim();
+    final r = widget.initial == null
+        ? await repo.addAddress(
+            label: _label.text.trim(),
+            address: address,
+            lat: lat,
+            lng: lng,
+            contactPhone: phone.isEmpty ? null : phone,
+            isDefault: widget.firstAddress,
+          )
+        : await repo.updateAddress(
+            id: widget.initial!.id,
+            label: _label.text.trim(),
+            address: address,
+            lat: lat,
+            lng: lng,
+            // فاضي يعني العميل مسح الرقم: بنبعته فاضي عشان يتمسح مش يتساب.
+            contactPhone: phone,
+          );
     if (!mounted) return;
     final saved = r.valueOrNull;
     if (saved == null) {
@@ -103,7 +147,11 @@ class _AddressFormPageState extends State<AddressFormPage> {
       backgroundColor: Tokens.surfaceMuted,
       body: Column(
         children: [
-          const BrandHeader(title: 'عنوان جديد', showBack: true, height: 96),
+          BrandHeader(
+            title: widget.initial == null ? 'عنوان جديد' : 'تعديل العنوان',
+            showBack: true,
+            height: 96,
+          ),
           Expanded(
             child: Form(
               key: _formKey,
@@ -195,7 +243,7 @@ class _AddressFormPageState extends State<AddressFormPage> {
                 onPressed: _busy ? null : _save,
                 child: _busy
                     ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                    : const Text('حفظ العنوان'),
+                    : Text(widget.initial == null ? 'حفظ العنوان' : 'حفظ التعديل'),
               ),
             ),
           ),

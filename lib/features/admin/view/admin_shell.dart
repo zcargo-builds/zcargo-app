@@ -45,7 +45,10 @@ class AdminSurface extends StatelessWidget {
 /// سطح الأدمن: أربعة تبويبات للعمل اليومي، وتبويب "المزيد" للعمليات
 /// والإعدادات. أي شاشة لا تُفتح كل يوم لا تاخد تبويبًا في الشريط السفلي.
 class AdminShell extends StatefulWidget {
-  const AdminShell({super.key});
+  const AdminShell({super.key, this.today});
+
+  /// تاريخ رأس اللوحة؛ بيتثبت في الاختبارات عشان الصورة المرجعية ماتتغيرش كل يوم.
+  final DateTime? today;
 
   @override
   State<AdminShell> createState() => _AdminShellState();
@@ -76,6 +79,7 @@ class _AdminShellState extends State<AdminShell> {
         index: _index,
         children: [
           AdminDashboardPage(
+            today: widget.today,
             onOpenOrders: () => _go(1),
             onOpenFleet: () => _go(2),
             onOpenCustomers: () => _go(3),

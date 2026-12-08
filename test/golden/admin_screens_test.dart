@@ -76,7 +76,9 @@ void main() {
 
   testWidgets('admin shell navigation', (tester) async {
     _sizePhone(tester);
-    await tester.pumpWidget(_app(const AdminShell()));
+    // تاريخ ثابت: اللوحة بتكتب تاريخ النهارده، ولو سبناه على الساعة الجولدن
+    // بيفشل كل يوم جديد من غير أي كود اتغير.
+    await tester.pumpWidget(_app(AdminShell(today: DateTime(2026, 12, 9))));
     await tester.pumpAndSettle();
     await expectLater(
       find.byType(MaterialApp),

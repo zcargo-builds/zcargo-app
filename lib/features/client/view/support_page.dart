@@ -25,7 +25,12 @@ class _SupportPageState extends State<SupportPage> {
     return v;
   }
 
-  void _reload() => setState(() => _future = _load());
+  void _reload() {
+    final next = _load();
+    setState(() {
+      _future = next;
+    });
+  }
 
   Future<void> _newTicket() async {
     final ok = await showModalBottomSheet<bool>(

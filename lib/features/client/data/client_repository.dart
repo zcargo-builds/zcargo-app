@@ -43,6 +43,30 @@ class ClientRepository {
     );
   }
 
+  /// تعديل عنوان محفوظ: بيتبعت الحقول اللي اتغيرت بس، والباقي بيفضل زي ما هو.
+  Future<Result<SavedAddress>> updateAddress({
+    required String id,
+    String? label,
+    String? address,
+    double? lat,
+    double? lng,
+    String? contactPhone,
+    bool? isDefault,
+  }) async {
+    final r = await _api.patchJson(Endpoints.address(id), body: {
+      if (label != null) 'label': label,
+      if (address != null) 'address': address,
+      if (lat != null) 'lat': lat,
+      if (lng != null) 'lng': lng,
+      if (contactPhone != null) 'contactPhone': contactPhone,
+      if (isDefault != null) 'isDefault': isDefault,
+    });
+    return r.fold(
+      (json) => Success(SavedAddress.fromJson(json)),
+      (e) => Err<SavedAddress>(e),
+    );
+  }
+
   Future<Result<void>> deleteAddress(String id) async {
     final r = await _api.deleteJson(Endpoints.address(id));
     return r.fold((_) => const Success(null), (e) => Err<void>(e));

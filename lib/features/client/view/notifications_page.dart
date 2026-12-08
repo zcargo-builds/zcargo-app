@@ -25,7 +25,12 @@ class _NotificationsPageState extends State<NotificationsPage> {
     return v;
   }
 
-  void _reload() => setState(() => _future = _load());
+  void _reload() {
+    final next = _load();
+    setState(() {
+      _future = next;
+    });
+  }
 
   Future<void> _markRead(AppNotification n) async {
     if (!n.unread) return;

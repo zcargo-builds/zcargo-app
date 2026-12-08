@@ -54,6 +54,14 @@ class _ClientTrackingTabState extends State<ClientTrackingTab> {
     return orders.where((o) => o.tripId != null && o.tripId!.isNotEmpty).toList(growable: false);
   }
 
+  /// إعادة تحميل آمنة: الحمولة بتتحسب برّه setState عشان مايتبعتش Future ليه.
+  void _reload() {
+    final next = _load();
+    setState(() {
+      _future = next;
+    });
+  }
+
   static const Map<String, String> _statusAr = <String, String>{
     'draft': 'مسودة',
     'quoted': 'تم التسعير',
@@ -78,7 +86,7 @@ class _ClientTrackingTabState extends State<ClientTrackingTab> {
             action: _GlassAction(
               icon: Icons.refresh_rounded,
               tooltip: 'تحديث',
-              onTap: () => setState(() => _future = _load()),
+              onTap: _reload,
             ),
           ),
           Expanded(
@@ -94,7 +102,7 @@ class _ClientTrackingTabState extends State<ClientTrackingTab> {
                     title: 'تعذّر التحميل',
                     subtitle: 'تأكد من الاتصال بالإنترنت ثم حاول مرة أخرى.',
                     actionLabel: 'إعادة المحاولة',
-                    onAction: () => setState(() => _future = _load()),
+                    onAction: _reload,
                   );
                 }
                 final orders = snap.data ?? const <Order>[];
