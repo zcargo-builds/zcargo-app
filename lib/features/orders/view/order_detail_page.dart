@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/di/locator.dart';
+import '../../../core/format/order_number.dart';
 import '../../../core/l10n/status_labels.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/brand_header.dart';
@@ -98,7 +99,7 @@ class _OrderDetailView extends StatelessWidget {
                                 ),
                                 const Spacer(),
                                 Text(
-                                  order.clientReference ?? order.id,
+                                  orderNumber(order.id, clientReference: order.clientReference),
                                   style: Tokens.caption.copyWith(color: Colors.white70),
                                   textDirection: TextDirection.ltr,
                                 ),
@@ -216,7 +217,7 @@ class _OrderDetailView extends StatelessWidget {
                               InfoRow(
                                 icon: Icons.confirmation_number_outlined,
                                 label: l10n.reference,
-                                value: order.clientReference ?? order.id,
+                                value: (order.clientReference ?? '').isEmpty ? '—' : order.clientReference!,
                               ),
                               const Divider(height: 20),
                               InfoRow(
@@ -286,7 +287,7 @@ class _BackButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(Tokens.rMd),
           border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
         ),
-        child: const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 20),
+        child: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 20),
       ),
     );
   }

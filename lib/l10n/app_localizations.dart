@@ -1055,7 +1055,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAboutSubtitle.
   ///
   /// In ar, this message translates to:
-  /// **'الإصدار 1.0.0'**
+  /// **'الإصدار 1.1.0'**
   String get settingsAboutSubtitle;
 
   /// No description provided for @settingsSignOut.

@@ -103,7 +103,7 @@ class BrandHeader extends StatelessWidget {
                 children: [
                   if (showBack) ...[
                     GlassIconAction(
-                      icon: Icons.arrow_forward_rounded,
+                      icon: Icons.arrow_back_rounded,
                       tooltip: 'رجوع',
                       onTap: () => Navigator.of(context).maybePop(),
                     ),

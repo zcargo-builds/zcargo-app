@@ -494,7 +494,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsAbout => 'About ZCargo';
 
   @override
-  String get settingsAboutSubtitle => 'Version 1.0.0';
+  String get settingsAboutSubtitle => 'Version 1.1.0';
 
   @override
   String get settingsSignOut => 'Sign out';

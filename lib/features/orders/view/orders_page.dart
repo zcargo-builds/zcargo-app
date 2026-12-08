@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/di/locator.dart';
+import '../../../core/format/order_number.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/icon_tile.dart';
 import '../../../core/widgets/money_text.dart';
@@ -58,6 +59,7 @@ class _OrdersViewState extends State<_OrdersView> {
       final matchesQuery = q.isEmpty ||
           (o.clientReference ?? '').toLowerCase().contains(q) ||
           o.id.toLowerCase().contains(q) ||
+          shortOrderNumber(o.id).toLowerCase().contains(q) ||
           (o.pickupAddress ?? '').toLowerCase().contains(q) ||
           (o.dropoffAddress ?? '').toLowerCase().contains(q);
       final matchesFilter = switch (_filter) {
@@ -577,7 +579,7 @@ class OrderCard extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            order.clientReference ?? order.id,
+                            orderNumber(order.id, clientReference: order.clientReference),
                             style: Tokens.h3,
                             textDirection: TextDirection.ltr,
                             textAlign: TextAlign.start,

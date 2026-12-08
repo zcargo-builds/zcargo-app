@@ -43,6 +43,10 @@ class ClientHomePage extends StatelessWidget {
           ),
           const DraftsStrip(),
           const Padding(
+            padding: EdgeInsets.fromLTRB(Tokens.s4, Tokens.s3, Tokens.s4, 0),
+            child: ClientWalletLinks(),
+          ),
+          const Padding(
             padding: EdgeInsets.fromLTRB(Tokens.s4, Tokens.s4, Tokens.s4, 0),
             child: _ServicesGrid(),
           ),

@@ -96,7 +96,7 @@ class _TrackingViewState extends State<_TrackingView> {
                 child: Row(
                   children: [
                     _GlassButton(
-                      icon: Icons.arrow_forward_rounded,
+                      icon: Icons.arrow_back_rounded,
                       onTap: () => Navigator.of(context).maybePop(),
                     ),
                     const Spacer(),

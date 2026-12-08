@@ -494,7 +494,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsAbout => 'عن زد كارجو';
 
   @override
-  String get settingsAboutSubtitle => 'الإصدار 1.0.0';
+  String get settingsAboutSubtitle => 'الإصدار 1.1.0';
 
   @override
   String get settingsSignOut => 'تسجيل الخروج';

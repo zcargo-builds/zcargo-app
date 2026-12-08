@@ -159,7 +159,7 @@
   "settingsLanguage": "Language",
   "settingsLanguageValue": "Arabic",
   "settingsAbout": "About ZCargo",
-  "settingsAboutSubtitle": "Version 1.0.0",
+  "settingsAboutSubtitle": "Version 1.1.0",
   "settingsSignOut": "Sign out",
   "clientHomeGreeting": "Welcome",
   "clientHomeGreetingName": "Welcome, {name}",
