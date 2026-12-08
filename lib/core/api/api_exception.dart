@@ -55,8 +55,12 @@ class ApiException implements Exception {
       return 'كلمة السر ضعيفة. استخدم ٨ أحرف على الأقل.';
     }
     if (isRateLimited) return 'محاولات كتير. استنى دقيقة وجرّب تاني.';
-    if (statusCode == null && (c.contains('network') || c.contains('timeout') || c.contains('connection') || c == 'unknown')) {
+    if (statusCode == null && (c.contains('network') || c.contains('timeout') || c.contains('connection') || c.contains('unknown'))) {
       return 'مفيش اتصال بالخادم. اتأكد من الإنترنت وجرّب تاني.';
+    }
+    // رسالة فاضية أو كود خام مش حاجة تتقرأ للعميل.
+    if (message.trim().isEmpty || message == code) {
+      return 'حصلت مشكلة. جرّب تاني بعد شوية.';
     }
     return message;
   }

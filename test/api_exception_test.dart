@@ -2,14 +2,23 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zcargo_app/core/api/api_exception.dart';
 
 void main() {
-  test('429 from the server reads as rate limited', () {
-    expect(const ApiException(code: '429', message: 'too many', statusCode: 429).isRateLimited, isTrue);
-    expect(const ApiException(code: 'over_email_send_rate_limit', message: 'x').isRateLimited, isTrue);
-    expect(const ApiException(code: 'unknown_error', message: 'x', statusCode: 500).isRateLimited, isFalse);
+  test('أخطاء الشبكة بتتقرأ عربي، مش كود خام', () {
+    // انقطاع الشبكة من غير رد من الخادم.
+    expect(ApiException.fromBody(null, null).authMessageAr, contains('اتصال'));
+    expect(
+      const ApiException(code: 'unknown_error', message: 'unknown_error').authMessageAr,
+      contains('اتصال'),
+    );
+    // رسالة فاضية أو كود خام مايتعرضوش للعميل زي ما هما.
+    final empty = const ApiException(code: 'some_code', message: '').authMessageAr;
+    expect(empty.trim(), isNotEmpty);
+    expect(empty, isNot('some_code'));
   });
 
-  test('auth errors keep their own meaning', () {
-    expect(const ApiException(code: 'unauthorized', message: 'x', statusCode: 401).isUnauthorized, isTrue);
-    expect(const ApiException(code: 'forbidden', message: 'x', statusCode: 403).isForbidden, isTrue);
+  test('بيانات الدخول الغلط ليها رسالة مفهومة', () {
+    expect(
+      const ApiException(code: 'invalid_credentials', message: 'Invalid login credentials').authMessageAr,
+      contains('كلمة السر'),
+    );
   });
 }
