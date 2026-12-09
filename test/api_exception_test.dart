@@ -21,4 +21,21 @@ void main() {
       contains('كلمة السر'),
     );
   });
+
+  test('أخطاء Supabase بصيغتها الحقيقية (error_code/msg) توصل رسالة مفهومة', () {
+    final taken = ApiException.fromBody(<String, dynamic>{
+      'code': 422,
+      'error_code': 'user_already_exists',
+      'msg': 'User already registered',
+    }, 422);
+    expect(taken.code, 'user_already_exists');
+    expect(taken.authMessageAr, contains('مسجّل'));
+
+    final bad = ApiException.fromBody(<String, dynamic>{
+      'code': 400,
+      'error_code': 'invalid_credentials',
+      'msg': 'Invalid login credentials',
+    }, 400);
+    expect(bad.authMessageAr, contains('كلمة السر'));
+  });
 }

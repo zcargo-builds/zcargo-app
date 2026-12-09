@@ -17,8 +17,12 @@ class ApiException implements Exception {
 
   factory ApiException.fromBody(Object? body, int? statusCode) {
     if (body is Map) {
-      final code = (body['error'] ?? body['code'] ?? 'unknown_error').toString();
-      final message = (body['message'] ?? code).toString();
+      // Supabase يرجع {code: 422, error_code: 'user_already_exists', msg: '...'}
+      // وليس {code: 'x', message: 'y'}؛ بدون هذا تصير كل أخطائه «حصلت مشكلة».
+      final code =
+          (body['error'] ?? body['error_code'] ?? body['code'] ?? 'unknown_error').toString();
+      final message =
+          (body['message'] ?? body['msg'] ?? body['error_description'] ?? code).toString();
       final details = body['details'];
       return ApiException(
         code: code,
