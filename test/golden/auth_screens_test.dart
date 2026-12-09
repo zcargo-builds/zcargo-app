@@ -130,6 +130,9 @@ void main() {
     await tester.enterText(find.byType(TextFormField).at(0), 'أ ب ج 1234');
     await tester.tap(find.text('التالي'));
     await tester.pumpAndSettle();
+    await shot(tester, 'a6_partner_docs');
+    await tester.tap(find.text('التالي'));
+    await tester.pumpAndSettle();
     await shot(tester, 'a6_partner_3');
   });
 

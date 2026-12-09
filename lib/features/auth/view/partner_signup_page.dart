@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/api/uploads_api.dart';
 import '../../../core/auth/session_cubit.dart';
 import '../../../core/di/locator.dart';
+import '../../../core/result/result.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/icon_tile.dart';
 import '../../../core/widgets/state_strip.dart';
 import 'auth_widgets.dart';
+import 'partner_docs_picker.dart';
 
 /// تسجيل شريك (سواق): الطلب يدخل طابور موافقة الأدمن، والحساب ما بيفتحش قبل الموافقة.
 class PartnerSignupPage extends StatelessWidget {
@@ -42,6 +45,9 @@ class _PartnerSignupViewState extends State<_PartnerSignupView> {
   bool _obscure = true;
   String? _message;
 
+  /// صور الوثائق اللي اتاختارت من الكاميرا أو المعرض، بترفع بعد إنشاء الطلب.
+  final Map<String, PickedDoc> _docs = <String, PickedDoc>{};
+
   @override
   void dispose() {
     _name.dispose();
@@ -55,6 +61,11 @@ class _PartnerSignupViewState extends State<_PartnerSignupView> {
 
   Future<void> _submit() async {
     if (_busy) return;
+    final missing = partnerDocFields.where((d) => d.required && !_docs.containsKey(d.code)).toList();
+    if (missing.isNotEmpty) {
+      setState(() => _message = 'ناقص صور: ${missing.map((d) => d.label).join('، ')}. صوّرها من خطوة الوثائق.');
+      return;
+    }
     setState(() {
       _busy = true;
       _message = null;
@@ -97,15 +108,46 @@ class _PartnerSignupViewState extends State<_PartnerSignupView> {
       ));
     }
     if (outcome == SignUpOutcome.pendingReview && mounted) {
+      // الحساب بقى موجود بجلسة، فبنرفع الصور على طلب الشراكة قبل مانقفل الشاشة.
+      setState(() => _busy = true);
+      final uploadError = await _uploadDocs();
+      if (!mounted) return;
+      setState(() => _busy = false);
+      if (uploadError != null) {
+        ScaffoldMessenger.of(context)
+          ..clearSnackBars()
+          ..showSnackBar(SnackBar(
+            content: Text('الطلب اتبعت، بس الصور مش اترفعت: $uploadError. تقدر تضيفها بعد الدخول من حالة الطلب.'),
+          ));
+      }
+      if (!mounted) return;
       Navigator.of(context).popUntil((r) => r.isFirst);
     }
+  }
+
+  /// رفع الوثائق واحدة واحدة. بترجع رسالة الخطأ لو حصل، وإلا null.
+  Future<String?> _uploadDocs() async {
+    final api = locator<UploadsApi>();
+    for (final doc in partnerDocFields) {
+      final picked = _docs[doc.code];
+      if (picked == null) continue;
+      final r = await api.upload(
+        kind: UploadKind.partnerDocument,
+        contentType: picked.mimeType,
+        bytes: picked.bytes,
+        fileName: picked.name,
+        docType: doc.code,
+      );
+      if (r is Err<String>) return r.error.authMessageAr;
+    }
+    return null;
   }
 
   @override
   Widget build(BuildContext context) {
     return AuthWizard(
       title: 'انضم كسواق',
-      subtitle: 'بنراجع بياناتك ورخصة القيادة وبنبلغك بالقرار. الحساب ما بيفتحش قبل موافقة فريق التشغيل.',
+      subtitle: 'بنراجع بياناتك ووثائقك وبنبلغك بالقرار. الحساب ما بيفتحش قبل موافقة فريق التشغيل.',
       submitLabel: 'إرسال الطلب',
       busy: _busy,
       onSubmit: _submit,
@@ -210,6 +252,30 @@ class _PartnerSignupViewState extends State<_PartnerSignupView> {
           ],
         ),
         WizardStep(
+          label: 'الوثائق',
+          icon: Icons.photo_camera_outlined,
+          title: 'صور الوثائق',
+          hint: 'صوّر الوثائق من الموبايل. الصور بتروح لفريق التشغيل مع الطلب.',
+          builder: (_) => [
+            StatefulBuilder(
+              builder: (context, setLocal) => PartnerDocsPicker(
+                picked: _docs,
+                enabled: !_busy,
+                onChanged: (code, doc) {
+                  setLocal(() {
+                    if (doc == null) {
+                      _docs.remove(code);
+                    } else {
+                      _docs[code] = doc;
+                    }
+                  });
+                  setState(() {});
+                },
+              ),
+            ),
+          ],
+        ),
+        WizardStep(
           label: 'الأمان',
           icon: Icons.lock_outline,
           title: 'كلمة السر',
@@ -247,6 +313,7 @@ class _PartnerSignupViewState extends State<_PartnerSignupView> {
                   _SummaryRow(label: 'الاسم', value: _name.text.trim()),
                   _SummaryRow(label: 'الشاحنة', value: _vehicle),
                   _SummaryRow(label: 'اللوحة', value: _plate.text.trim()),
+                  _SummaryRow(label: 'الوثائق', value: '${_docs.length} من ${partnerDocFields.length}'),
                 ],
               ),
             ),
