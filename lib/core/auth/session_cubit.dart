@@ -28,6 +28,11 @@ final class SessionSignedOut extends SessionState {
   List<Object?> get props => <Object?>[message];
 }
 
+/// لا شبكة عند بدء التشغيل والجلسة محفوظة: نبقى مسجّلين ولا نطرد المستخدم.
+final class SessionOffline extends SessionState {
+  const SessionOffline();
+}
+
 /// حساب سائق/شريك في انتظار قرار الأدمن.
 final class SessionPendingReview extends SessionState {
   const SessionPendingReview({this.email});
@@ -181,9 +186,16 @@ class SessionCubit extends Cubit<SessionState> {
   }
 
   Future<void> bootstrap() async {
-    final restored = await _auth.restore();
+    final AuthSession? restored;
+    try {
+      restored = await _auth.restore();
+    } on AuthOfflineException {
+      // الشبكة غائبة: الجلسة المحفوظة لم تُرفض، فلا نعرض شاشة الدخول.
+      if (!isClosed) emit(const SessionOffline());
+      return;
+    }
     if (restored == null) {
-      emit(const SessionSignedOut());
+      if (!isClosed) emit(const SessionSignedOut());
       return;
     }
     final permissions = await _permissions();

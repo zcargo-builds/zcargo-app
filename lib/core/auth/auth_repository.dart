@@ -27,6 +27,16 @@ class AuthSession {
   final DateTime? expiresAt;
 }
 
+/// نتيجة محاولة تجديد التوكين: نجحت، أو رفضها الخادم، أو تعذّر الوصول للشبكة.
+enum RefreshOutcome { ok, rejected, offline }
+
+/// الشبكة غائبة أثناء بدء التشغيل: الجلسة المحفوظة تبقى، ولا تُعامل كخروج.
+class AuthOfflineException implements Exception {
+  const AuthOfflineException();
+  @override
+  String toString() => 'AuthOfflineException';
+}
+
 /// الدخول عبر Supabase Auth (بريد/كلمة سر) باستخدام anon key العام فقط.
 /// لا تُستخدم مفاتيح الخدمة (service_role) في التطبيق إطلاقًا.
 class AuthRepository {
@@ -101,10 +111,15 @@ class AuthRepository {
   }
 
   /// تجديد الجلسة باستخدام refresh_token. ترجع true عند النجاح.
-  Future<bool> refreshSession() async {
-    if (!isConfigured) return false;
+  Future<bool> refreshSession() async =>
+      await refreshOutcome() == RefreshOutcome.ok;
+
+  /// يفرّق بين رفض الخادم (توكين منتهي/ملغى) وبين غياب الشبكة،
+  /// لأن الأول يعني خروجاً حقيقياً والثاني يعني «جرّب لما يرجع الاتصال».
+  Future<RefreshOutcome> refreshOutcome() async {
+    if (!isConfigured) return RefreshOutcome.rejected;
     final refresh = await _tokens.readRefreshToken();
-    if (refresh == null || refresh.isEmpty) return false;
+    if (refresh == null || refresh.isEmpty) return RefreshOutcome.rejected;
     try {
       final res = await _dio.post<dynamic>(
         '${Env.supabaseUrl}/auth/v1/token',
@@ -116,9 +131,29 @@ class AuthRepository {
         }),
       );
       final result = _sessionFrom(res.data);
-      return result.isSuccess;
-    } on DioException {
-      return false;
+      return result.isSuccess ? RefreshOutcome.ok : RefreshOutcome.rejected;
+    } on DioException catch (e) {
+      return _isNetworkFailure(e) ? RefreshOutcome.offline : RefreshOutcome.rejected;
+    }
+  }
+
+  bool _isNetworkFailure(DioException e) {
+    switch (e.type) {
+      case DioExceptionType.connectionError:
+      case DioExceptionType.connectionTimeout:
+      case DioExceptionType.sendTimeout:
+      case DioExceptionType.receiveTimeout:
+        return true;
+      case DioExceptionType.badResponse:
+      case DioExceptionType.badCertificate:
+      case DioExceptionType.cancel:
+      case DioExceptionType.transformTimeout:
+      case DioExceptionType.unknown:
+        final detail = '${e.error ?? ''} ${e.message ?? ''}';
+        return detail.contains('SocketException') ||
+            detail.contains('Failed host lookup') ||
+            detail.contains('Connection reset') ||
+            detail.contains('ClientException');
     }
   }
 
@@ -201,8 +236,9 @@ class AuthRepository {
     if (claims == null) return null;
     final expires = claims.expiresAt;
     if (expires != null && expires.isBefore(DateTime.now().toUtc())) {
-      final refreshed = await refreshSession();
-      if (!refreshed) return null;
+      final outcome = await refreshOutcome();
+      if (outcome == RefreshOutcome.offline) throw const AuthOfflineException();
+      if (outcome == RefreshOutcome.rejected) return null;
       return restore();
     }
     return AuthSession(

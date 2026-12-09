@@ -14,6 +14,7 @@ import 'package:zcargo_app/features/auth/view/forgot_password_page.dart';
 import 'package:zcargo_app/features/auth/view/login_page.dart';
 import 'package:zcargo_app/features/auth/view/partner_signup_page.dart';
 import 'package:zcargo_app/features/auth/view/signup_page.dart';
+import 'package:zcargo_app/features/splash/view/offline_start_page.dart';
 import 'package:zcargo_app/features/splash/view/splash_page.dart';
 import 'package:zcargo_app/l10n/app_localizations.dart';
 
@@ -134,6 +135,13 @@ void main() {
     await tester.tap(find.text('التالي'));
     await tester.pumpAndSettle();
     await shot(tester, 'a6_partner_3');
+  });
+
+  testWidgets('offline start', (tester) async {
+    _sizePhone(tester);
+    await tester.pumpWidget(_app(const OfflineStartPage()));
+    await tester.pumpAndSettle();
+    await shot(tester, 'a7_offline_start');
   });
 
   testWidgets('forgot password', (tester) async {

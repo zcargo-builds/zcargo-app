@@ -6,6 +6,7 @@ import '../../features/auth/view/no_company_page.dart';
 import '../../features/auth/view/pending_review_page.dart';
 import '../../features/auth/view/rejected_page.dart';
 import '../../features/home/view/home_shell.dart';
+import '../../features/splash/view/offline_start_page.dart';
 import '../../features/splash/view/splash_page.dart';
 import '../auth/session_cubit.dart';
 import 'navigation_policy.dart';
@@ -69,6 +70,7 @@ class _SessionGateState extends State<_SessionGate> {
         return switch (state) {
           SessionLoading() => const SplashPage(),
           SessionSignedOut() => const LoginPage(),
+          SessionOffline() => const OfflineStartPage(),
           SessionPendingReview(:final email) => PendingReviewPage(email: email),
           SessionRejected(:final email, :final reason) => RejectedPage(email: email, reason: reason),
           SessionActive(:final role, :final companyId, :final email) =>
