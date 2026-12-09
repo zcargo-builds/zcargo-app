@@ -127,6 +127,8 @@ class _TicketSheetState extends State<_TicketSheet> {
   final _body = TextEditingController();
   bool _busy = false;
 
+  bool get _valid => _subject.text.trim().length >= 3 && _body.text.trim().length >= 5;
+
   @override
   void dispose() {
     _subject.dispose();
@@ -135,7 +137,7 @@ class _TicketSheetState extends State<_TicketSheet> {
   }
 
   Future<void> _send() async {
-    if (_subject.text.trim().length < 3 || _body.text.trim().length < 5) return;
+    if (!_valid) return;
     setState(() => _busy = true);
     final r = await locator<ClientRepository>().createTicket(
       subject: _subject.text.trim(),
@@ -165,18 +167,30 @@ class _TicketSheetState extends State<_TicketSheet> {
         children: [
           Text('تذكرة دعم', style: Tokens.h2),
           const SizedBox(height: Tokens.s3),
-          TextField(controller: _subject, decoration: const InputDecoration(labelText: 'الموضوع')),
+          TextField(
+            controller: _subject,
+            onChanged: (_) => setState(() {}),
+            textInputAction: TextInputAction.next,
+            decoration: const InputDecoration(
+              labelText: 'الموضوع',
+              helperText: '3 أحرف على الأقل',
+            ),
+          ),
           const SizedBox(height: Tokens.s3),
           TextField(
             controller: _body,
             maxLines: 4,
-            decoration: const InputDecoration(labelText: 'التفاصيل'),
+            onChanged: (_) => setState(() {}),
+            decoration: const InputDecoration(
+              labelText: 'التفاصيل',
+              helperText: '5 أحرف على الأقل',
+            ),
           ),
           const SizedBox(height: Tokens.s4),
           SizedBox(
             width: double.infinity,
             child: FilledButton(
-              onPressed: _busy ? null : _send,
+              onPressed: _busy || !_valid ? null : _send,
               child: _busy
                   ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                   : const Text('إرسال'),
