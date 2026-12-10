@@ -288,15 +288,33 @@ void main() {
         find.byType(MaterialApp), matchesGoldenFile('goldens/24_overload_warning.png'));
   });
 
+  testWidgets('box dimension limit', (tester) async {
+    _sizePhone(tester);
+    await tester.pumpWidget(_app(const CreateOrderPage()));
+    await tester.pumpAndSettle();
+    final fields = find.byType(TextField);
+    await tester.enterText(fields.at(0), '160');
+    await tester.enterText(fields.at(1), '60');
+    await tester.enterText(fields.at(2), '60');
+    await tester.enterText(fields.at(3), '20');
+    await tester.pumpAndSettle();
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView).first, const Offset(0, -300));
+    await tester.pumpAndSettle();
+    await expectLater(
+        find.byType(MaterialApp), matchesGoldenFile('goldens/25_box_dimension_limit.png'));
+  });
+
   testWidgets('box editor', (tester) async {
     _sizePhone(tester);
     await tester.pumpWidget(_app(const CreateOrderPage()));
     await tester.pumpAndSettle();
     // الصفحة بتفتح على الكراتين افتراضيًا (زي أرامكس).
     final fields = find.byType(TextField);
-    await tester.enterText(fields.at(0), '99');
-    await tester.enterText(fields.at(1), '99');
-    await tester.enterText(fields.at(2), '99');
+    await tester.enterText(fields.at(0), '90');
+    await tester.enterText(fields.at(1), '90');
+    await tester.enterText(fields.at(2), '90');
     await tester.enterText(fields.at(3), '4');
     await tester.pumpAndSettle();
     // زرار «إضافة كرتونة أخرى» تحت شريط الإرسال الثابت، فبننزل له الأول.

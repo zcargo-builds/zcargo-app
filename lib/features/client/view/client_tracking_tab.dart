@@ -207,7 +207,7 @@ class _TrackingEmptyCard extends StatelessWidget {
           ),
           const SizedBox(height: Tokens.s4),
           const Text(
-            'لا توجد شحنة في الطريق حاليًا',
+            'لا توجد شحنة',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: Tokens.ink),
           ),

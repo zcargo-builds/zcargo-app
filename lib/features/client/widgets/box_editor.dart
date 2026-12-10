@@ -79,7 +79,8 @@ class _BoxEditorState extends State<BoxEditor> {
           ),
           const SizedBox(height: Tokens.s1),
           Text(
-            'الوزن الحجمي والمحتسب بيظهرا في تفصيل السعر بعد الحساب.',
+            'الوزن الحجمي والمحتسب بيظهرا في تفصيل السعر بعد الحساب. '
+            'الحد الأقصى للضلع ${kMaxBoxSideCm.toStringAsFixed(0)} سم، ومجموع الأبعاد ${kMaxBoxDimensionsSumCm.toStringAsFixed(0)} سم.',
             style: Tokens.caption.copyWith(color: Tokens.inkFaint),
           ),
         ],

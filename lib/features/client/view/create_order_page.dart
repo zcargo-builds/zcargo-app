@@ -178,6 +178,9 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
     return null;
   }
 
+  static String _fmtCm(double v) =>
+      v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
+
   /// كرتونة ناقصة (مقاس أو وزن صفر) مش طلب صالح: بنوقف قبل ما ننده الخادم.
   String? _boxesError() {
     if (_boxes.isEmpty) return 'ضيف كرتونة واحدة على الأقل.';
@@ -187,6 +190,18 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
         return 'كرتونة ${i + 1}: اكتب الطول والعرض والارتفاع.';
       }
       if (b.weightKg <= 0) return 'كرتونة ${i + 1}: اكتب الوزن.';
+      // نفس حدود أرامكس اللي الباك إند بيرفضها، بنقولها قبل الإرسال.
+      final sides = [b.lengthCm, b.widthCm, b.heightCm];
+      final longest = sides.reduce((a, c) => a > c ? a : c);
+      if (longest > kMaxBoxSideCm) {
+        return 'كرتونة ${i + 1}: أطول ضلع ${_fmtCm(longest)} سم، '
+            'والحد ${kMaxBoxSideCm.toStringAsFixed(0)} سم.';
+      }
+      final sum = sides.reduce((a, c) => a + c);
+      if (sum > kMaxBoxDimensionsSumCm) {
+        return 'كرتونة ${i + 1}: مجموع الأبعاد ${_fmtCm(sum)} سم، '
+            'والحد ${kMaxBoxDimensionsSumCm.toStringAsFixed(0)} سم.';
+      }
     }
     return null;
   }
@@ -266,7 +281,11 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
         return l10n.createErrDistance;
       case 'cargo_must_have_weight_and_volume':
       case 'cargo_must_have_weight':
-        return l10n.createErrCargo;
+        return 'اكتب وزن الشحنة.';
+      case 'box_side_exceeds_limit':
+        return 'أطول ضلع في الكرتونة ${kMaxBoxSideCm.toStringAsFixed(0)} سم بحد أقصى. عدّل المقاسات أو قسّم الشحنة.';
+      case 'box_dimensions_sum_exceeds_limit':
+        return 'مجموع أبعاد الكرتونة ${kMaxBoxDimensionsSumCm.toStringAsFixed(0)} سم بحد أقصى. عدّل المقاسات أو قسّم الشحنة.';
       case 'network_unavailable':
         return l10n.createErrNetwork;
       case 'weight_exceeds_truck_capacity':
@@ -336,15 +355,23 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
                           }),
                         ),
                         const SizedBox(height: Tokens.s3),
-                        if (_byBoxes)
+                        if (_byBoxes) ...[
                           BoxEditor(
                             boxes: _boxes,
                             onChanged: (b) {
                               setState(() => _boxes = b);
                               _syncTruck();
                             },
-                          )
-                        else
+                          ),
+                          // خطأ الكرتونة جنب الخانات نفسها، مش فوق الصفحة.
+                          if (_boxesError() != null) ...[
+                            const SizedBox(height: Tokens.s2),
+                            Text(
+                              _boxesError()!,
+                              style: Tokens.caption.copyWith(color: Tokens.danger),
+                            ),
+                          ],
+                        ] else
                           _cargoFields(),
                       ],
                     ),
