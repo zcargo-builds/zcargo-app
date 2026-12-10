@@ -168,6 +168,8 @@ class DemoData {
       pickupAddress: 'برج العرب، الإسكندرية',
       dropoffAddress: 'طنطا، الغربية',
       truckPlate: 'س ط د ٤٨٢١',
+      // موعد تحميل مجدول: السواق لازم يشوفه في كارت الرحلة وكارت الملاحة.
+      pickupWindowStart: DateTime(2026, 12, 11, 9, 0),
     ),
     DriverTrip(
       id: 'trip-9002',

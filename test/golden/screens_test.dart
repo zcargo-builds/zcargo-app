@@ -41,7 +41,9 @@ import 'package:zcargo_app/app.dart';
 import 'package:zcargo_app/features/auth/view/auth_widgets.dart';
 import 'package:zcargo_app/features/client/view/client_tracking_tab.dart';
 import 'package:zcargo_app/features/profile/view/edit_profile_page.dart';
+import 'package:zcargo_app/core/theme/tokens.dart';
 import 'package:zcargo_app/features/driver/view/driver_widgets.dart';
+import 'package:zcargo_app/features/driver/view/driver_trip_detail_page.dart' show fmtWindow;
 
 class _FakeClientRepo implements ClientRepository {
   @override
@@ -235,6 +237,29 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
     await tester.pump(const Duration(milliseconds: 50));
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/04b_driver_nav.png'));
+  });
+
+  testWidgets('driver map card shows the scheduled pickup window', (tester) async {
+    _sizePhone(tester);
+    // نفس المسار اللي الصفحة بتستخدمه: الموعد بيتنسّق بـfmtWindow قبل الكارت.
+    final window = fmtWindow(DateTime(2026, 12, 11, 9, 0));
+    await tester.pumpWidget(_app(Scaffold(
+      backgroundColor: Tokens.surfaceMuted,
+      body: Padding(
+        padding: const EdgeInsets.all(Tokens.s4),
+        child: DriverNavInfoCard(
+          reference: 'CAI-8891',
+          recipientName: 'أحمد المصري',
+          recipientPhone: '01000000001',
+          address: 'مدينة نصر، القاهرة',
+          cargo: 'أثاث منزلي',
+          price: 3847.73,
+          window: 'التحميل $window',
+        ),
+      ),
+    )));
+    await tester.pumpAndSettle();
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/04c_driver_nav_window.png'));
   });
 
   testWidgets('profile', (tester) async {

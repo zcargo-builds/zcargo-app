@@ -31,6 +31,8 @@ class FakeDriverRepository implements DriverRepository, NotedDriverRepository, D
       fareAmount: 1480,
       codAmount: 1480,
       cargo: 'مواد بناء',
+      // موعد تحميل مجدول: كارت الرحلة وكارت الملاحة لازم يعرضوه.
+      pickupWindowStart: DateTime(2026, 12, 11, 9, 0),
       startedAt: DateTime(2026, 12, 3, 17, 40),
     ),
     DriverTrip(
