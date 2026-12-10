@@ -55,7 +55,9 @@ class ClientHomePage extends StatelessWidget {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(Tokens.s4, Tokens.s4, Tokens.s4, 0),
-            child: _CtaButton(onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ServiceOrderPage(kind: ServiceKind.freight)))),
+            // النداء الرئيسي بيفتح نفس مسار الكراتين (بأبعاد ووزن حجمي)،
+            // مش المسار القديم اللي بيسأل وزن وحجم بس.
+            child: _CtaButton(onTap: () => _openOrder(context, cargoHint: 'بضائع')),
           ),
           const SizedBox(height: Tokens.s8 + Tokens.s4),
         ],
@@ -413,11 +415,11 @@ class _ServicesGrid extends StatelessWidget {
       case 0:
         nav.push(MaterialPageRoute<void>(builder: (_) => const ServiceOrderPage(kind: ServiceKind.furniture)));
       case 1:
-        nav.push(MaterialPageRoute<void>(builder: (_) => const ServiceOrderPage(kind: ServiceKind.governorates)));
+        ClientHomePage._openOrder(context, cargoHint: 'شحنة محافظات');
       case 2:
-        nav.push(MaterialPageRoute<void>(builder: (_) => const ServiceOrderPage(kind: ServiceKind.parcel)));
+        ClientHomePage._openOrder(context, cargoHint: 'طرود صغيرة');
       case 3:
-        nav.push(MaterialPageRoute<void>(builder: (_) => const ServiceOrderPage(kind: ServiceKind.freight)));
+        ClientHomePage._openOrder(context, cargoHint: 'بضائع');
       case 4:
         nav.push(MaterialPageRoute<void>(builder: (_) => const ClientTrackingTab()));
       default:
