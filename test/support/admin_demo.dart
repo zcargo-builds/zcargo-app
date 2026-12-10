@@ -15,6 +15,7 @@ import 'package:zcargo_app/features/admin/model/rbac.dart';
 import 'package:zcargo_app/features/admin/model/support_ticket.dart';
 import 'package:zcargo_app/features/admin/model/fleet.dart';
 import 'package:zcargo_app/features/admin/model/intl_pricing.dart';
+import 'package:zcargo_app/features/admin/model/broadcast.dart';
 
 const IntlVehicle _trailer =
     IntlVehicle(code: 'trailer', nameAr: 'تريلا', maxWeightKg: 25000, maxVolumeM3: 90);
@@ -423,6 +424,26 @@ class DemoAdminRepository implements AdminRepository {
     await _wait();
     return const Success<void>(null);
   }
+
+  @override
+  Future<Result<BroadcastPreview>> previewBroadcast({
+    required String audience,
+    required String title,
+    required String body,
+  }) async =>
+      const Success(BroadcastPreview(count: 4, total: 4, overLimit: false));
+
+  @override
+  Future<Result<void>> sendBroadcast({
+    required String audience,
+    required String title,
+    required String body,
+  }) async =>
+      const Success<void>(null);
+
+  @override
+  Future<Result<List<AdminBroadcast>>> broadcasts({int limit = 50}) async =>
+      const Success<List<AdminBroadcast>>([]);
 
   @override
   Future<Result<void>> postponeOrder({

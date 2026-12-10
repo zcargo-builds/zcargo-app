@@ -6,6 +6,7 @@ import '../../../core/widgets/icon_tile.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../profile/view/profile_page.dart';
 import '../data/admin_repository.dart';
+import 'admin_broadcasts_page.dart';
 import 'admin_money_page.dart';
 import 'admin_partners_page.dart';
 import 'admin_intl_pricing_page.dart';
@@ -65,6 +66,14 @@ class AdminMorePage extends StatelessWidget {
                   title: 'طلبات الشراكة',
                   subtitle: 'السواقين الجدد: موافقة تفعّل الحساب، ورفض محفوظ بسببه',
                   onTap: () => _open(context, AdminPartnersPage(repository: repo)),
+                ),
+                const SizedBox(height: Tokens.s2),
+                _MoreRow(
+                  icon: Icons.campaign_outlined,
+                  tone: IconTone.brand,
+                  title: 'إشعار مخصص',
+                  subtitle: 'إذاعة لعملاء الشركة أو المنصة، بمعاينة العدد وسجل بالإرسال',
+                  onTap: () => _open(context, AdminBroadcastsPage(repository: repo)),
                 ),
                 const SizedBox(height: Tokens.s5),
                 SectionHeader(title: 'الإعدادات'),

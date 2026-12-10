@@ -17,6 +17,7 @@ import '../model/support_ticket.dart';
 import '../model/fleet.dart';
 import '../model/intl_pricing.dart';
 import '../model/partner_application.dart';
+import '../model/broadcast.dart';
 import '../../orders/data/orders_repository.dart' show isoWithOffset;
 import 'admin_endpoints.dart';
 
@@ -63,6 +64,23 @@ abstract class AdminRepository {
     required String truckId,
     required String driverId,
   });
+  /// معاينة إذاعة: عدد المستلمين قبل ما يتبعت أي شيء.
+  Future<Result<BroadcastPreview>> previewBroadcast({
+    required String audience,
+    required String title,
+    required String body,
+  });
+
+  /// إرسال إذاعة (صندوق + بوش) بحد أقصى للمستلمين وحد للمعدل على الخادم.
+  Future<Result<void>> sendBroadcast({
+    required String audience,
+    required String title,
+    required String body,
+  });
+
+  /// سجل الإذاعات السابقة مع عدد المستلمين واللي اتسلّم فعلًا.
+  Future<Result<List<AdminBroadcast>>> broadcasts({int limit = 50});
+
   /// تأجيل شحنة: نافذة جديدة وسبب، والخادم بيحفظ القديم والجديد في التاريخ.
   Future<Result<void>> postponeOrder({
     required String orderId,
@@ -448,6 +466,47 @@ class ApiAdminRepository implements AdminRepository {
     return result.fold(
       (_) => const Success<void>(null),
       (error) => Err<void>(error),
+    );
+  }
+
+  @override
+  Future<Result<BroadcastPreview>> previewBroadcast({
+    required String audience,
+    required String title,
+    required String body,
+  }) async {
+    final result = await _api.postJson(
+      AdminEndpoints.broadcastPreview,
+      body: {'audience': audience, 'title': title, 'body': body},
+    );
+    return result.fold(
+      (json) => Success(BroadcastPreview.fromJson(json)),
+      (error) => Err<BroadcastPreview>(error),
+    );
+  }
+
+  @override
+  Future<Result<void>> sendBroadcast({
+    required String audience,
+    required String title,
+    required String body,
+  }) async {
+    final result = await _api.postJson(
+      AdminEndpoints.broadcasts,
+      body: {'audience': audience, 'title': title, 'body': body},
+    );
+    return result.fold(
+      (_) => const Success<void>(null),
+      (error) => Err<void>(error),
+    );
+  }
+
+  @override
+  Future<Result<List<AdminBroadcast>>> broadcasts({int limit = 50}) async {
+    final result = await _api.getJson(AdminEndpoints.broadcasts, query: {'limit': limit});
+    return result.fold(
+      (json) => Success(asList(json, ['broadcasts']).map(AdminBroadcast.fromJson).toList(growable: false)),
+      (error) => Err<List<AdminBroadcast>>(error),
     );
   }
 
