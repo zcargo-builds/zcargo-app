@@ -52,7 +52,15 @@ class SecureDraftStore implements DraftStore {
     }
   }
 
-  Future<void> _write(List<ShipmentDraft> l) => _s.write(key: _key, value: jsonEncode(l.map((e) => e.toJson()).toList()));
+  /// الكتابة على التخزين الآمن ممكن تفشل على أجهزة فيها مشكلة في الـkeystore.
+  /// المسودة رفاهية: فشلها مايوقفش إرسال الطلب ولا يرمي استثناء للشاشة.
+  Future<void> _write(List<ShipmentDraft> l) async {
+    try {
+      await _s.write(key: _key, value: jsonEncode(l.map((e) => e.toJson()).toList()));
+    } catch (_) {
+      // بنسيب المسودة القديمة زي ما هي بدل ما نكسر التدفق.
+    }
+  }
 
   @override
   Future<void> save(ShipmentDraft draft) async {
