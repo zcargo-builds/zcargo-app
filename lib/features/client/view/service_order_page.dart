@@ -7,7 +7,6 @@ import '../../../core/di/locator.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/brand_header.dart';
 import '../../orders/data/orders_repository.dart';
-import '../../orders/model/order.dart';
 import '../data/client_repository.dart';
 import '../data/draft_store.dart';
 import '../flow/service_flow.dart';
@@ -295,15 +294,22 @@ class _ServiceOrderPageState extends State<ServiceOrderPage> {
       });
       return;
     }
-    await locator<DraftStore>().delete(_draftId);
-    draftsRevision.value++;
+    // تنضيف المسودة مش جزء من الطلب: لو التخزين على الجهاز فشل، العميل
+    // لازم يشوف نجاح الطلب برضه. قبل كده أي استثناء هنا كان بيبلع الشاشة
+    // والطلب يكون اتسجل من غير ما يعرف.
+    try {
+      await locator<DraftStore>().delete(_draftId);
+      draftsRevision.value++;
+    } catch (_) {
+      // مسودة قديمة على الجهاز مش سبب نخفي نجاح الطلب.
+    }
     if (!mounted) return;
     setState(() => _busy = false);
-    final Order? order = await Navigator.of(context).push<Order>(MaterialPageRoute(
+    // الشاشة دي بتحل محل الفورم: الرجوع منها بيرجع للرئيسية، مش لصفحة
+    // الإدخال اللي العميل خلصها.
+    await Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
       builder: (_) => QuoteBreakdownPage(result: created, truckName: truck.nameAr, loadSummary: _loadSummary()),
     ));
-    if (!mounted) return;
-    Navigator.of(context).pop(order ?? created.order);
   }
 
   String _message(ApiException? e) => switch (e?.code) {

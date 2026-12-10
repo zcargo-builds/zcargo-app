@@ -4,6 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'core/di/locator.dart';
 import 'core/auth/session_cubit.dart';
+import 'core/navigation/app_navigator.dart';
 import 'core/navigation/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'l10n/app_localizations.dart';
@@ -17,6 +18,7 @@ class ZCargoApp extends StatelessWidget {
       value: locator<SessionCubit>(),
       child: MaterialApp(
         title: 'ZCargo',
+        navigatorKey: AppNavigator.key,
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
         themeMode: ThemeMode.light,

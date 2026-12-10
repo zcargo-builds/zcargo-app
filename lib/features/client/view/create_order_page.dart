@@ -171,9 +171,13 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
       return;
     }
 
+    // شيت النتيجة مش بيتشال بالسحب ولا بالضغط برّه: ده تأكيد إن الطلب
+    // اتسجل، وضياعه بيسيب العميل مش متأكد لو الطلب اتعمل ولا لأ.
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      isDismissible: false,
+      enableDrag: false,
       builder: (_) =>
           _ResultSheet(result: created, international: _international),
     );

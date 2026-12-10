@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/brand_header.dart';
 import '../../orders/model/quote.dart';
+import '../../orders/view/order_detail_page.dart';
 
 String _egp(double? v) => v == null ? '-' : '${v.toStringAsFixed(v.truncateToDouble() == v ? 0 : 2)} ج.م';
 String _num(double v) => v.toStringAsFixed(v.truncateToDouble() == v ? 0 : 1);
@@ -71,9 +72,26 @@ class QuoteBreakdownPage extends StatelessWidget {
             child: SizedBox(
               width: double.infinity,
               height: 52,
-              child: FilledButton(
-                onPressed: () => Navigator.of(context).pop(result.order),
-                child: const Text('تمام'),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      child: const Text('تمام'),
+                    ),
+                  ),
+                  const SizedBox(width: Tokens.s2),
+                  Expanded(
+                    child: FilledButton(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => OrderDetailPage(orderId: result.order.id, initial: result.order),
+                        ),
+                      ),
+                      child: const Text('تتبع الطلب'),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),

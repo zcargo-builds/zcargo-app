@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import '../api/api_client.dart';
 import '../api/endpoints.dart';
 import '../auth/session_cubit.dart';
+import '../navigation/app_navigator.dart';
 
 /// إشعارات الدفع (FCM). بتشتغل لوحدها لما يكون مشروع Firebase متظبط في البناء
 /// (google-services.json / GoogleService-Info.plist). من غيره بتقفل بهدوء
@@ -16,6 +17,7 @@ class PushService {
 
   final ApiClient _api;
   StreamSubscription<String>? _refresh;
+  StreamSubscription<RemoteMessage>? _tapSub;
   String? _token;
   bool _failed = false;
 
@@ -62,9 +64,24 @@ class PushService {
         _token = t;
         unawaited(_send(t));
       });
+      _listenForTaps(messaging);
     } catch (_) {
       // التسجيل مش شرط لتشغيل التطبيق: بنحاول تاني عند الدخول الجاي.
     }
+  }
+
+  /// ضغطة على الإشعار بتفتح الطلب اللي الإشعار عنه. الحالة الأولى لما
+  /// التطبيق كان مقفول، والتانية لما كان في الخلفية.
+  void _listenForTaps(FirebaseMessaging messaging) {
+    _tapSub ??= FirebaseMessaging.onMessageOpenedApp.listen(_openFromMessage);
+    unawaited(messaging.getInitialMessage().then((m) {
+      if (m != null) _openFromMessage(m);
+    }));
+  }
+
+  void _openFromMessage(RemoteMessage message) {
+    final orderId = message.data['order_id'];
+    if (orderId is String && orderId.isNotEmpty) AppNavigator.openOrder(orderId);
   }
 
   Future<void> _send(String token) async {
