@@ -2791,6 +2791,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'نصوص الرخص'**
   String get guideDeeds;
+
+  /// No description provided for @createRecipientSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيانات المستلم'**
+  String get createRecipientSection;
+
+  /// No description provided for @createRecipientName.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم المستلم (اختياري)'**
+  String get createRecipientName;
+
+  /// No description provided for @createRecipientPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'موبايل المستلم (اختياري)'**
+  String get createRecipientPhone;
+
+  /// No description provided for @createRecipientHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'السواق بيكلم المستلم على الرقم ده لما يوصل.'**
+  String get createRecipientHint;
 }
 
 class _AppLocalizationsDelegate

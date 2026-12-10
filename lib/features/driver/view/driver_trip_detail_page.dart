@@ -62,7 +62,33 @@ class _DriverTripDetailPageState extends State<DriverTripDetailPage> {
   bool _syncing = false;
   String? _battery;
   String? _customerPhone;
+  String? _customerName;
   bool _calling = false;
+  bool _contactTried = false;
+
+  /// بيانات المستلم تُقرأ مرة عند فتح الرحلة، بسبب مكتوب ومسجّل في سجل الوصول،
+  /// لأن السواق لازم يعرف بيكلم مين قبل ما يوصل.
+  Future<void> _loadContact(String orderId) async {
+    // بيانات المستلم مساعدة: لو القراءة فشلت الشاشة تكمل عادي.
+    if (!GetIt.I.isRegistered<ApiClient>()) return;
+    Result<Map<String, dynamic>> result;
+    try {
+      result = await locator<ApiClient>()
+          .getJson(Endpoints.orderPii(orderId), query: {'reason': 'driver_trip_view'});
+    } catch (_) {
+      return;
+    }
+    if (!mounted) return;
+    final json = result.valueOrNull;
+    setState(() {
+      _customerName = (asString(json, ['recipient_name', 'recipientName']) ?? '').trim().isEmpty
+          ? null
+          : (asString(json, ['recipient_name', 'recipientName']) ?? '').trim();
+      _customerPhone = (asString(json, ['recipient_phone', 'recipientPhone']) ?? '').trim().isEmpty
+          ? null
+          : (asString(json, ['recipient_phone', 'recipientPhone']) ?? '').trim();
+    });
+  }
 
   /// الاتصال بعميل الشحنة. الرقم مشفر في الخادم، فبيتقرأ من
   /// `/v1/orders/:id/pii` بسبب مكتوب وبيتسجل في سجل الوصول.
@@ -184,6 +210,11 @@ class _DriverTripDetailPageState extends State<DriverTripDetailPage> {
     return BlocBuilder<DriverTripsCubit, DriverTripsState>(
       builder: (context, state) {
         final trip = state.byId(widget.tripId);
+        final orderIdForContact = trip?.orderId;
+        if (!_contactTried && orderIdForContact != null && orderIdForContact.isNotEmpty) {
+          _contactTried = true;
+          WidgetsBinding.instance.addPostFrameCallback((_) => _loadContact(orderIdForContact));
+        }
         if (trip == null) {
           return Scaffold(
             appBar: AppBar(),
@@ -260,6 +291,22 @@ class _DriverTripDetailPageState extends State<DriverTripDetailPage> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     RouteLine(pickup: trip.pickupAddress ?? '—', dropoff: trip.dropoffAddress ?? '—'),
+                    if (_customerName != null || _customerPhone != null) ...[
+                      const SizedBox(height: Tokens.s3),
+                      Row(
+                        children: [
+                          const Icon(Icons.person_pin_circle_outlined, size: 18, color: Tokens.inkSoft),
+                          const SizedBox(width: Tokens.s2),
+                          Expanded(
+                            child: Text(
+                              'المستلم: ${_customerName ?? 'بدون اسم'}'
+                              '${_customerPhone == null ? '' : ' · $_customerPhone'}',
+                              style: Tokens.body,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                     const SizedBox(height: Tokens.s3),
                     SizedBox(
                       height: 46,

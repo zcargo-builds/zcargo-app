@@ -1432,4 +1432,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guideDeeds => 'Licence texts';
+
+  @override
+  String get createRecipientSection => 'Recipient';
+
+  @override
+  String get createRecipientName => 'Recipient name (optional)';
+
+  @override
+  String get createRecipientPhone => 'Recipient phone (optional)';
+
+  @override
+  String get createRecipientHint => 'The driver calls this number on arrival.';
 }

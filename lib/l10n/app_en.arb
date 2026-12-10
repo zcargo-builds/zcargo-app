@@ -448,5 +448,9 @@
   "guideMoney3T": "Collection",
   "guideMoney3B": "If the deal is collection on delivery, the amount shows on the collection screen until settlement is recorded.",
   "guideLicenceNote": "App photos come from Wikimedia Commons and Pexels. The photos listed below are under CC BY or CC BY-SA and require crediting the author, licence and source, which this list documents.",
-  "guideDeeds": "Licence texts"
+  "guideDeeds": "Licence texts",
+  "createRecipientSection": "Recipient",
+  "createRecipientName": "Recipient name (optional)",
+  "createRecipientPhone": "Recipient phone (optional)",
+  "createRecipientHint": "The driver calls this number on arrival."
 }

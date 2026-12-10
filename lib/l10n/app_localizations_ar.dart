@@ -1421,4 +1421,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get guideDeeds => 'نصوص الرخص';
+
+  @override
+  String get createRecipientSection => 'بيانات المستلم';
+
+  @override
+  String get createRecipientName => 'اسم المستلم (اختياري)';
+
+  @override
+  String get createRecipientPhone => 'موبايل المستلم (اختياري)';
+
+  @override
+  String get createRecipientHint =>
+      'السواق بيكلم المستلم على الرقم ده لما يوصل.';
 }

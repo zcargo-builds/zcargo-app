@@ -49,6 +49,8 @@ class FakeOrdersRepository implements OrdersRepository {
     bool requiresCooling = false,
     String? truckTypeId,
     String? clientReference,
+    String? recipientName,
+    String? recipientPhone,
     String scope = 'domestic',
     String? intlLaneId,
     String? originCountry,

@@ -46,6 +46,8 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
   final _weight = TextEditingController();
   final _volume = TextEditingController();
   final _cargo = TextEditingController();
+  final _recipientName = TextEditingController();
+  final _recipientPhone = TextEditingController();
   final _reference = TextEditingController();
   late bool _international = false;
   String _incoterm = 'CIF';
@@ -81,7 +83,7 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
 
   @override
   void dispose() {
-    for (final c in [_weight, _volume, _cargo, _reference]) {
+    for (final c in [_weight, _volume, _cargo, _reference, _recipientName, _recipientPhone]) {
       c.dispose();
     }
     super.dispose();
@@ -148,6 +150,8 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
       requiresCooling: _cooling,
       truckTypeId: _international ? null : _truckTypeId,
       clientReference: _reference.text.trim(),
+      recipientName: _recipientName.text.trim(),
+      recipientPhone: _recipientPhone.text.trim(),
       scope: _international ? 'international' : 'domestic',
       originCountry: _international ? 'مصر' : null,
       destinationCountry: _international ? _lane?.laneAr : null,
@@ -163,6 +167,7 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
       setState(() => _error = _message(result.errorOrNull));
       return;
     }
+
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -231,6 +236,11 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
                   ),
                   const SizedBox(height: Tokens.s3),
                   _Card(title: l10n.createCargoSection, child: _cargoFields()),
+                  const SizedBox(height: Tokens.s4),
+                  _Card(
+                    title: l10n.createRecipientSection,
+                    child: _recipientFields(),
+                  ),
                   const SizedBox(height: Tokens.s3),
                   if (_international)
                     _Card(
@@ -542,6 +552,31 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
     if (age == null) return src;
     if (age < 1) return '$src — محدَّث دلوقتي';
     return '$src — محدَّث قبل ${age.toStringAsFixed(0)} ساعة';
+  }
+
+  Widget _recipientFields() {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      children: [
+        TextFormField(
+          controller: _recipientName,
+          textInputAction: TextInputAction.next,
+          decoration: InputDecoration(labelText: l10n.createRecipientName),
+        ),
+        const SizedBox(height: Tokens.s2),
+        TextFormField(
+          controller: _recipientPhone,
+          keyboardType: TextInputType.phone,
+          textDirection: TextDirection.ltr,
+          decoration: InputDecoration(labelText: l10n.createRecipientPhone),
+        ),
+        const SizedBox(height: Tokens.s2),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(l10n.createRecipientHint, style: Tokens.caption),
+        ),
+      ],
+    );
   }
 
   Widget _cargoFields() {

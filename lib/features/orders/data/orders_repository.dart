@@ -24,6 +24,8 @@ abstract class OrdersRepository {
     bool requiresCooling = false,
     String? truckTypeId,
     String? clientReference,
+    String? recipientName,
+    String? recipientPhone,
     String scope = 'domestic',
     String? originCountry,
     String? destinationCountry,
@@ -95,6 +97,8 @@ class ApiOrdersRepository implements OrdersRepository {
     bool requiresCooling = false,
     String? truckTypeId,
     String? clientReference,
+    String? recipientName,
+    String? recipientPhone,
     String scope = 'domestic',
     String? originCountry,
     String? destinationCountry,
@@ -122,6 +126,10 @@ class ApiOrdersRepository implements OrdersRepository {
       if (cargoDescription != null && cargoDescription.isNotEmpty) 'cargoDescription': cargoDescription,
       if (truckTypeId != null) 'truckTypeId': truckTypeId,
       if (clientReference != null && clientReference.isNotEmpty) 'clientReference': clientReference,
+      // بيانات المستلم بتتخزن مشفّرة مع الطلب نفسه (مش نداء تاني)،
+      // والسواق بيقراها من /pii بسبب مكتوب.
+      if (recipientName != null && recipientName.isNotEmpty) 'recipientName': recipientName,
+      if (recipientPhone != null && recipientPhone.isNotEmpty) 'recipientPhone': recipientPhone,
       'shipmentScope': scope,
       if (originCountry != null) 'originCountry': originCountry,
       if (destinationCountry != null) 'destinationCountry': destinationCountry,
