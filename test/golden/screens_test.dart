@@ -61,8 +61,13 @@ class _FakeClientRepo implements ClientRepository {
         SavedAddress(id: 'a2', label: 'الفرع', address: 'مدينة نصر، القاهرة'),
       ]);
   @override
+  // نفس سعات جدول truck_types في قاعدة البيانات (كجم / م³).
   Future<Result<List<TruckTypeOption>>> truckTypes() async => const Success([
-        TruckTypeOption(id: 't1', code: 'truck_5t', nameAr: 'نقل ٥ طن'),
+        TruckTypeOption(id: 't0', code: 'quarter', nameAr: 'ربع نقل', maxWeightKg: 1500, maxVolumeM3: 12, sortOrder: 10),
+        TruckTypeOption(id: 't1', code: 'jumbo', nameAr: 'جامبو', maxWeightKg: 4000, maxVolumeM3: 25, sortOrder: 20),
+        TruckTypeOption(id: 't2', code: 'truck_5t', nameAr: 'نقل 5 طن', maxWeightKg: 5000, maxVolumeM3: 30, sortOrder: 30),
+        TruckTypeOption(id: 't3', code: 'truck_10t', nameAr: 'نقل 10 طن', maxWeightKg: 10000, maxVolumeM3: 45, sortOrder: 40),
+        TruckTypeOption(id: 't4', code: 'trailer', nameAr: 'تريلا', maxWeightKg: 25000, maxVolumeM3: 90, sortOrder: 50),
       ]);
   @override
   Future<Result<List<IntlLane>>> intlLanes() async => const Success([
@@ -264,6 +269,23 @@ void main() {
     await tester.pumpAndSettle();
     await expectLater(
         find.byType(MaterialApp), matchesGoldenFile('goldens/23_truck_suggestion.png'));
+  });
+
+  testWidgets('overload warning', (tester) async {
+    _sizePhone(tester);
+    await tester.pumpWidget(_app(const CreateOrderPage()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('بالوزن والحجم'));
+    await tester.pumpAndSettle();
+    final fields = find.byType(TextField);
+    await tester.enterText(fields.at(0), '30000');
+    await tester.pumpAndSettle();
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView).first, const Offset(0, -120));
+    await tester.pumpAndSettle();
+    await expectLater(
+        find.byType(MaterialApp), matchesGoldenFile('goldens/24_overload_warning.png'));
   });
 
   testWidgets('box editor', (tester) async {
