@@ -64,7 +64,7 @@ class QuoteBreakdownPage extends StatelessWidget {
                         'المسافة: ${_num(q.distanceKm!)} كم${q.perKm != null ? ' × ${_num(q.perKm!)} ج.م/كم' : ''}',
                         _egp(q.distanceFare),
                       ),
-                    if ((q.weightFare ?? 0) > 0) _Row('زيادة الوزن', _egp(q.weightFare)),
+                    if ((q.weightFare ?? 0) > 0) _Row('سعر الوزن', _egp(q.weightFare)),
                     if ((q.coolingFee ?? 0) > 0) _Row('رسوم التبريد', _egp(q.coolingFee)),
                     if ((q.waitingFee ?? 0) > 0) _Row('وقت الانتظار', _egp(q.waitingFee)),
                     if ((q.taxAmount ?? 0) > 0) _Row('ضريبة ${_num(q.taxPercent ?? 0)}٪', _egp(q.taxAmount)),

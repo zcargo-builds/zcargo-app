@@ -161,21 +161,21 @@ void main() {
           ),
           quote: const Quote(
             scope: 'domestic',
-            total: 3966.59,
+            total: 4048.32,
             currency: 'EGP',
             distanceKm: 172.42,
             distanceSource: 'computed',
             baseFare: 250,
-            distanceFare: 3448.47,
+            distanceFare: 3448.4,
             perKm: 20,
-            weightFare: 268.12,
+            weightFare: 349.92,
             taxPercent: 0,
             taxAmount: 0,
             actualWeightKg: 80,
-            volumetricWeightKg: 3234.33,
-            chargeableWeightKg: 3234.33,
+            volumetricWeightKg: 2916,
+            chargeableWeightKg: 2916,
             chargeableBasis: 'volumetric',
-            volumetricDivisor: 6000,
+            volumetricDivisor: 5000,
           ),
         ),
       ),
@@ -184,5 +184,44 @@ void main() {
     await tester.drag(find.byType(ListView).first, const Offset(0, -230));
     await tester.pumpAndSettle();
     await shot(tester, '10_breakdown_weights');
+  });
+
+  testWidgets('quote breakdown: weight charged from the first kilo', (tester) async {
+    await open(
+      tester,
+      QuoteBreakdownPage(
+        truckName: 'نقل 5 طن',
+        loadSummary: '4.5 طن',
+        result: OrderQuoteResult(
+          order: const Order(
+            id: 'abcdef1234567890',
+            status: 'confirmed',
+            pickupAddress: 'الإسكندرية - سموحة - شارع 14',
+            dropoffAddress: 'القاهرة - مدينة نصر - شارع 9',
+          ),
+          quote: const Quote(
+            scope: 'domestic',
+            total: 3535.46,
+            currency: 'EGP',
+            distanceKm: 183.03,
+            distanceSource: 'computed',
+            baseFare: 250,
+            distanceFare: 2745.46,
+            perKm: 15,
+            weightFare: 540,
+            taxPercent: 0,
+            taxAmount: 0,
+            actualWeightKg: 4500,
+            volumetricWeightKg: 0,
+            chargeableWeightKg: 4500,
+            chargeableBasis: 'actual',
+            volumetricDivisor: 5000,
+          ),
+        ),
+      ),
+    );
+    await tester.drag(find.byType(ListView).first, const Offset(0, -230));
+    await tester.pumpAndSettle();
+    await shot(tester, '11_weight_first_kilo');
   });
 }
