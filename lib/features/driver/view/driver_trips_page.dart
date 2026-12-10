@@ -123,10 +123,14 @@ class _Header extends StatelessWidget {
     return Column(
       children: [
         BrandHeader(
-          title: 'رحلاتي',
-          subtitle: state.activeCount == 0
-              ? 'لا توجد رحلات جارية الآن'
-              : '${state.activeCount} رحلة جارية من ${state.trips.length}',
+          // القائمة بقت شغل اليوم: النشط + اللي اتعمل أو ميعاده النهارده،
+          // فالعنوان بيقول كده بدل ما يوحي إنها رحلات جارية بس.
+          title: 'شغل النهارده',
+          subtitle: state.trips.isEmpty
+              ? 'مفيش شغل مخصص ليك النهارده'
+              : state.activeCount == 0
+                  ? 'مفيش رحلات جارية · ${state.doneCount} خلصت النهارده'
+                  : '${state.activeCount} رحلة جارية من ${state.trips.length}',
         ),
         Transform.translate(
           offset: const Offset(0, -22),
