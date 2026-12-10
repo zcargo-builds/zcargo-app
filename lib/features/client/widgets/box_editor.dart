@@ -135,13 +135,25 @@ class _BoxRowState extends State<_BoxRow> {
     ));
   }
 
+  /// عنوان ثابت فوق الخانة: أول ما العميل يكتب رقم، اللابل الداخلي بيختفي
+  /// ومش بيفضل عارف أنهي ضلع ده.
   Widget _field(TextEditingController c, String label, {String? suffix}) => Expanded(
-        child: TextField(
-          controller: c,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
-          onChanged: (_) => _push(),
-          decoration: InputDecoration(labelText: label, suffixText: suffix, isDense: true),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              suffix == null ? label : '$label ($suffix)',
+              style: Tokens.caption.copyWith(color: Tokens.inkSoft, fontSize: 11),
+            ),
+            const SizedBox(height: 2),
+            TextField(
+              controller: c,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
+              onChanged: (_) => _push(),
+              decoration: const InputDecoration(isDense: true, hintText: '0'),
+            ),
+          ],
         ),
       );
 
