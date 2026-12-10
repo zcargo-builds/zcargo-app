@@ -47,6 +47,8 @@ class DemoData {
       cargoDescription: 'مواد بناء',
       priceTotal: 980,
       tripId: 'trip-9001',
+      // موعد تحميل مجدول: الشاشة لازم تعرضه بتوقيت الجهاز، مش تخفيه.
+      pickupWindowStart: DateTime(2026, 12, 11, 9, 0),
       createdAt: DateTime(2026, 12, 2, 14, 40),
     ),
     Order(

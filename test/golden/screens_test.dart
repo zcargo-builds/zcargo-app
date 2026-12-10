@@ -198,6 +198,17 @@ void main() {
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/03_order_detail.png'));
   });
 
+  testWidgets('order detail scheduled window', (tester) async {
+    _sizePhone(tester);
+    await tester.pumpWidget(_app(const OrderDetailPage(orderId: 'ord-1002')));
+    await tester.pumpAndSettle();
+    await _precacheImages(tester);
+    // موعد التحميل تحت الطية: بننزل له عشان الدليل يكون صورة مش كود.
+    await tester.drag(find.byType(ListView).first, const Offset(0, -420));
+    await tester.pumpAndSettle();
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/03b_order_detail_scheduled.png'));
+  });
+
   testWidgets('trip tracking', (tester) async {
     _sizePhone(tester);
     await tester.pumpWidget(_app(const TrackingPage(tripId: 'trip-9001', showTiles: false)));
