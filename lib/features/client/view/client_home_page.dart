@@ -280,7 +280,10 @@ class _BellButtonState extends State<_BellButton> {
         return Stack(
           clipBehavior: Clip.none,
           children: [
-            InkWell(
+            Semantics(
+              button: true,
+              label: count > 0 ? 'الإشعارات، $count غير مقروء' : 'الإشعارات',
+              child: InkWell(
               onTap: _open,
               borderRadius: BorderRadius.circular(999),
               child: Container(
@@ -291,6 +294,7 @@ class _BellButtonState extends State<_BellButton> {
                   border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
                 ),
                 child: const Icon(Icons.notifications_none_rounded, color: Colors.white, size: 22),
+              ),
               ),
             ),
             if (count > 0)

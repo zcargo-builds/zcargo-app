@@ -85,7 +85,11 @@ class _OrdersViewState extends State<_OrdersView> {
       body: BlocBuilder<OrdersCubit, OrdersState>(
         builder: (context, state) {
           final orders = state.orders;
-          final active = orders.where((o) => o.status != 'delivered' && o.status != 'closed').length;
+          // الملغي مش «شحنة شغالة»: الرقم لازم يطابق تبويب «جاري».
+          final active = orders
+              .where((o) =>
+                  o.status != 'delivered' && o.status != 'closed' && o.status != 'cancelled')
+              .length;
           const onRoad = {
             'assigned',
             'at_pickup',
@@ -176,9 +180,14 @@ class _OrdersViewState extends State<_OrdersView> {
                                             ],
                                           ),
                                         ),
-                                        const ZcIconTile(
+                                        ZcIconTile(
                                           icon: Icons.notifications_none_rounded,
                                           tone: IconTone.brand,
+                                          semanticLabel: 'الإشعارات',
+                                          onTap: () => Navigator.of(context).push(
+                                            MaterialPageRoute<void>(
+                                                builder: (_) => const NotificationsPage()),
+                                          ),
                                         ),
                                       ],
                                     ),

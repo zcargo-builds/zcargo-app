@@ -13,6 +13,8 @@ class ZcIconTile extends StatelessWidget {
     this.tone = IconTone.neutral,
     this.size = 44,
     this.iconSize = 20,
+    this.onTap,
+    this.semanticLabel,
     super.key,
   });
 
@@ -20,11 +22,14 @@ class ZcIconTile extends StatelessWidget {
   final IconTone tone;
   final double size;
   final double iconSize;
+  /// لو موجودة، التايل بيبقى زرار حقيقي (ومعاه ليبل للقارئ الصوتي).
+  final VoidCallback? onTap;
+  final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
     final (fg, bg) = _colors(tone);
-    return Container(
+    final tile = Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
@@ -32,6 +37,16 @@ class ZcIconTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(size >= 40 ? Tokens.rMd : Tokens.rSm),
       ),
       child: Icon(icon, size: iconSize, color: fg),
+    );
+    if (onTap == null) return tile;
+    return Semantics(
+      button: true,
+      label: semanticLabel,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(size >= 40 ? Tokens.rMd : Tokens.rSm),
+        child: tile,
+      ),
     );
   }
 

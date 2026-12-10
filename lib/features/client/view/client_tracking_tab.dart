@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/di/locator.dart';
+import '../../../core/format/order_number.dart';
 import '../../../core/l10n/status_labels.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/empty_state.dart';
@@ -261,7 +262,8 @@ class _TrackingCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(order.clientReference?.trim().isNotEmpty == true ? order.clientReference! : 'طلب ${order.id.substring(0, 8)}',
+                    Text(
+                      orderNumber(order.id, clientReference: order.clientReference),
                         style: Tokens.body.copyWith(fontWeight: FontWeight.w700)),
                     Text(status, style: Tokens.caption.copyWith(color: Tokens.inkSoft)),
                   ],

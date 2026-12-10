@@ -144,7 +144,7 @@ class _OrderDetailView extends StatelessWidget {
                                 : order.displayWeightKg! < 1000
                                     ? '${order.displayWeightKg!.toStringAsFixed(0)} كجم'
                                     : '${(order.displayWeightKg! / 1000).toStringAsFixed(1)} طن',
-                            label: l10n.weight,
+                            label: 'الوزن',
                             icon: Icons.scale_outlined,
                           ),
                           ZcStat(
@@ -305,7 +305,12 @@ class _BackButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(
+      button: true,
+      label: 'رجوع',
+      child: Tooltip(
+        message: 'رجوع',
+        child: GestureDetector(
       onTap: onBack,
       child: Container(
         width: 38,
@@ -316,6 +321,8 @@ class _BackButton extends StatelessWidget {
           border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
         ),
         child: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 20),
+      ),
+        ),
       ),
     );
   }

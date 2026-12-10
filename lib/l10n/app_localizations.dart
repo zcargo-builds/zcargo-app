@@ -635,7 +635,7 @@ abstract class AppLocalizations {
   /// No description provided for @statusAssigned.
   ///
   /// In ar, this message translates to:
-  /// **'مُعيّن لشاحنة'**
+  /// **'تم تعيين الشحنة'**
   String get statusAssigned;
 
   /// No description provided for @statusInProgress.
@@ -1277,7 +1277,7 @@ abstract class AppLocalizations {
   /// No description provided for @createIncoterm.
   ///
   /// In ar, this message translates to:
-  /// **'شرط التسليم (Incoterm)'**
+  /// **'شروط التسليم'**
   String get createIncoterm;
 
   /// No description provided for @createClientRef.
@@ -1613,13 +1613,13 @@ abstract class AppLocalizations {
   /// No description provided for @createErrWeight.
   ///
   /// In ar, this message translates to:
-  /// **'الوزن أكبر من سعة الشاحنة المختارة. اختر شاحنة أكبر أو قلّل الحمولة.'**
+  /// **'الوزن أكبر من سعة الشاحنة المختارة. اختر شاحنة أكبر أو قلّل الحمولة. الشحن الزائد على مسؤولية العميل دون أدنى مسؤولية على الشركة.'**
   String get createErrWeight;
 
   /// No description provided for @createErrVolume.
   ///
   /// In ar, this message translates to:
-  /// **'الحجم أكبر من سعة الشاحنة المختارة. اختر شاحنة أكبر أو قلّل الحجم.'**
+  /// **'الحجم أكبر من سعة الشاحنة المختارة. اختر شاحنة أكبر أو قلّل الحجم. الشحن الزائد على مسؤولية العميل دون أدنى مسؤولية على الشركة.'**
   String get createErrVolume;
 
   /// No description provided for @createErrCooling.
