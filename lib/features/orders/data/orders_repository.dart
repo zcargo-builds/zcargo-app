@@ -26,6 +26,8 @@ abstract class OrdersRepository {
     String? clientReference,
     String? recipientName,
     String? recipientPhone,
+    DateTime? pickupWindowStart,
+    DateTime? pickupWindowEnd,
     String scope = 'domestic',
     String? originCountry,
     String? destinationCountry,
@@ -99,6 +101,8 @@ class ApiOrdersRepository implements OrdersRepository {
     String? clientReference,
     String? recipientName,
     String? recipientPhone,
+    DateTime? pickupWindowStart,
+    DateTime? pickupWindowEnd,
     String scope = 'domestic',
     String? originCountry,
     String? destinationCountry,
@@ -114,6 +118,9 @@ class ApiOrdersRepository implements OrdersRepository {
         'address': pickupAddress,
         if (pickupLat != null && pickupLng != null) 'lat': pickupLat,
         if (pickupLat != null && pickupLng != null) 'lng': pickupLng,
+        // الموعد بيتقدّم بتوقيت الجهاز مع الأوفست، والخادم بيرفض أي وقت فات.
+        if (pickupWindowStart != null) 'windowStart': isoWithOffset(pickupWindowStart),
+        if (pickupWindowEnd != null) 'windowEnd': isoWithOffset(pickupWindowEnd),
       },
       'dropoff': {
         'address': dropoffAddress,
@@ -215,4 +222,17 @@ class ApiOrdersRepository implements OrdersRepository {
       (error) => Err<Quote>(error),
     );
   }
+}
+
+/// ISO-8601 مع أوفست المنطقة: الخادم بيرفض الوقت من غير Z أو أوفست،
+/// و`toIso8601String()` على وقت محلي بيرجّع من غير أوفست.
+String isoWithOffset(DateTime d) {
+  final local = d.toLocal();
+  final off = local.timeZoneOffset;
+  String two(int v) => v.toString().padLeft(2, '0');
+  final sign = off.isNegative ? '-' : '+';
+  final hh = two(off.inHours.abs());
+  final mm = two(off.inMinutes.abs() % 60);
+  return '${local.year}-${two(local.month)}-${two(local.day)}'
+      'T${two(local.hour)}:${two(local.minute)}:${two(local.second)}$sign$hh:$mm';
 }

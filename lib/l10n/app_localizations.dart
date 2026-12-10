@@ -2815,6 +2815,48 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'السواق بيكلم المستلم على الرقم ده لما يوصل.'**
   String get createRecipientHint;
+
+  /// No description provided for @createScheduleTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'موعد التحميل'**
+  String get createScheduleTitle;
+
+  /// No description provided for @createScheduleNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقرب وقت متاح'**
+  String get createScheduleNone;
+
+  /// No description provided for @createSchedulePick.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار اليوم والساعة'**
+  String get createSchedulePick;
+
+  /// No description provided for @createScheduleHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو محدّدتش موعد، الطلب بيتعرض على السواقين على طول.'**
+  String get createScheduleHint;
+
+  /// No description provided for @createScheduleClear.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح الموعد'**
+  String get createScheduleClear;
+
+  /// No description provided for @createSchedulePicked.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحميل'**
+  String get createSchedulePicked;
+
+  /// No description provided for @createSchedulePast.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوقت اللي اختارته فات، اختار وقت جاي.'**
+  String get createSchedulePast;
 }
 
 class _AppLocalizationsDelegate

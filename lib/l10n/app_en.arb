@@ -452,5 +452,12 @@
   "createRecipientSection": "Recipient",
   "createRecipientName": "Recipient name (optional)",
   "createRecipientPhone": "Recipient phone (optional)",
-  "createRecipientHint": "The driver calls this number on arrival."
+  "createRecipientHint": "The driver calls this number on arrival.",
+  "createScheduleTitle": "Pickup time",
+  "createScheduleNone": "As soon as possible",
+  "createSchedulePick": "Pick a day and time",
+  "createScheduleHint": "With no time set, the order goes to drivers right away.",
+  "createScheduleClear": "Clear time",
+  "createSchedulePicked": "Pickup",
+  "createSchedulePast": "That time has passed, pick a future time."
 }

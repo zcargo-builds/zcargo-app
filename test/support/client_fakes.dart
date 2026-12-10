@@ -89,6 +89,8 @@ class FakeOrdersRepo implements OrdersRepository {
     String? clientReference,
     String? recipientName,
     String? recipientPhone,
+    DateTime? pickupWindowStart,
+    DateTime? pickupWindowEnd,
     String scope = 'domestic',
     String? intlLaneId,
     String? originCountry,

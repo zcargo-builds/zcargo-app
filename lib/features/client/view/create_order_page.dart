@@ -46,6 +46,7 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
   final _weight = TextEditingController();
   final _volume = TextEditingController();
   final _cargo = TextEditingController();
+  DateTime? _scheduledAt;
   final _recipientName = TextEditingController();
   final _recipientPhone = TextEditingController();
   final _reference = TextEditingController();
@@ -152,6 +153,8 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
       clientReference: _reference.text.trim(),
       recipientName: _recipientName.text.trim(),
       recipientPhone: _recipientPhone.text.trim(),
+      pickupWindowStart: _scheduledAt,
+      pickupWindowEnd: _scheduledAt?.add(const Duration(hours: 3)),
       scope: _international ? 'international' : 'domestic',
       originCountry: _international ? 'مصر' : null,
       destinationCountry: _international ? _lane?.laneAr : null,
@@ -236,6 +239,8 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
                   ),
                   const SizedBox(height: Tokens.s3),
                   _Card(title: l10n.createCargoSection, child: _cargoFields()),
+                  const SizedBox(height: Tokens.s4),
+                  _Card(title: l10n.createScheduleTitle, child: _scheduleFields()),
                   const SizedBox(height: Tokens.s4),
                   _Card(
                     title: l10n.createRecipientSection,
@@ -552,6 +557,73 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
     if (age == null) return src;
     if (age < 1) return '$src — محدَّث دلوقتي';
     return '$src — محدَّث قبل ${age.toStringAsFixed(0)} ساعة';
+  }
+
+  /// الموعد اللي العميل بيختاره بيتحول لنافذة تحميل: البداية وقته، والنهاية
+  /// بعده بثلاث ساعات. الخادم بيرفض أي وقت فات أو نهاية قبل البداية.
+  Future<void> _pickSchedule() async {
+    final l10n = AppLocalizations.of(context);
+    final now = DateTime.now();
+    final date = await showDatePicker(
+      context: context,
+      initialDate: _scheduledAt ?? now,
+      firstDate: DateTime(now.year, now.month, now.day),
+      lastDate: now.add(const Duration(days: 120)),
+    );
+    if (date == null || !mounted) return;
+    final time = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(_scheduledAt ?? now.add(const Duration(hours: 3))),
+    );
+    if (time == null || !mounted) return;
+    final picked = DateTime(date.year, date.month, date.day, time.hour, time.minute);
+    if (picked.isBefore(DateTime.now())) {
+      ScaffoldMessenger.of(context)
+        ..clearSnackBars()
+        ..showSnackBar(SnackBar(content: Text(l10n.createSchedulePast)));
+      return;
+    }
+    setState(() => _scheduledAt = picked);
+  }
+
+  Widget _scheduleFields() {
+    final l10n = AppLocalizations.of(context);
+    final at = _scheduledAt;
+    String two(int v) => v.toString().padLeft(2, '0');
+    final label = at == null
+        ? l10n.createScheduleNone
+        : '${l10n.createSchedulePicked} ${at.day}/${at.month}/${at.year} — ${two(at.hour)}:${two(at.minute)}';
+    return Column(
+      children: [
+        InkWell(
+          onTap: _pickSchedule,
+          borderRadius: BorderRadius.circular(Tokens.rMd),
+          child: InputDecorator(
+            decoration: const InputDecoration(
+              labelText: '',
+              suffixIcon: Icon(Icons.event_outlined),
+            ),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(label, style: Tokens.body),
+            ),
+          ),
+        ),
+        if (at != null)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              onPressed: () => setState(() => _scheduledAt = null),
+              icon: const Icon(Icons.close, size: 16),
+              label: Text(l10n.createScheduleClear),
+            ),
+          ),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(l10n.createScheduleHint, style: Tokens.caption),
+        ),
+      ],
+    );
   }
 
   Widget _recipientFields() {

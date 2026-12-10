@@ -588,5 +588,12 @@
   "createRecipientSection": "بيانات المستلم",
   "createRecipientName": "اسم المستلم (اختياري)",
   "createRecipientPhone": "موبايل المستلم (اختياري)",
-  "createRecipientHint": "السواق بيكلم المستلم على الرقم ده لما يوصل."
+  "createRecipientHint": "السواق بيكلم المستلم على الرقم ده لما يوصل.",
+  "createScheduleTitle": "موعد التحميل",
+  "createScheduleNone": "أقرب وقت متاح",
+  "createSchedulePick": "اختار اليوم والساعة",
+  "createScheduleHint": "لو محدّدتش موعد، الطلب بيتعرض على السواقين على طول.",
+  "createScheduleClear": "مسح الموعد",
+  "createSchedulePicked": "التحميل",
+  "createSchedulePast": "الوقت اللي اختارته فات، اختار وقت جاي."
 }

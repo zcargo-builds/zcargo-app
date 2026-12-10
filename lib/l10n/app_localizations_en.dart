@@ -1444,4 +1444,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get createRecipientHint => 'The driver calls this number on arrival.';
+
+  @override
+  String get createScheduleTitle => 'Pickup time';
+
+  @override
+  String get createScheduleNone => 'As soon as possible';
+
+  @override
+  String get createSchedulePick => 'Pick a day and time';
+
+  @override
+  String get createScheduleHint =>
+      'With no time set, the order goes to drivers right away.';
+
+  @override
+  String get createScheduleClear => 'Clear time';
+
+  @override
+  String get createSchedulePicked => 'Pickup';
+
+  @override
+  String get createSchedulePast => 'That time has passed, pick a future time.';
 }

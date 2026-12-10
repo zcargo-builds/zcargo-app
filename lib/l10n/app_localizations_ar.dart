@@ -1434,4 +1434,26 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get createRecipientHint =>
       'السواق بيكلم المستلم على الرقم ده لما يوصل.';
+
+  @override
+  String get createScheduleTitle => 'موعد التحميل';
+
+  @override
+  String get createScheduleNone => 'أقرب وقت متاح';
+
+  @override
+  String get createSchedulePick => 'اختار اليوم والساعة';
+
+  @override
+  String get createScheduleHint =>
+      'لو محدّدتش موعد، الطلب بيتعرض على السواقين على طول.';
+
+  @override
+  String get createScheduleClear => 'مسح الموعد';
+
+  @override
+  String get createSchedulePicked => 'التحميل';
+
+  @override
+  String get createSchedulePast => 'الوقت اللي اختارته فات، اختار وقت جاي.';
 }
