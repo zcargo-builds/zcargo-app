@@ -38,6 +38,8 @@ class AppNotification {
     required this.title,
     required this.body,
     required this.channel,
+    this.template = '',
+    this.payload = const {},
     this.readAt,
     this.createdAt,
   });
@@ -46,19 +48,57 @@ class AppNotification {
   final String title;
   final String body;
   final String channel;
+
+  /// مفتاح القالب من الخادم (order.created...) — بيحدد شكل الإشعار.
+  final String template;
+
+  /// بيانات القالب: مرجع الطلب، الموعد، السبب... تُستخدم للانتقال للطلب.
+  final Map<String, dynamic> payload;
   final DateTime? readAt;
   final DateTime? createdAt;
 
   bool get unread => readAt == null;
 
-  factory AppNotification.fromJson(Map<String, dynamic> json) => AppNotification(
-        id: '${json['id'] ?? ''}',
-        title: '${json['template'] ?? ''}',
-        body: '${json['body'] ?? ''}',
-        channel: '${json['channel'] ?? ''}',
-        readAt: DateTime.tryParse('${json['read_at'] ?? ''}')?.toLocal(),
-        createdAt: DateTime.tryParse('${json['created_at'] ?? ''}')?.toLocal(),
-      );
+  /// عنوان الإشعار بالعربي حسب نوعه. الخادم بيبعت مفتاح القالب مش عنوان،
+  /// وعرض المفتاح الخام ("order.created") في الصندوق مش مقروء للعميل.
+  static const Map<String, String> _titles = {
+    'order.created': 'طلب جديد',
+    'order.confirmed': 'تأكيد الطلب',
+    'order.assigned': 'تم تعيين سائق',
+    'order.scheduled': 'موعد التحميل',
+    'order.postponed': 'تأجيل الشحنة',
+    'order.cancelled': 'إلغاء الطلب',
+    'order.updated': 'تحديث على الطلب',
+    'support.replied': 'رد على تذكرتك',
+    'cod.settled': 'تسوية تحصيل',
+    'cod.collected': 'تحصيل',
+    'cod.refused': 'رفض دفع',
+    'wallet.entry': 'حركة محفظة',
+    'driver.shortfall': 'فرق تحصيل',
+    'driver.new_trip': 'شحنة جديدة',
+    'trip.assigned': 'تعيين شحنة',
+    'trip.picked_up': 'استلام الشحنة',
+    'trip.delivered': 'تسليم الشحنة',
+    'trip.arrived': 'وصول الشحنة',
+    'trip.failed': 'تعذّر التسليم',
+    'match.proposed': 'رحلة عودة',
+    'admin.custom': 'رسالة من الإدارة',
+  };
+
+  factory AppNotification.fromJson(Map<String, dynamic> json) {
+    final template = '${json['template'] ?? ''}';
+    final payload = json['payload'];
+    return AppNotification(
+      id: '${json['id'] ?? ''}',
+      title: _titles[template] ?? 'تنبيه',
+      body: '${json['body'] ?? ''}',
+      channel: '${json['channel'] ?? ''}',
+      template: template,
+      payload: payload is Map<String, dynamic> ? payload : const {},
+      readAt: DateTime.tryParse('${json['read_at'] ?? ''}')?.toLocal(),
+      createdAt: DateTime.tryParse('${json['created_at'] ?? ''}')?.toLocal(),
+    );
+  }
 }
 
 class SupportTicket {

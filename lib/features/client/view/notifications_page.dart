@@ -4,6 +4,7 @@ import '../../../core/di/locator.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/brand_header.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../orders/view/order_detail_page.dart';
 import '../data/client_repository.dart';
 import '../model/client_models.dart';
 
@@ -30,6 +31,18 @@ class _NotificationsPageState extends State<NotificationsPage> {
     setState(() {
       _future = next;
     });
+  }
+
+  /// الضغط على إشعار: يتعلّم مقروء، ولو الإشعار مرتبط بطلب بيفتح الطلب نفسه
+  /// بدل ما يسب العميل يدور عليه.
+  Future<void> _open(AppNotification n) async {
+    await _markRead(n);
+    final orderId = n.payload['order_id'];
+    if (orderId is String && orderId.isNotEmpty && mounted) {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => OrderDetailPage(orderId: orderId)),
+      );
+    }
   }
 
   Future<void> _markRead(AppNotification n) async {
@@ -79,7 +92,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                   borderRadius: BorderRadius.circular(Tokens.rLg),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(Tokens.rLg),
-                    onTap: () => _markRead(n),
+                    onTap: () => _open(n),
                     child: Padding(
                       padding: const EdgeInsets.all(Tokens.s3),
                       child: Row(
@@ -94,6 +107,8 @@ class _NotificationsPageState extends State<NotificationsPage> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
+                                Text(n.title, style: Tokens.body.copyWith(fontWeight: FontWeight.w600)),
+                                const SizedBox(height: 2),
                                 Text(n.body, style: Tokens.body),
                                 if (n.createdAt != null) ...[
                                   const SizedBox(height: 4),
