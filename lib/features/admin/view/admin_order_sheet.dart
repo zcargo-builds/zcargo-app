@@ -233,6 +233,12 @@ class _AdminOrderSheetState extends State<_AdminOrderSheet> {
                     label: 'المسار',
                     value: '${order.pickupAddress ?? '—'} إلى ${order.dropoffAddress ?? '—'}',
                   ),
+                  InfoRow(
+                    label: 'موعد التحميل',
+                    value: order.pickupWindowStart == null
+                        ? 'أقرب وقت متاح'
+                        : AdminFormat.time(order.pickupWindowStart),
+                  ),
                   InfoRow(label: 'أُنشئ', value: AdminFormat.time(order.createdAt)),
                 ],
               ),

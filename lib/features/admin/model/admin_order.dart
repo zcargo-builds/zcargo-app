@@ -20,9 +20,13 @@ class AdminOrder {
     this.createdAt,
     this.tripId,
     this.shipmentScope,
+    this.pickupWindowStart,
   });
 
   final String id;
+
+  /// الموعد المطلوب للتحميل. فاضي = أقرب وقت متاح.
+  final DateTime? pickupWindowStart;
   final String status;
   final String? reference;
   final String? pickupAddress;
@@ -76,6 +80,7 @@ class AdminOrder {
           asString(driver, ['full_name', 'name']),
       companyName: asString(json, ['company_name']) ?? asString(company, ['name']),
       createdAt: asDate(json, ['created_at', 'createdAt']),
+      pickupWindowStart: asDate(json, ['pickup_window_start', 'pickupWindowStart']),
       tripId: asString(json, ['trip_id', 'current_trip_id']),
       shipmentScope: asString(json, ['shipment_scope', 'shipmentScope']),
     );
