@@ -261,3 +261,79 @@ class StageStepper extends StatelessWidget {
 }
 
 enum _S { done, current, todo }
+
+/// بطاقة فوق الخريطة في وضع الملاحة: السواق بيشوف رايح لمين وبكام من غير ما
+/// يقفل الخريطة ويرجع للتفاصيل.
+class DriverNavInfoCard extends StatelessWidget {
+  const DriverNavInfoCard({
+    super.key,
+    this.reference,
+    this.recipientName,
+    this.recipientPhone,
+    this.address,
+    this.cargo,
+    this.price,
+  });
+
+  final String? reference;
+  final String? recipientName;
+  final String? recipientPhone;
+  final String? address;
+  final String? cargo;
+  final double? price;
+
+  @override
+  Widget build(BuildContext context) {
+    final who = [recipientName, recipientPhone]
+        .whereType<String>()
+        .where((s) => s.trim().isNotEmpty)
+        .join(' · ');
+    final rows = <Widget>[
+      if (who.isNotEmpty)
+        _row(Icons.person_pin_circle_outlined, who, bold: true),
+      if (address != null && address!.trim().isNotEmpty)
+        _row(Icons.place_outlined, address!),
+      if (cargo != null && cargo!.trim().isNotEmpty)
+        _row(Icons.inventory_2_outlined, cargo!),
+      if (price != null)
+        _row(Icons.payments_outlined, fmtMoney(price!), bold: true),
+    ];
+    if (rows.isEmpty) return const SizedBox.shrink();
+    return Container(
+      padding: const EdgeInsets.all(Tokens.s3),
+      decoration: BoxDecoration(
+        color: Tokens.surface,
+        borderRadius: BorderRadius.circular(Tokens.rLg),
+        border: Border.all(color: Tokens.line),
+        boxShadow: Tokens.shadowSoft,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (reference != null && reference!.trim().isNotEmpty) ...[
+            Text(reference!, style: Tokens.caption.copyWith(fontWeight: FontWeight.w700)),
+            const SizedBox(height: Tokens.s2),
+          ],
+          for (var i = 0; i < rows.length; i++) ...[
+            if (i > 0) const SizedBox(height: 6),
+            rows[i],
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _row(IconData icon, String text, {bool bold = false}) => Row(
+        children: [
+          Icon(icon, size: 16, color: Tokens.inkSoft),
+          const SizedBox(width: Tokens.s2),
+          Expanded(
+            child: Text(
+              text,
+              style: bold ? Tokens.body.copyWith(fontWeight: FontWeight.w700) : Tokens.body,
+            ),
+          ),
+        ],
+      );
+}

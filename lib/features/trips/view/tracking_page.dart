@@ -18,6 +18,7 @@ class TrackingPage extends StatelessWidget {
     required this.tripId,
     this.showTiles = true,
     this.navigation = false,
+    this.overlay,
     super.key,
   });
 
@@ -30,20 +31,24 @@ class TrackingPage extends StatelessWidget {
   /// واللوحة السفلية تعرض المتبقي والوصول المتوقع بدل قائمة المحطات.
   final bool navigation;
 
+  /// بطاقة فوق الخريطة (بيانات المستلم والوجهة) في وضع الملاحة.
+  final Widget? overlay;
+
   @override
   Widget build(BuildContext context) {
     return BlocProvider<TrackingCubit>(
       create: (_) => locator<TrackingCubit>(param1: tripId)..startLive(),
-      child: _TrackingView(showTiles: showTiles, navigation: navigation),
+      child: _TrackingView(showTiles: showTiles, navigation: navigation, overlay: overlay),
     );
   }
 }
 
 class _TrackingView extends StatefulWidget {
-  const _TrackingView({required this.showTiles, this.navigation = false});
+  const _TrackingView({required this.showTiles, this.navigation = false, this.overlay});
 
   final bool showTiles;
   final bool navigation;
+  final Widget? overlay;
 
   @override
   State<_TrackingView> createState() => _TrackingViewState();
@@ -134,6 +139,13 @@ class _TrackingViewState extends State<_TrackingView> {
                   ],
                 ),
               ),
+              if (widget.overlay != null)
+                Positioned(
+                  top: MediaQuery.of(context).padding.top + 62,
+                  left: Tokens.s4,
+                  right: Tokens.s4,
+                  child: widget.overlay!,
+                ),
               Positioned(
                 left: 0,
                 right: 0,

@@ -41,6 +41,7 @@ import 'package:zcargo_app/app.dart';
 import 'package:zcargo_app/features/auth/view/auth_widgets.dart';
 import 'package:zcargo_app/features/client/view/client_tracking_tab.dart';
 import 'package:zcargo_app/features/profile/view/edit_profile_page.dart';
+import 'package:zcargo_app/features/driver/view/driver_widgets.dart';
 
 class _FakeClientRepo implements ClientRepository {
   @override
@@ -203,6 +204,26 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
     await tester.pump(const Duration(milliseconds: 50));
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/04_tracking.png'));
+  });
+
+  testWidgets('driver map navigation card', (tester) async {
+    _sizePhone(tester);
+    await tester.pumpWidget(_app(const TrackingPage(
+      tripId: 'trip-9001',
+      showTiles: false,
+      navigation: true,
+      overlay: DriverNavInfoCard(
+        reference: 'CAI-8891',
+        recipientName: 'أحمد المصري',
+        recipientPhone: '01000000001',
+        address: 'مدينة نصر، القاهرة',
+        cargo: 'أثاث منزلي',
+        price: 3847.73,
+      ),
+    )));
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.pump(const Duration(milliseconds: 50));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/04b_driver_nav.png'));
   });
 
   testWidgets('profile', (tester) async {

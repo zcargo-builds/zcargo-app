@@ -313,7 +313,18 @@ class _DriverTripDetailPageState extends State<DriverTripDetailPage> {
                       child: OutlinedButton.icon(
                         onPressed: () => Navigator.of(context).push(
                           MaterialPageRoute<void>(
-                            builder: (_) => TrackingPage(tripId: trip.id, navigation: true),
+                            builder: (_) => TrackingPage(
+                              tripId: trip.id,
+                              navigation: true,
+                              overlay: DriverNavInfoCard(
+                                reference: trip.orderReference,
+                                recipientName: _customerName,
+                                recipientPhone: _customerPhone,
+                                address: trip.dropoffAddress,
+                                cargo: trip.cargo,
+                                price: trip.fareAmount,
+                              ),
+                            ),
                           ),
                         ),
                         icon: const Icon(Icons.navigation_outlined, size: 18),

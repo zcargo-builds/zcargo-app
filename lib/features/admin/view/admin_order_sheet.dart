@@ -319,7 +319,16 @@ class _AdminOrderSheetState extends State<_AdminOrderSheet> {
                     approving: _busy,
                   ),
                   const SizedBox(height: Tokens.s3),
-                ],
+                ] else
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: Tokens.s2),
+                    child: Text(
+                      // صفر مرشحين من غير كلام بيخلي الأدمن يدوّر على سبب مش موجود.
+                      'مفيش سواق مقترح للطلب ده. أدمن الشركة بيشوف سواقين شركته بس، '
+                      'فاختار سواق من القائمة اللي تحت أو راجع إن في سواق فاضي وعربيته مناسبة.',
+                      style: Tokens.caption,
+                    ),
+                  ),
                 _label('اختار السائق'),
                 if (_drivers.isEmpty)
                   const ZcStateStrip(
