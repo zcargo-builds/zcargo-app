@@ -17,6 +17,7 @@ import '../model/support_ticket.dart';
 import '../model/fleet.dart';
 import '../model/intl_pricing.dart';
 import '../model/partner_application.dart';
+import '../../orders/data/orders_repository.dart' show isoWithOffset;
 import 'admin_endpoints.dart';
 
 /// كل قراءات وكتابات مكتب العمليات. لا منطق مالي هنا: كل رقم يأتي من الـAPI.
@@ -62,6 +63,14 @@ abstract class AdminRepository {
     required String truckId,
     required String driverId,
   });
+  /// تأجيل شحنة: نافذة جديدة وسبب، والخادم بيحفظ القديم والجديد في التاريخ.
+  Future<Result<void>> postponeOrder({
+    required String orderId,
+    required DateTime windowStart,
+    required DateTime windowEnd,
+    required String reason,
+  });
+
   Future<Result<void>> overrideTrip({
     required String tripId,
     required String status,
@@ -435,6 +444,27 @@ class ApiAdminRepository implements AdminRepository {
     final result = await _api.postJson(
       AdminEndpoints.tripAssign(tripId),
       body: {'truckId': truckId, 'driverId': driverId},
+    );
+    return result.fold(
+      (_) => const Success<void>(null),
+      (error) => Err<void>(error),
+    );
+  }
+
+  @override
+  Future<Result<void>> postponeOrder({
+    required String orderId,
+    required DateTime windowStart,
+    required DateTime windowEnd,
+    required String reason,
+  }) async {
+    final result = await _api.postJson(
+      AdminEndpoints.postponeOrder(orderId),
+      body: {
+        'windowStart': isoWithOffset(windowStart),
+        'windowEnd': isoWithOffset(windowEnd),
+        'reason': reason,
+      },
     );
     return result.fold(
       (_) => const Success<void>(null),

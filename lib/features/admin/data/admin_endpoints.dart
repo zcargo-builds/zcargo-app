@@ -39,6 +39,7 @@ class AdminEndpoints {
 
   // اقتراح السواق وبيانات قائمة النقل الدولي
   static String driverSuggestions(String orderId) => '/v1/admin/orders/$orderId/driver-suggestions';
+  static String postponeOrder(String orderId) => '/v1/admin/orders/$orderId/postpone';
   static const String intlTariffs = '/v1/intl-tariffs';
   static String intlTariff(String id) => '/v1/admin/intl-tariffs/$id';
   static const String currencyNotes = '/v1/admin/currency-notes';

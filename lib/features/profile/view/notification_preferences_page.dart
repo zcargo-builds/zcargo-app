@@ -43,7 +43,8 @@ class _NotificationPreferencesPageState extends State<NotificationPreferencesPag
     final repo = locator<ClientRepository>();
     setState(() => _saving = item.category);
     String? failure;
-    for (final channel in item.channels.keys) {
+    // بنحفظ القنوات المتاحة بس: القناة اللي مفيش لها مزوّد مالهاش تفضيل يُحفظ.
+    for (final channel in item.availableChannels) {
       final r = await repo.setNotificationPreference(category: item.category, channel: channel, enabled: on);
       failure ??= r.errorOrNull?.code;
     }
@@ -85,6 +86,13 @@ class _NotificationPreferencesPageState extends State<NotificationPreferencesPag
                       'لو قفلت فئة، مفيش إشعار منها هيتسجل ولا هيتبعت على أي قناة.',
                       style: Tokens.caption.copyWith(color: Tokens.inkSoft),
                     ),
+                    if (_items.any((i) => i.unavailableChannels.isNotEmpty)) ...[
+                      const SizedBox(height: Tokens.s2),
+                      Text(
+                        'واتساب والرسائل مش متاحين حالياً: مفيش مزوّد مربوط بيهم، فمش هتوصلك رسالة عليهم لحد ما يتفعّلوا.',
+                        style: Tokens.caption.copyWith(color: Tokens.inkSoft),
+                      ),
+                    ],
                     const SizedBox(height: Tokens.s3),
                     for (final item in _items)
                       Container(
@@ -103,7 +111,9 @@ class _NotificationPreferencesPageState extends State<NotificationPreferencesPag
                                 children: [
                                   Text(item.labelAr, style: Tokens.h3),
                                   Text(
-                                    item.channels.entries.map((e) => _channelAr(e.key)).join(' · '),
+                                    item.channels.keys
+                                        .map((c) => isAvailable(item, c) ? _channelAr(c) : '${_channelAr(c)} (مش متاح)')
+                                        .join(' · '),
                                     style: Tokens.caption.copyWith(color: Tokens.inkSoft),
                                   ),
                                 ],
@@ -123,6 +133,8 @@ class _NotificationPreferencesPageState extends State<NotificationPreferencesPag
                 ),
     );
   }
+
+  bool isAvailable(NotificationCategoryPref item, String channel) => item.isAvailable(channel);
 
   String _channelAr(String channel) => switch (channel) {
         'whatsapp' => 'واتساب',

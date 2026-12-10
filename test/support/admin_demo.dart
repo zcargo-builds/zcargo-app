@@ -425,6 +425,15 @@ class DemoAdminRepository implements AdminRepository {
   }
 
   @override
+  Future<Result<void>> postponeOrder({
+    required String orderId,
+    required DateTime windowStart,
+    required DateTime windowEnd,
+    required String reason,
+  }) async =>
+      const Success<void>(null);
+
+  @override
   Future<Result<void>> overrideTrip({
     required String tripId,
     required String status,

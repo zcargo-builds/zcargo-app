@@ -454,6 +454,15 @@ class _AdminOrderSheetState extends State<_AdminOrderSheet> {
                   child: Text(l10n.adminApply),
                 ),
               ),
+              const SizedBox(height: Tokens.s2),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: _busy ? null : _postpone,
+                  icon: const Icon(Icons.event_repeat_outlined, size: 18),
+                  label: const Text('تأجيل الشحنة'),
+                ),
+              ),
             ],
           ],
         ),
@@ -508,6 +517,67 @@ class _AdminOrderSheetState extends State<_AdminOrderSheet> {
       _busy = false;
       _error = result.errorOrNull?.message;
       _notice = result.isSuccess ? 'تم تعيين الشاحنة والسائق' : null;
+    });
+    if (result.isSuccess) _finish();
+  }
+
+  /// تأجيل الشحنة: يوم وساعة وسبب. الخادم بيرفض الوقت اللي فات أو نهاية
+  /// قبل البداية، وبيحفظ النافذة القديمة والجديدة في تاريخ الطلب.
+  Future<void> _postpone() async {
+    final now = DateTime.now();
+    final date = await showDatePicker(
+      context: context,
+      initialDate: now.add(const Duration(days: 1)),
+      firstDate: DateTime(now.year, now.month, now.day),
+      lastDate: now.add(const Duration(days: 120)),
+    );
+    if (date == null || !mounted) return;
+    final time = await showTimePicker(context: context, initialTime: const TimeOfDay(hour: 9, minute: 0));
+    if (time == null || !mounted) return;
+    final start = DateTime(date.year, date.month, date.day, time.hour, time.minute);
+    if (start.isBefore(DateTime.now())) {
+      setState(() => _error = 'الوقت اللي اخترته فات، اختار وقت جاي.');
+      return;
+    }
+    final reason = TextEditingController();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('سبب التأجيل'),
+        content: TextField(
+          controller: reason,
+          maxLength: 500,
+          decoration: const InputDecoration(hintText: 'مثال: السواق مش متاح'),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('إلغاء')),
+          FilledButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('تأجيل')),
+        ],
+      ),
+    );
+    final why = reason.text.trim();
+    reason.dispose();
+    if (confirmed != true || !mounted) return;
+    if (why.length < 3) {
+      setState(() => _error = 'اكتب سبب التأجيل.');
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+      _notice = null;
+    });
+    final result = await widget.repository.postponeOrder(
+      orderId: widget.order.id,
+      windowStart: start,
+      windowEnd: start.add(const Duration(hours: 3)),
+      reason: why,
+    );
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _error = result.errorOrNull?.message;
+      _notice = result.isSuccess ? 'تم تأجيل الشحنة والعميل اتبلغ' : null;
     });
     if (result.isSuccess) _finish();
   }
