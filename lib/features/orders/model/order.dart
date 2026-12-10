@@ -1,3 +1,5 @@
+import 'shipment_box.dart';
+
 /// نموذج الطلب كما يرجعه الـAPI (GET /v1/orders و GET /v1/orders/:id).
 /// القراءة متسامحة مع الأسماء: snake_case أو camelCase، وكائنات متداخلة.
 class Order {
@@ -15,6 +17,11 @@ class Order {
     this.priceTotal,
     this.currency = 'EGP',
     this.pickupWindowStart,
+    this.boxes = const [],
+    this.actualWeightKg,
+    this.volumetricWeightKg,
+    this.chargeableWeightKg,
+    this.chargeableBasis,
   });
 
   final String id;
@@ -23,6 +30,18 @@ class Order {
   final String? pickupAddress;
   final String? dropoffAddress;
   final double? weightKg;
+
+  /// كراتين الشحنة كما عرّفها العميل (فاضية للطلبات القديمة والمركبة بس).
+  final List<ShipmentBox> boxes;
+
+  /// أرقام الوزن من آخر تسعيرة: الفعلي، الحجمي، والمحتسب.
+  final double? actualWeightKg;
+  final double? volumetricWeightKg;
+  final double? chargeableWeightKg;
+  final String? chargeableBasis;
+
+  bool get chargedOnVolume => chargeableBasis == 'volumetric';
+  int get boxCount => boxes.fold(0, (sum, b) => sum + b.quantity);
   final String? cargoDescription;
   final DateTime? createdAt;
   final String? tripId;
@@ -54,7 +73,24 @@ class Order {
       currency: _str(json, ['currency']) ?? 'EGP',
       pickupWindowStart: _date(json, ['pickup_window_start', 'pickupWindowStart']) ??
           _date(pickup, ['window_start', 'windowStart']),
+      boxes: _boxes(json['boxes']),
+      actualWeightKg: _num(json, ['actual_weight_kg', 'actualWeightKg']) ??
+          _num(_asMap(json['chargeable']), ['actualWeightKg', 'actual_weight_kg']),
+      volumetricWeightKg: _num(json, ['volumetric_weight_kg', 'volumetricWeightKg']) ??
+          _num(_asMap(json['chargeable']), ['volumetricWeightKg', 'volumetric_weight_kg']),
+      chargeableWeightKg: _num(json, ['chargeable_weight_kg', 'chargeableWeightKg']) ??
+          _num(_asMap(json['chargeable']), ['chargeableWeightKg', 'chargeable_weight_kg']),
+      chargeableBasis: _str(json, ['chargeable_basis', 'chargeableBasis']) ??
+          _str(_asMap(json['chargeable']), ['chargeableBasis', 'chargeable_basis']),
     );
+  }
+
+  static List<ShipmentBox> _boxes(Object? value) {
+    if (value is! List) return const [];
+    return value
+        .whereType<Map>()
+        .map((b) => ShipmentBox.fromJson(Map<String, dynamic>.from(b)))
+        .toList(growable: false);
   }
 
   static Map<String, dynamic>? _asMap(Object? value) {

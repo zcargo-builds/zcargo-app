@@ -10,6 +10,10 @@ class Quote {
     this.distanceSource,
     this.mode,
     this.chargeableWeightKg,
+    this.actualWeightKg,
+    this.volumetricWeightKg,
+    this.chargeableBasis,
+    this.volumetricDivisor,
     this.freight,
     this.customsFee,
     this.docsFee,
@@ -36,6 +40,18 @@ class Quote {
   final String? distanceSource;
   final String? mode;
   final double? chargeableWeightKg;
+
+  /// الأوزان الثلاثة: الفعلي من الكراتين، الحجمي من الأبعاد ÷ المعامل،
+  /// والمحتسب (الأكبر) وهو اللي السعر بيتحسب عليه فعلاً.
+  final double? actualWeightKg;
+  final double? volumetricWeightKg;
+
+  /// 'actual' أو 'volumetric' — بنقول للعميل مين اللي اتغلب.
+  final String? chargeableBasis;
+  final int? volumetricDivisor;
+
+  /// الوزن الحجمي هو اللي بيتحاسب عليه.
+  bool get chargedOnVolume => chargeableBasis == 'volumetric';
   final double? freight;
   final double? customsFee;
   final double? docsFee;
@@ -74,6 +90,12 @@ class Quote {
       distanceSource: json['distanceSource'] as String? ?? json['distance_source'] as String?,
       mode: json['mode'] as String?,
       chargeableWeightKg: d(json['chargeableWeightKg'] ?? json['chargeable_weight_kg']),
+      actualWeightKg: d(json['actualWeightKg'] ?? json['actual_weight_kg']),
+      volumetricWeightKg: d(json['volumetricWeightKg'] ?? json['volumetric_weight_kg']),
+      chargeableBasis: json['chargeableBasis'] as String? ?? json['chargeable_basis'] as String?,
+      volumetricDivisor: (json['volumetricDivisor'] ?? json['volumetric_divisor']) is num
+          ? ((json['volumetricDivisor'] ?? json['volumetric_divisor']) as num).toInt()
+          : null,
       freight: d(json['freight']),
       customsFee: d(json['customsFee'] ?? json['customs_fee']),
       docsFee: d(json['docsFee'] ?? json['docs_fee']),
