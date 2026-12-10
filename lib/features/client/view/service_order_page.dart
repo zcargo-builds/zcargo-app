@@ -144,8 +144,9 @@ class _ServiceOrderPageState extends State<ServiceOrderPage> {
       case ServiceKind.freight:
         final t = double.tryParse(_tons.text.trim().replaceAll(',', '.'));
         final v = double.tryParse(_volume.text.trim().replaceAll(',', '.'));
-        if (t == null || v == null || t <= 0 || v <= 0) return null;
-        return LoadEstimate(weightKg: t * 1000, volumeM3: v);
+        // الوزن إجباري، والحجم اختياري: من غير مقاسات بنكمّل بالوزن الفعلي.
+        if (t == null || t <= 0) return null;
+        return LoadEstimate(weightKg: t * 1000, volumeM3: (v == null || v <= 0) ? 0 : v);
     }
   }
 
@@ -211,7 +212,7 @@ class _ServiceOrderPageState extends State<ServiceOrderPage> {
         case ServiceKind.governorates:
           break;
         case ServiceKind.freight:
-          if (_load0 == null) return 'اكتب الوزن بالطن والحجم بالمتر المكعب.';
+          if (_load0 == null) return 'اكتب الوزن بالطن. الحجم اختياري.';
       }
       if (kind != ServiceKind.furniture && _load0 != null && _truck == null) {
         return 'الحمولة أكبر من أي مركبة متاحة${_cooling ? ' (أو مفيش مركبة مبرّدة تكفيها)' : ''}. قسّمها على أكتر من طلب أو كلّم الدعم.';
@@ -315,7 +316,7 @@ class _ServiceOrderPageState extends State<ServiceOrderPage> {
   String _message(ApiException? e) => switch (e?.code) {
         'distance_unavailable' => 'مقدرناش نحسب المسافة بين العنوانين. افتح العنوان وحدد الموقع على الخريطة.',
         'network_unavailable' => 'مفيش اتصال بالإنترنت. اتأكد منه وجرّب تاني. بياناتك لسه موجودة، وتقدر تحفظها كمسودة.',
-        'weight_exceeds_truck_capacity' || 'volume_exceeds_truck_capacity' => 'الحمولة أكبر من سعة المركبة. قلّل الحمولة أو كلّم الدعم.',
+        'weight_exceeds_truck_capacity' || 'volume_exceeds_truck_capacity' => 'الحمولة أكبر من سعة المركبة. قلّل الحمولة أو كلّم الدعم. الشحن الزائد على مسؤولية العميل دون أدنى مسؤولية على الشركة.',
         'truck_type_cannot_carry_cooled_cargo' => 'المركبة دي مش مبرّدة. اختار مركبة مبرّدة.',
         _ => 'تعذر إرسال الطلب (${e?.code ?? 'unknown'}). جرّب تاني بعد شوية.',
       };

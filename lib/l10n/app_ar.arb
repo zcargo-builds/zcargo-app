@@ -89,7 +89,7 @@
   "statusQuoted": "تم التسعير",
   "statusConfirmed": "مؤكد",
   "statusScheduled": "مجدولة",
-  "statusAssigned": "مُعيّن لشاحنة",
+  "statusAssigned": "تم تعيين الشحنة",
   "statusInProgress": "قيد التنفيذ",
   "statusDriverEnRoute": "السائق في الطريق للاستلام",
   "statusAtPickup": "عند نقطة الاستلام",
@@ -193,7 +193,7 @@
   "clientHomeServiceSupport": "الدعم",
   "clientHomeServiceSupportSub": "تواصل معنا",
   "clientHomeIntlShipping": "شحن دولي",
-  "clientHomeIntlShippingSub": "من وإلى مصر — إنكوترمز ومدة متوقعة",
+  "clientHomeIntlShippingSub": "من وإلى مصر — سعر ومدة متوقعة",
   "clientHomeOrderNow": "لطلب شحنة الآن",
   "@clientHomeGreetingName": {
     "placeholders": {
@@ -217,7 +217,7 @@
   "modeAir": "جوي",
   "createSeaRate": "45 ج.م/كجم",
   "createAirRate": "320 ج.م/كجم",
-  "createIncoterm": "شرط التسليم (Incoterm)",
+  "createIncoterm": "شروط التسليم",
   "createClientRef": "مرجع داخلي (اختياري)",
   "createCargoDesc": "وصف البضاعة (اختياري)",
   "createCargoDescHint": "أثاث مكتبي مفكك",
@@ -325,8 +325,8 @@
       }
     }
   },
-  "createErrWeight": "الوزن أكبر من سعة الشاحنة المختارة. اختر شاحنة أكبر أو قلّل الحمولة.",
-  "createErrVolume": "الحجم أكبر من سعة الشاحنة المختارة. اختر شاحنة أكبر أو قلّل الحجم.",
+  "createErrWeight": "الوزن أكبر من سعة الشاحنة المختارة. اختر شاحنة أكبر أو قلّل الحمولة. الشحن الزائد على مسؤولية العميل دون أدنى مسؤولية على الشركة.",
+  "createErrVolume": "الحجم أكبر من سعة الشاحنة المختارة. اختر شاحنة أكبر أو قلّل الحجم. الشحن الزائد على مسؤولية العميل دون أدنى مسؤولية على الشركة.",
   "createErrCooling": "الشاحنة المختارة مش مبردة. اختر شاحنة مبردة أو ألغِ التبريد.",
   "adminAccessDenied": "مكتب العمليات مقصور على أدمن المنصة",
   "adminAccessDeniedHint": "حسابك مش مفعّل كمدير. كلّم صاحب الحساب لو المفروض يكون عندك الصلاحية دي.",

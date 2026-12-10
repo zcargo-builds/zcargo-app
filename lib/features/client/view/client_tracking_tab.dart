@@ -66,7 +66,7 @@ class _ClientTrackingTabState extends State<ClientTrackingTab> {
     'draft': 'مسودة',
     'quoted': 'تم التسعير',
     'confirmed': 'مؤكد',
-    'assigned': 'تم تعيين شاحنة',
+    'assigned': 'تم تعيين الشحنة',
     'in_progress': 'في الطريق',
     'delivered': 'تم التسليم',
     'cancelled': 'ملغي',
@@ -82,7 +82,7 @@ class _ClientTrackingTabState extends State<ClientTrackingTab> {
         children: [
           ClientBrandHeader(
             title: 'تتبع الشحنة',
-            subtitle: 'موقع الشاحنة لحظة بلحظة',
+            subtitle: 'موقع الشحنة لحظة بلحظة',
             action: _GlassAction(
               icon: Icons.refresh_rounded,
               tooltip: 'تحديث',
@@ -152,7 +152,7 @@ class _ClientTrackingTabState extends State<ClientTrackingTab> {
                         child: Center(
                           child: Padding(
                             padding: EdgeInsets.all(Tokens.s4),
-                            child: Text('مفيش شحنة مطابقة للبحث', style: TextStyle(fontSize: 14, color: Tokens.inkSoft)),
+                            child: Text('لا توجد شحنة مطابقة للبحث', style: TextStyle(fontSize: 14, color: Tokens.inkSoft)),
                           ),
                         ),
                       )
@@ -207,7 +207,7 @@ class _TrackingEmptyCard extends StatelessWidget {
           ),
           const SizedBox(height: Tokens.s4),
           const Text(
-            'مفيش شحنة في الطريق دلوقتي',
+            'لا توجد شحنة في الطريق حاليًا',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: Tokens.ink),
           ),

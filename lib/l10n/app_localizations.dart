@@ -1175,7 +1175,7 @@ abstract class AppLocalizations {
   /// No description provided for @clientHomeIntlShippingSub.
   ///
   /// In ar, this message translates to:
-  /// **'من وإلى مصر — إنكوترمز ومدة متوقعة'**
+  /// **'من وإلى مصر — سعر ومدة متوقعة'**
   String get clientHomeIntlShippingSub;
 
   /// No description provided for @clientHomeOrderNow.

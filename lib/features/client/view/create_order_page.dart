@@ -5,6 +5,7 @@ import '../../../core/api/api_exception.dart';
 import '../../../core/di/locator.dart';
 import '../../../core/theme/tokens.dart';
 import '../../orders/model/shipment_box.dart';
+import '../flow/service_flow.dart';
 import '../widgets/box_editor.dart';
 import '../../../core/widgets/brand_header.dart';
 import '../../../l10n/app_localizations.dart';
@@ -56,14 +57,21 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
   String _incoterm = 'CIF';
   bool _cooling = false;
   /// التسعير بالوزن والحجم زي الأول، أو بأبعاد كراتين العميل.
-  bool _byBoxes = false;
-  List<ShipmentBox> _boxes = const [];
+  bool _byBoxes = true;
+  // كرتونة واحدة فاضية من الأول: الصفحة بتفتح على الكراتين زي أرامكس،
+  // فالعميل لازم يلاقي مكان يكتب فيه المقاسات على طول.
+  List<ShipmentBox> _boxes = const [
+    ShipmentBox(lengthCm: 0, widthCm: 0, heightCm: 0, weightKg: 0),
+  ];
   bool _busy = false;
   String? _error;
 
   String? _pickupId;
   String? _dropoffId;
   String? _truckTypeId;
+
+  /// العميل اختار المركبة بنفسه: بعدها مبنغيّرش اختياره باقتراح.
+  bool _truckTouched = false;
   List<SavedAddress> _addresses = const [];
   List<TruckTypeOption> _truckTypes = const [];
 
@@ -111,18 +119,56 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
       if (_pickupId == null && _addresses.isNotEmpty) {
         _pickupId = _addresses.first.id;
       }
-      if (_truckTypeId == null && _truckTypes.isNotEmpty) {
-        final wanted = widget.truckTypeCode;
-        final match = wanted == null
-            ? null
-            : _truckTypes
-                  .where((t) => t.code == wanted)
-                  .toList(growable: false);
-        _truckTypeId = (match != null && match.isNotEmpty)
-            ? match.first.id
-            : _truckTypes.first.id;
+      // مبنحطّش أصغر مركبة كافتراضي: العميل اللي حسب ٤٫٥ طن كان بياخد «ربع نقل».
+      // الافتراضي بييجي من الحمولة نفسها، أو من الخدمة اللي فتحت الصفحة.
+      final wanted = widget.truckTypeCode;
+      if (_truckTypeId == null && wanted != null) {
+        final match = _truckTypes.where((t) => t.code == wanted).toList(growable: false);
+        if (match.isNotEmpty) {
+          _truckTypeId = match.first.id;
+          _truckTouched = true;
+        }
       }
     });
+  }
+
+  /// الحمولة اللي العميل كتبها: وزن وحجم. الكراتين بتتحسب من أبعادها.
+  LoadEstimate? _loadEstimate() {
+    if (_byBoxes) {
+      if (_boxes.isEmpty) return null;
+      final kg = _boxes.fold<double>(0, (sum, b) => sum + b.totalWeightKg);
+      final m3 = _boxes.fold<double>(0, (sum, b) => sum + b.volumeM3);
+      if (kg <= 0 || m3 <= 0) return null;
+      return LoadEstimate(weightKg: kg, volumeM3: m3);
+    }
+    final kg = double.tryParse(_weight.text.trim());
+    if (kg == null || kg <= 0) return null;
+    final m3 = double.tryParse(_volume.text.trim());
+    return LoadEstimate(weightKg: kg, volumeM3: (m3 == null || m3 <= 0) ? 0 : m3);
+  }
+
+  /// أصغر مركبة تشيل الحمولة بالوزن **والحجم** (الحجمي بيدخل عن طريق سعة الحجم).
+  TruckTypeOption? get _suggestedTruck {
+    final load = _loadEstimate();
+    if (load == null) return null;
+    return pickTruck(_truckTypes, load, cooling: _cooling);
+  }
+
+  void _syncTruck() {
+    if (_truckTouched) return;
+    final pick = _suggestedTruck;
+    setState(() => _truckTypeId = pick?.id ?? _truckTypeId);
+  }
+
+  static String _capacityLabel(TruckTypeOption t) {
+    final kg = t.maxWeightKg;
+    final m3 = t.maxVolumeM3;
+    final w = kg == null
+        ? ''
+        : kg >= 1000
+            ? '${(kg / 1000).toStringAsFixed(kg % 1000 == 0 ? 0 : 1)} طن'
+            : '${kg.toStringAsFixed(0)} كجم';
+    return [if (w.isNotEmpty) w, if (m3 != null) '${m3.toStringAsFixed(0)} م³'].join(' / ');
   }
 
   SavedAddress? _addr(String? id) {
@@ -173,7 +219,7 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
       dropoffLng: dropoff?.lng,
       // في وضع الكراتين الوزن والحجم بيتحسبوا من الأبعاد على الخادم.
       weightKg: _byBoxes ? null : double.parse(_weight.text.trim()),
-      volumeM3: _byBoxes ? null : double.parse(_volume.text.trim()),
+      volumeM3: _byBoxes ? null : double.tryParse(_volume.text.trim()),
       boxes: _byBoxes ? _boxes : null,
       cargoDescription: _cargo.text.trim(),
       requiresCooling: _cooling,
@@ -219,6 +265,7 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
       case 'distance_unavailable':
         return l10n.createErrDistance;
       case 'cargo_must_have_weight_and_volume':
+      case 'cargo_must_have_weight':
         return l10n.createErrCargo;
       case 'network_unavailable':
         return l10n.createErrNetwork;
@@ -292,7 +339,10 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
                         if (_byBoxes)
                           BoxEditor(
                             boxes: _boxes,
-                            onChanged: (b) => setState(() => _boxes = b),
+                            onChanged: (b) {
+                              setState(() => _boxes = b);
+                              _syncTruck();
+                            },
                           )
                         else
                           _cargoFields(),
@@ -497,11 +547,33 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
           isExpanded: true,
           decoration: InputDecoration(labelText: l10n.createTruckClass),
           items: _truckTypes
-              .map((t) => DropdownMenuItem(value: t.id, child: Text(t.nameAr)))
+              .map((t) => DropdownMenuItem(
+                    value: t.id,
+                    child: Text(
+                      '${t.nameAr} — حتى ${_capacityLabel(t)}',
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ))
               .toList(growable: false),
           validator: (v) => v == null ? l10n.createTruckClassRequired : null,
-          onChanged: (v) => setState(() => _truckTypeId = v),
+          onChanged: (v) => setState(() {
+            _truckTypeId = v;
+            _truckTouched = true;
+          }),
         ),
+        if (!_international) ...[
+          const SizedBox(height: Tokens.s2),
+          if (_suggestedTruck != null)
+            Text(
+              'المركبة المقترحة: ${_suggestedTruck!.nameAr} — أصغر مركبة تشيل ${_loadEstimate() == null ? 'الحمولة' : 'الوزن والحجم دول'}.',
+              style: Tokens.caption.copyWith(color: Tokens.inkSoft),
+            )
+          else if (_loadEstimate() != null && _truckTypes.isNotEmpty)
+            Text(
+              'الحمولة دي أكبر من أكبر مركبة متاحة. قلّل الحمولة أو كلّم الدعم. الشحن الزائد على مسؤولية العميل دون أدنى مسؤولية على الشركة.',
+              style: Tokens.caption.copyWith(color: Tokens.danger),
+            ),
+        ],
       ],
     );
   }
@@ -727,6 +799,7 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
                   FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
                 ],
                 decoration: InputDecoration(labelText: l10n.weight),
+                onChanged: (_) => _syncTruck(),
                 validator: (v) {
                   final d = double.tryParse((v ?? '').trim());
                   return (d == null || d <= 0)
@@ -745,12 +818,15 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
                 inputFormatters: [
                   FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
                 ],
-                decoration: InputDecoration(labelText: l10n.volumeM3),
+                // الحجم اختياري زي أرامكس: اللي معاه مقاسات يكتبها، واللي مش
+                // عارفها بيكمّل بالوزن من غير ما الطلب يتوقف.
+                decoration: InputDecoration(labelText: '${l10n.volumeM3} (اختياري)'),
+                onChanged: (_) => _syncTruck(),
                 validator: (v) {
-                  final d = double.tryParse((v ?? '').trim());
-                  return (d == null || d <= 0)
-                      ? l10n.createVolumeInvalid
-                      : null;
+                  final t = (v ?? '').trim();
+                  if (t.isEmpty) return null;
+                  final d = double.tryParse(t);
+                  return (d == null || d <= 0) ? l10n.createVolumeInvalid : null;
                 },
               ),
             ),

@@ -246,7 +246,7 @@ class _TrackingViewState extends State<_TrackingView> {
                         const SizedBox(height: Tokens.s4),
                         ZcStateStrip(
                           title: l10n.noPosition,
-                          message: 'لم يصل أي موقع من الشاحنة بعد. اضغط تحديث.',
+                          message: 'لم يصل أي موقع للشحنة بعد. اضغط تحديث.',
                           icon: Icons.satellite_alt_outlined,
                           tone: IconTone.neutral,
                         ),

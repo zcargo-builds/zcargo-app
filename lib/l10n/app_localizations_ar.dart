@@ -278,7 +278,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get statusScheduled => 'مجدولة';
 
   @override
-  String get statusAssigned => 'مُعيّن لشاحنة';
+  String get statusAssigned => 'تم تعيين الشحنة';
 
   @override
   String get statusInProgress => 'قيد التنفيذ';
@@ -556,7 +556,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get clientHomeIntlShipping => 'شحن دولي';
 
   @override
-  String get clientHomeIntlShippingSub => 'من وإلى مصر — إنكوترمز ومدة متوقعة';
+  String get clientHomeIntlShippingSub => 'من وإلى مصر — سعر ومدة متوقعة';
 
   @override
   String get clientHomeOrderNow => 'لطلب شحنة الآن';
@@ -607,7 +607,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get createAirRate => '320 ج.م/كجم';
 
   @override
-  String get createIncoterm => 'شرط التسليم (Incoterm)';
+  String get createIncoterm => 'شروط التسليم';
 
   @override
   String get createClientRef => 'مرجع داخلي (اختياري)';
@@ -795,11 +795,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get createErrWeight =>
-      'الوزن أكبر من سعة الشاحنة المختارة. اختر شاحنة أكبر أو قلّل الحمولة.';
+      'الوزن أكبر من سعة الشاحنة المختارة. اختر شاحنة أكبر أو قلّل الحمولة. الشحن الزائد على مسؤولية العميل دون أدنى مسؤولية على الشركة.';
 
   @override
   String get createErrVolume =>
-      'الحجم أكبر من سعة الشاحنة المختارة. اختر شاحنة أكبر أو قلّل الحجم.';
+      'الحجم أكبر من سعة الشاحنة المختارة. اختر شاحنة أكبر أو قلّل الحجم. الشحن الزائد على مسؤولية العميل دون أدنى مسؤولية على الشركة.';
 
   @override
   String get createErrCooling =>

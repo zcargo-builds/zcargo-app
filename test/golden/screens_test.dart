@@ -32,6 +32,7 @@ import 'package:zcargo_app/features/client/model/intl_lane.dart';
 import 'package:zcargo_app/features/client/view/client_home_page.dart';
 import 'package:zcargo_app/features/client/view/create_order_page.dart';
 import 'package:zcargo_app/features/orders/data/orders_repository.dart';
+import 'package:zcargo_app/features/orders/model/order.dart';
 import 'package:zcargo_app/features/client/view/notifications_page.dart';
 import 'package:zcargo_app/features/client/view/support_page.dart';
 import 'package:zcargo_app/features/client/view/addresses_page.dart';
@@ -44,6 +45,14 @@ import 'package:zcargo_app/features/profile/view/edit_profile_page.dart';
 import 'package:zcargo_app/core/theme/tokens.dart';
 import 'package:zcargo_app/features/driver/view/driver_widgets.dart';
 import 'package:zcargo_app/features/driver/view/driver_trip_detail_page.dart' show fmtWindow;
+
+class _EmptyOrdersRepo implements OrdersRepository {
+  @override
+  Future<Result<List<Order>>> list({String? status, int? limit}) async =>
+      const Success(<Order>[]);
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
 
 class _FakeClientRepo implements ClientRepository {
   @override
@@ -222,17 +231,54 @@ void main() {
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/21_order_detail_boxes.png'));
   });
 
+  testWidgets('tracking tab empty', (tester) async {
+    _sizePhone(tester);
+    final getIt = GetIt.instance;
+    getIt.unregister<OrdersRepository>();
+    getIt.registerSingleton<OrdersRepository>(_EmptyOrdersRepo());
+    addTearDown(() {
+      getIt.unregister<OrdersRepository>();
+      getIt.registerSingleton<OrdersRepository>(DemoOrdersRepository());
+    });
+    await tester.pumpWidget(_app(const ClientTrackingTab()));
+    await tester.pumpAndSettle();
+    await _precacheImages(tester);
+    await expectLater(
+        find.byType(MaterialApp), matchesGoldenFile('goldens/20_tracking_empty.png'));
+  });
+
+  testWidgets('vehicle suggestion by load', (tester) async {
+    _sizePhone(tester);
+    await tester.pumpWidget(_app(const CreateOrderPage()));
+    await tester.pumpAndSettle();
+    // الصفحة بتفتح على الكراتين، وبنحوّل للوزن والحجم عشان نجرّب الترشيح.
+    await tester.tap(find.text('بالوزن والحجم'));
+    await tester.pumpAndSettle();
+    final fields = find.byType(TextField);
+    await tester.enterText(fields.at(0), '4500');
+    await tester.enterText(fields.at(1), '20');
+    await tester.pumpAndSettle();
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView).first, const Offset(0, -120));
+    await tester.pumpAndSettle();
+    await expectLater(
+        find.byType(MaterialApp), matchesGoldenFile('goldens/23_truck_suggestion.png'));
+  });
+
   testWidgets('box editor', (tester) async {
     _sizePhone(tester);
     await tester.pumpWidget(_app(const CreateOrderPage()));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('بأبعاد الكراتين'));
-    await tester.pumpAndSettle();
+    // الصفحة بتفتح على الكراتين افتراضيًا (زي أرامكس).
     final fields = find.byType(TextField);
     await tester.enterText(fields.at(0), '99');
     await tester.enterText(fields.at(1), '99');
     await tester.enterText(fields.at(2), '99');
     await tester.enterText(fields.at(3), '4');
+    await tester.pumpAndSettle();
+    // زرار «إضافة كرتونة أخرى» تحت شريط الإرسال الثابت، فبننزل له الأول.
+    await tester.drag(find.byType(ListView).first, const Offset(0, -140));
     await tester.pumpAndSettle();
     await tester.tap(find.text('إضافة كرتونة أخرى'));
     await tester.pumpAndSettle();
@@ -243,10 +289,7 @@ void main() {
     await tester.enterText(f2.at(6), '30');
     await tester.enterText(f2.at(7), '2');
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('أكثر').last);
-    await tester.tap(find.byTooltip('أكثر').last);
-    await tester.pumpAndSettle();
-    await tester.drag(find.byType(ListView).first, const Offset(0, -260));
+    await tester.drag(find.byType(ListView).first, const Offset(0, -160));
     await tester.pumpAndSettle();
     // بنشيل المؤشر من الحقل عشان اللقطة تبان نضيفة من غير علامة الكتابة.
     FocusManager.instance.primaryFocus?.unfocus();
