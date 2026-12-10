@@ -48,7 +48,8 @@ class AdminOrder {
 
   bool get showsRoadDistance => (shipmentScope ?? 'domestic') == 'domestic';
 
-  bool get needsAssignment => tripId == null || tripId!.isEmpty;
+  /// الملغي مش محتاج تعيين: مفيش رحلة هتتنفذ عليه.
+  bool get needsAssignment => status != 'cancelled' && (tripId == null || tripId!.isEmpty);
 
   bool get isLive =>
       status == 'scheduled' ||

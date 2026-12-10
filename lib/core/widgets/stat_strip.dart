@@ -47,12 +47,14 @@ class _StatCell extends StatelessWidget {
           Icon(stat.icon, size: 16, color: Tokens.inkFaint),
           const SizedBox(height: Tokens.s1),
         ],
-        Text(
-          stat.value,
-          textAlign: TextAlign.center,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: Tokens.h3.copyWith(color: Tokens.ink),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            stat.value,
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            style: Tokens.h3.copyWith(color: Tokens.ink),
+          ),
         ),
         const SizedBox(height: 2),
         Text(

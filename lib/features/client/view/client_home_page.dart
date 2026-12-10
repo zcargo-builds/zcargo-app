@@ -6,7 +6,6 @@ import '../../../core/auth/session_cubit.dart';
 import '../../../core/di/locator.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../wallet/view/wallet_page.dart';
 import '../data/client_repository.dart';
 import '../model/client_models.dart';
 import 'addresses_page.dart';
@@ -589,8 +588,9 @@ class ClientWalletLinks extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // المحفظة لسه صفحة «قريبًا»: مبنحطّش لينك بيودّي العميل لصفحة فاضية.
+    // الصفحة نفسها موجودة ومتاحة من الكود لما تبقى حقيقية.
     final links = <({IconData icon, String title, Widget page})>[
-      (icon: Icons.account_balance_wallet_outlined, title: 'المحفظة', page: const WalletPage()),
       (icon: Icons.place_outlined, title: 'العناوين', page: const AddressesPage()),
     ];
     return Row(
