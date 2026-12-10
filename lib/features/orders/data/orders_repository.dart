@@ -5,6 +5,7 @@ import '../model/order.dart';
 import '../model/order_rating.dart';
 import '../model/quote.dart';
 import '../model/trip_event.dart';
+import '../model/shipment_box.dart';
 
 abstract class OrdersRepository {
   Future<Result<List<Order>>> list({String? status, int? limit});
@@ -34,6 +35,7 @@ abstract class OrdersRepository {
     String? incoterm,
     String? mode,
     String? intlLaneId,
+    List<ShipmentBox>? boxes,
   });
 
   /// إعادة تسعير طلب موجود (بعد تعديل الحمولة مثلاً).
@@ -109,6 +111,7 @@ class ApiOrdersRepository implements OrdersRepository {
     String? incoterm,
     String? mode,
     String? intlLaneId,
+    List<ShipmentBox>? boxes,
   }) async {
     final created = await _api.postJson(Endpoints.orders, body: {
       // إحداثيات العنوان المحفوظ بتتبعت لما تكون معروفة. لو مش معروفة بنسيبها
@@ -143,6 +146,7 @@ class ApiOrdersRepository implements OrdersRepository {
       if (incoterm != null) 'incoterm': incoterm,
       // سطر الوجهة الدولي: الخادم بيسعّر عليه وقت الإنشاء.
       if (intlLaneId != null) 'intlLaneId': intlLaneId,
+      if (boxes != null && boxes.isNotEmpty) 'boxes': boxes.map((b) => b.toJson()).toList(growable: false),
       'source': 'dashboard',
     });
     final orderJson = created.valueOrNull;

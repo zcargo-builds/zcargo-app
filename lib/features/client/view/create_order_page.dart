@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/di/locator.dart';
 import '../../../core/theme/tokens.dart';
+import '../../orders/model/shipment_box.dart';
+import '../widgets/box_editor.dart';
 import '../../../core/widgets/brand_header.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../client/data/client_repository.dart';
@@ -53,6 +55,9 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
   late bool _international = false;
   String _incoterm = 'CIF';
   bool _cooling = false;
+  /// التسعير بالوزن والحجم زي الأول، أو بأبعاد كراتين العميل.
+  bool _byBoxes = false;
+  List<ShipmentBox> _boxes = const [];
   bool _busy = false;
   String? _error;
 
@@ -127,8 +132,29 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
     return null;
   }
 
+  /// كرتونة ناقصة (مقاس أو وزن صفر) مش طلب صالح: بنوقف قبل ما ننده الخادم.
+  String? _boxesError() {
+    if (_boxes.isEmpty) return 'ضيف كرتونة واحدة على الأقل.';
+    for (var i = 0; i < _boxes.length; i++) {
+      final b = _boxes[i];
+      if (b.lengthCm <= 0 || b.widthCm <= 0 || b.heightCm <= 0) {
+        return 'كرتونة ${i + 1}: اكتب الطول والعرض والارتفاع.';
+      }
+      if (b.weightKg <= 0) return 'كرتونة ${i + 1}: اكتب الوزن.';
+    }
+    return null;
+  }
+
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (_byBoxes) {
+      final boxError = _boxesError();
+      if (boxError != null) {
+        setState(() => _error = boxError);
+        return;
+      }
+    } else if (!_formKey.currentState!.validate()) {
+      return;
+    }
     setState(() {
       _busy = true;
       _error = null;
@@ -145,8 +171,10 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
       pickupLng: pickup?.lng,
       dropoffLat: dropoff?.lat,
       dropoffLng: dropoff?.lng,
-      weightKg: double.parse(_weight.text.trim()),
-      volumeM3: double.parse(_volume.text.trim()),
+      // في وضع الكراتين الوزن والحجم بيتحسبوا من الأبعاد على الخادم.
+      weightKg: _byBoxes ? null : double.parse(_weight.text.trim()),
+      volumeM3: _byBoxes ? null : double.parse(_volume.text.trim()),
+      boxes: _byBoxes ? _boxes : null,
       cargoDescription: _cargo.text.trim(),
       requiresCooling: _cooling,
       truckTypeId: _international ? null : _truckTypeId,
@@ -242,7 +270,35 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
                         : _domesticRoute(canPickAddresses),
                   ),
                   const SizedBox(height: Tokens.s3),
-                  _Card(title: l10n.createCargoSection, child: _cargoFields()),
+                  _Card(
+                    title: l10n.createCargoSection,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SegmentedButton<bool>(
+                          segments: const [
+                            ButtonSegment(value: false, label: Text('بالوزن والحجم')),
+                            ButtonSegment(value: true, label: Text('بأبعاد الكراتين')),
+                          ],
+                          selected: {_byBoxes},
+                          onSelectionChanged: (v) => setState(() {
+                            _byBoxes = v.first;
+                            if (_byBoxes && _boxes.isEmpty) {
+                              _boxes = const [ShipmentBox(lengthCm: 0, widthCm: 0, heightCm: 0, weightKg: 0)];
+                            }
+                          }),
+                        ),
+                        const SizedBox(height: Tokens.s3),
+                        if (_byBoxes)
+                          BoxEditor(
+                            boxes: _boxes,
+                            onChanged: (b) => setState(() => _boxes = b),
+                          )
+                        else
+                          _cargoFields(),
+                      ],
+                    ),
+                  ),
                   const SizedBox(height: Tokens.s4),
                   _Card(title: l10n.createScheduleTitle, child: _scheduleFields()),
                   const SizedBox(height: Tokens.s4),

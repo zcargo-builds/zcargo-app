@@ -4,6 +4,7 @@ import 'package:zcargo_app/features/client/model/client_models.dart';
 import 'package:zcargo_app/features/orders/data/orders_repository.dart';
 import 'package:zcargo_app/features/orders/model/order.dart';
 import 'package:zcargo_app/features/orders/model/quote.dart';
+import 'package:zcargo_app/features/orders/model/shipment_box.dart';
 
 const fakeTrucks = [
   TruckTypeOption(id: 't1', code: 'quarter', nameAr: 'ربع نقل', maxWeightKg: 1500, maxVolumeM3: 12, sortOrder: 10),
@@ -75,6 +76,7 @@ class FakeOrdersRepo implements OrdersRepository {
   Map<String, dynamic>? last;
   @override
   Future<Result<OrderQuoteResult>> create({
+    List<ShipmentBox>? boxes,
     required String pickupAddress,
     required String dropoffAddress,
     double? weightKg,

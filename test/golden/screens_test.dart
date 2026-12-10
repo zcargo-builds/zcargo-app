@@ -211,6 +211,49 @@ void main() {
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/03b_order_detail_scheduled.png'));
   });
 
+  testWidgets('order detail boxes', (tester) async {
+    _sizePhone(tester);
+    await tester.pumpWidget(_app(const OrderDetailPage(orderId: 'ord-1004')));
+    await tester.pumpAndSettle();
+    await _precacheImages(tester);
+    // كارت بيانات الشحنة تحت الطية: بننزل له عشان الدليل يبان في الصورة.
+    await tester.drag(find.byType(ListView).first, const Offset(0, -430));
+    await tester.pumpAndSettle();
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/21_order_detail_boxes.png'));
+  });
+
+  testWidgets('box editor', (tester) async {
+    _sizePhone(tester);
+    await tester.pumpWidget(_app(const CreateOrderPage()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('بأبعاد الكراتين'));
+    await tester.pumpAndSettle();
+    final fields = find.byType(TextField);
+    await tester.enterText(fields.at(0), '99');
+    await tester.enterText(fields.at(1), '99');
+    await tester.enterText(fields.at(2), '99');
+    await tester.enterText(fields.at(3), '4');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('إضافة كرتونة أخرى'));
+    await tester.pumpAndSettle();
+    // الكرتونة التانية بمقاس مختلف: 50×40×30 وزن 2 كجم وعدد 3.
+    final f2 = find.byType(TextField);
+    await tester.enterText(f2.at(4), '50');
+    await tester.enterText(f2.at(5), '40');
+    await tester.enterText(f2.at(6), '30');
+    await tester.enterText(f2.at(7), '2');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('أكثر').last);
+    await tester.tap(find.byTooltip('أكثر').last);
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView).first, const Offset(0, -260));
+    await tester.pumpAndSettle();
+    // بنشيل المؤشر من الحقل عشان اللقطة تبان نضيفة من غير علامة الكتابة.
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/22_box_editor.png'));
+  });
+
   testWidgets('trip tracking', (tester) async {
     _sizePhone(tester);
     await tester.pumpWidget(_app(const TrackingPage(tripId: 'trip-9001', showTiles: false)));

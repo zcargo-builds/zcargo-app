@@ -7,6 +7,7 @@ import 'package:zcargo_app/features/orders/model/trip_event.dart';
 import 'package:zcargo_app/features/orders/model/order.dart';
 import 'package:zcargo_app/features/orders/model/order_rating.dart';
 import 'package:zcargo_app/features/orders/model/quote.dart';
+import 'package:zcargo_app/features/orders/model/shipment_box.dart';
 
 class FakeOrdersRepository implements OrdersRepository {
   @override
@@ -37,6 +38,7 @@ class FakeOrdersRepository implements OrdersRepository {
 
   @override
   Future<Result<OrderQuoteResult>> create({
+    List<ShipmentBox>? boxes,
     required String pickupAddress,
     required String dropoffAddress,
     double? weightKg,

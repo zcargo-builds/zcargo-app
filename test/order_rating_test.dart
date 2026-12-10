@@ -9,6 +9,7 @@ import 'package:zcargo_app/features/orders/model/order.dart';
 import 'package:zcargo_app/features/orders/model/order_rating.dart';
 import 'package:zcargo_app/features/orders/model/quote.dart';
 import 'package:zcargo_app/features/orders/view/order_rating_card.dart';
+import 'package:zcargo_app/features/orders/model/shipment_box.dart';
 
 /// بديل بسيط: كل الدوال غير المستخدمة ترمي استثناءً.
 class _FakeOrders implements OrdersRepository {
@@ -44,6 +45,7 @@ class _FakeOrders implements OrdersRepository {
 
   @override
   Future<Result<OrderQuoteResult>> create({
+    List<ShipmentBox>? boxes,
     required String pickupAddress,
     required String dropoffAddress,
     double? weightKg,

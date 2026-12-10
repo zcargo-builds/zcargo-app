@@ -41,6 +41,10 @@ class Order {
   final String? chargeableBasis;
 
   bool get chargedOnVolume => chargeableBasis == 'volumetric';
+
+  /// الوزن اللي يتعرض في القوايم: الوزن العادي، ولو الشحنة بالكراتين
+  /// فالمحتسب (اللي السعر اتحسب عليه).
+  double? get displayWeightKg => weightKg ?? chargeableWeightKg ?? actualWeightKg;
   int get boxCount => boxes.fold(0, (sum, b) => sum + b.quantity);
   final String? cargoDescription;
   final DateTime? createdAt;

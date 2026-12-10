@@ -612,9 +612,9 @@ class OrderCard extends StatelessWidget {
                         Icon(Icons.scale_outlined, size: 14, color: Tokens.inkFaint),
                         const SizedBox(width: 4),
                         Text(
-                          order.weightKg == null
+                          order.displayWeightKg == null
                               ? '—'
-                              : '${order.weightKg!.toStringAsFixed(0)} كجم',
+                              : '${order.displayWeightKg!.toStringAsFixed(0)} كجم',
                           style: Tokens.caption.copyWith(color: Tokens.inkSoft),
                         ),
                         if (order.createdAt != null) ...[

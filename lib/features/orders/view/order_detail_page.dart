@@ -19,6 +19,7 @@ import '../cubit/order_detail_cubit.dart';
 import '../model/order.dart';
 import 'order_rating_card.dart';
 import 'order_timeline_card.dart';
+import 'shipment_data_card.dart';
 
 class OrderDetailPage extends StatelessWidget {
   const OrderDetailPage({required this.orderId, this.initial, super.key});
@@ -138,9 +139,11 @@ class _OrderDetailView extends StatelessWidget {
                       child: ZcStatStrip(
                         stats: [
                           ZcStat(
-                            value: order.weightKg == null
+                            value: order.displayWeightKg == null
                                 ? '—'
-                                : '${(order.weightKg! / 1000).toStringAsFixed(1)} طن',
+                                : order.displayWeightKg! < 1000
+                                    ? '${order.displayWeightKg!.toStringAsFixed(0)} كجم'
+                                    : '${(order.displayWeightKg! / 1000).toStringAsFixed(1)} طن',
                             label: l10n.weight,
                             icon: Icons.scale_outlined,
                           ),
@@ -205,14 +208,19 @@ class _OrderDetailView extends StatelessWidget {
                                 label: l10n.cargo,
                                 value: order.cargoDescription ?? '—',
                               ),
-                              const Divider(height: 20),
-                              InfoRow(
-                                icon: Icons.scale_outlined,
-                                label: l10n.weight,
-                                value: order.weightKg == null
-                                    ? '—'
-                                    : '${order.weightKg!.toStringAsFixed(0)} كجم',
-                              ),
+                              // الوزن العادي بيظهر بس لما مفيش تفصيل أوزان تحت؛
+                              // مع الكراتين بنعرضه في الأوزان الثلاثة بدل ما يتكرر.
+                              if (order.actualWeightKg == null &&
+                                  order.chargeableWeightKg == null) ...[
+                                const Divider(height: 20),
+                                InfoRow(
+                                  icon: Icons.scale_outlined,
+                                  label: l10n.weight,
+                                  value: order.weightKg == null
+                                      ? '—'
+                                      : '${order.weightKg!.toStringAsFixed(order.weightKg!.truncateToDouble() == order.weightKg! ? 0 : 1)} كجم',
+                                ),
+                              ],
                               const Divider(height: 20),
                               InfoRow(
                                 icon: Icons.event_outlined,
@@ -239,6 +247,14 @@ class _OrderDetailView extends StatelessWidget {
                                     ? l10n.priceOnQuote
                                     : '${order.priceTotal!.toStringAsFixed(2)} ${order.currency}',
                               ),
+                              // الكراتين والأوزان جوه نفس كارت بيانات الشحنة،
+                              // من غير كارت تاني بنفس العنوان.
+                              if (order.boxes.isNotEmpty ||
+                                  order.chargeableWeightKg != null ||
+                                  order.actualWeightKg != null) ...[
+                                const Divider(height: 20),
+                                ShipmentDataContent(order: order),
+                              ],
                             ],
                           ),
                         ),

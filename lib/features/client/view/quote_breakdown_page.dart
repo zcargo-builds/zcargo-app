@@ -4,6 +4,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/brand_header.dart';
 import '../../orders/model/quote.dart';
 import '../../orders/view/order_detail_page.dart';
+import '../../orders/view/shipment_data_card.dart';
 
 String _egp(double? v) => v == null ? '-' : '${v.toStringAsFixed(v.truncateToDouble() == v ? 0 : 2)} ج.م';
 String _num(double v) => v.toStringAsFixed(v.truncateToDouble() == v ? 0 : 1);
@@ -43,7 +44,19 @@ class QuoteBreakdownPage extends StatelessWidget {
                       style: Tokens.body.copyWith(color: Tokens.warning),
                     ),
                   ])
-                else
+                else ...[
+                  if (q.volumetricWeightKg != null || q.chargeableWeightKg != null) ...[
+                    _Box(title: 'الوزن اللي السعر اتحسب عليه', children: [
+                      WeightFigures(
+                        actualKg: q.actualWeightKg,
+                        volumetricKg: q.volumetricWeightKg,
+                        chargeableKg: q.chargeableWeightKg,
+                        basis: q.chargeableBasis,
+                        divisor: q.volumetricDivisor,
+                      ),
+                    ]),
+                    const SizedBox(height: Tokens.s3),
+                  ],
                   _Box(title: 'إزاي اتحسب السعر', children: [
                     _Row('رسوم فتح الطلب', _egp(q.baseFare)),
                     if (q.distanceKm != null)
@@ -63,6 +76,7 @@ class QuoteBreakdownPage extends StatelessWidget {
                       style: Tokens.caption,
                     ),
                   ]),
+                ],
               ],
             ),
           ),

@@ -18,6 +18,7 @@ import 'package:zcargo_app/core/auth/session_cubit.dart';
 import 'package:zcargo_app/core/auth/token_store.dart';
 import 'package:zcargo_app/core/auth/user_role.dart';
 import 'package:zcargo_app/core/result/result.dart';
+import 'package:zcargo_app/features/orders/model/shipment_box.dart';
 
 /// بيانات عرض (demo) لعرض الشاشات قبل تشغيل الـAPI.
 /// ليست بيانات حقيقية ولا تُستخدم في الإنتاج.
@@ -50,6 +51,25 @@ class DemoData {
       // موعد تحميل مجدول: الشاشة لازم تعرضه بتوقيت الجهاز، مش تخفيه.
       pickupWindowStart: DateTime(2026, 12, 11, 9, 0),
       createdAt: DateTime(2026, 12, 2, 14, 40),
+    ),
+    // طلب بالكراتين: نفس أرقام الخادم لـ20 كرتونة 99×99×99 وزن 4 كجم
+    // (فعلي 80، حجمي 3234.3 بمعامل 6000، والمحتسب هو الحجمي).
+    Order(
+      id: 'ord-1004',
+      status: 'confirmed',
+      clientReference: 'ALX-3320',
+      pickupAddress: 'سموحة، الإسكندرية',
+      dropoffAddress: 'شبرا الخيمة، القليوبية',
+      cargoDescription: 'كراتين تعبئة',
+      priceTotal: 3966.59,
+      createdAt: DateTime(2026, 12, 10, 12, 20),
+      boxes: const [
+        ShipmentBox(lengthCm: 99, widthCm: 99, heightCm: 99, weightKg: 4, quantity: 20),
+      ],
+      actualWeightKg: 80,
+      volumetricWeightKg: 3234.33,
+      chargeableWeightKg: 3234.33,
+      chargeableBasis: 'volumetric',
     ),
     Order(
       id: 'ord-1003',
@@ -202,6 +222,7 @@ class DemoOrdersRepository implements OrdersRepository {
 
   @override
   Future<Result<OrderQuoteResult>> create({
+    List<ShipmentBox>? boxes,
     required String pickupAddress,
     required String dropoffAddress,
     double? weightKg,

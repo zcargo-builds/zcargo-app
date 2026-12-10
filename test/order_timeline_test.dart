@@ -10,6 +10,7 @@ import 'package:zcargo_app/features/orders/model/quote.dart';
 import 'package:zcargo_app/features/orders/model/trip_event.dart';
 import 'package:zcargo_app/features/orders/view/order_timeline_card.dart';
 import 'package:zcargo_app/l10n/app_localizations.dart';
+import 'package:zcargo_app/features/orders/model/shipment_box.dart';
 
 class _FakeOrders implements OrdersRepository {
   _FakeOrders(this.events);
@@ -24,6 +25,7 @@ class _FakeOrders implements OrdersRepository {
   Future<Result<Order>> byId(String id) => throw UnimplementedError();
   @override
   Future<Result<OrderQuoteResult>> create({
+    List<ShipmentBox>? boxes,
     required String pickupAddress,
     required String dropoffAddress,
     double? weightKg,

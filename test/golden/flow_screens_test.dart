@@ -145,4 +145,44 @@ void main() {
     );
     await shot(tester, '9_breakdown');
   });
+
+  testWidgets('quote breakdown with weights', (tester) async {
+    await open(
+      tester,
+      QuoteBreakdownPage(
+        truckName: 'تريلا',
+        loadSummary: '20 كرتونة',
+        result: OrderQuoteResult(
+          order: const Order(
+            id: 'abcdef1234567890',
+            status: 'confirmed',
+            pickupAddress: 'الإسكندرية - سموحة - شارع 14',
+            dropoffAddress: 'القليوبية - شبرا الخيمة - شارع 9',
+          ),
+          quote: const Quote(
+            scope: 'domestic',
+            total: 3966.59,
+            currency: 'EGP',
+            distanceKm: 172.42,
+            distanceSource: 'computed',
+            baseFare: 250,
+            distanceFare: 3448.47,
+            perKm: 20,
+            weightFare: 268.12,
+            taxPercent: 0,
+            taxAmount: 0,
+            actualWeightKg: 80,
+            volumetricWeightKg: 3234.33,
+            chargeableWeightKg: 3234.33,
+            chargeableBasis: 'volumetric',
+            volumetricDivisor: 6000,
+          ),
+        ),
+      ),
+    );
+    // بننزل شوية عشان الأوزان وسطور السعر والإجمالي يبانوا في صورة واحدة.
+    await tester.drag(find.byType(ListView).first, const Offset(0, -230));
+    await tester.pumpAndSettle();
+    await shot(tester, '10_breakdown_weights');
+  });
 }
