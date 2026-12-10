@@ -22,6 +22,7 @@ class DriverTrip {
     this.codAmount,
     this.cargo,
     this.codStatus,
+    this.pickupWindowStart,
   });
 
   final String id;
@@ -38,6 +39,9 @@ class DriverTrip {
   final double? fareAmount;
   final double? codAmount;
   final String? cargo;
+
+  /// الموعد اللي العميل اختاره للتحميل (Cairo). فاضي = أقرب وقت متاح.
+  final DateTime? pickupWindowStart;
 
   /// حالة التحصيل في الباكند: expected, collected, short, refused, settled...
   final String? codStatus;
@@ -77,6 +81,7 @@ class DriverTrip {
           asDouble(order, ['priceTotal', 'price_total']),
       codAmount: asDouble(json, ['codAmount', 'cod_amount']),
       codStatus: asString(json, ['codStatus', 'cod_status']),
+      pickupWindowStart: asDate(json, ['pickupWindowStart', 'pickup_window_start']),
       cargo: asString(json, ['cargo', 'cargoDescription', 'cargo_description']) ??
           asString(order, ['cargoDescription', 'cargo_description']),
     );

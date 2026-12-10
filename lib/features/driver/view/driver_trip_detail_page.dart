@@ -291,6 +291,21 @@ class _DriverTripDetailPageState extends State<DriverTripDetailPage> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     RouteLine(pickup: trip.pickupAddress ?? '—', dropoff: trip.dropoffAddress ?? '—'),
+                    if (trip.pickupWindowStart != null) ...[
+                      const SizedBox(height: Tokens.s3),
+                      Row(
+                        children: [
+                          const Icon(Icons.event_outlined, size: 18, color: Tokens.inkSoft),
+                          const SizedBox(width: Tokens.s2),
+                          Expanded(
+                            child: Text(
+                              'التحميل المجدول: ${fmtWindow(trip.pickupWindowStart!)}',
+                              style: Tokens.body.copyWith(fontWeight: FontWeight.w700),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                     if (_customerName != null || _customerPhone != null) ...[
                       const SizedBox(height: Tokens.s3),
                       Row(
@@ -322,6 +337,9 @@ class _DriverTripDetailPageState extends State<DriverTripDetailPage> {
                                 recipientPhone: _customerPhone,
                                 address: trip.dropoffAddress,
                                 cargo: trip.cargo,
+                                window: trip.pickupWindowStart == null
+                                    ? null
+                                    : 'التحميل ${fmtWindow(trip.pickupWindowStart!)}',
                                 price: trip.fareAmount,
                               ),
                             ),
@@ -741,4 +759,11 @@ class _TruckThumb extends StatelessWidget {
       ),
     );
   }
+}
+
+/// موعد التحميل في توقيت الجهاز (القاهرة عند المستخدم المصري): يوم/شهر ساعة:دقيقة.
+String fmtWindow(DateTime d) {
+  final local = d.toLocal();
+  String two(int v) => v.toString().padLeft(2, '0');
+  return '${two(local.day)}/${two(local.month)} ${two(local.hour)}:${two(local.minute)}';
 }

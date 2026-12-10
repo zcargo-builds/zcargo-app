@@ -215,6 +215,18 @@ class _OrderDetailView extends StatelessWidget {
                               ),
                               const Divider(height: 20),
                               InfoRow(
+                                icon: Icons.event_outlined,
+                                label: 'موعد التحميل',
+                                value: order.pickupWindowStart == null
+                                    ? 'أقرب وقت متاح'
+                                    : () {
+                                        final at = order.pickupWindowStart!.toLocal();
+                                        String two(int v) => v.toString().padLeft(2, '0');
+                                        return '${two(at.day)}/${two(at.month)}/${at.year} — ${two(at.hour)}:${two(at.minute)}';
+                                      }(),
+                              ),
+                              const Divider(height: 20),
+                              InfoRow(
                                 icon: Icons.confirmation_number_outlined,
                                 label: l10n.reference,
                                 value: (order.clientReference ?? '').isEmpty ? 'بدون مرجع' : order.clientReference!,

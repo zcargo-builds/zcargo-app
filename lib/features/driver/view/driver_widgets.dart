@@ -273,6 +273,7 @@ class DriverNavInfoCard extends StatelessWidget {
     this.address,
     this.cargo,
     this.price,
+    this.window,
   });
 
   final String? reference;
@@ -281,6 +282,7 @@ class DriverNavInfoCard extends StatelessWidget {
   final String? address;
   final String? cargo;
   final double? price;
+  final String? window;
 
   @override
   Widget build(BuildContext context) {
@@ -293,6 +295,8 @@ class DriverNavInfoCard extends StatelessWidget {
         _row(Icons.person_pin_circle_outlined, who, bold: true),
       if (address != null && address!.trim().isNotEmpty)
         _row(Icons.place_outlined, address!),
+      if (window != null && window!.trim().isNotEmpty)
+        _row(Icons.event_outlined, window!),
       if (cargo != null && cargo!.trim().isNotEmpty)
         _row(Icons.inventory_2_outlined, cargo!),
       if (price != null)

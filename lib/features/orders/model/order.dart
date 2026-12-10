@@ -14,6 +14,7 @@ class Order {
     this.tripStatus,
     this.priceTotal,
     this.currency = 'EGP',
+    this.pickupWindowStart,
   });
 
   final String id;
@@ -28,6 +29,9 @@ class Order {
   final String? tripStatus;
   final double? priceTotal;
   final String currency;
+
+  /// الموعد اللي العميل اختاره للتحميل. فاضي = أقرب وقت متاح.
+  final DateTime? pickupWindowStart;
 
   factory Order.fromJson(Map<String, dynamic> json) {
     final pickup = _asMap(json['pickup']);
@@ -48,6 +52,8 @@ class Order {
       tripStatus: _str(json, ['trip_status', 'tripStatus']) ?? _str(trip, ['status']),
       priceTotal: _num(json, ['price_amount', 'priceAmount', 'price_total', 'priceTotal', 'total', 'total_price']),
       currency: _str(json, ['currency']) ?? 'EGP',
+      pickupWindowStart: _date(json, ['pickup_window_start', 'pickupWindowStart']) ??
+          _date(pickup, ['window_start', 'windowStart']),
     );
   }
 
