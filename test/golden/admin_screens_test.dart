@@ -14,6 +14,7 @@ import 'package:zcargo_app/features/admin/view/admin_money_page.dart';
 import 'package:zcargo_app/features/admin/view/admin_order_sheet.dart';
 import 'package:zcargo_app/features/admin/view/admin_more_page.dart';
 import 'package:zcargo_app/features/admin/view/admin_orders_page.dart';
+import 'package:zcargo_app/features/admin/view/admin_broadcasts_page.dart';
 import 'package:zcargo_app/features/admin/view/admin_shell.dart';
 import 'package:zcargo_app/features/admin/view/admin_scope.dart';
 import 'package:zcargo_app/l10n/app_localizations.dart';
@@ -155,6 +156,70 @@ void main() {
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/admin_08_intl_pricing.png'),
+    );
+  });
+
+  testWidgets('admin custom notification', (tester) async {
+    _sizePhone(tester);
+    await tester.pumpWidget(_app(AdminBroadcastsPage(repository: DemoAdminRepository())));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).at(0), 'صيانة الجمعة');
+    await tester.enterText(find.byType(TextField).at(1), 'الشحن هيقف الجمعة من 8 لـ10 الصبح للصيانة، والطلبات اللي عليها مواعيد هنأجلها.');
+    await tester.pumpAndSettle();
+    // معاينة العدد: لازم تشوف كم عميل هيوصله قبل الإرسال.
+    await tester.tap(find.text('معاينة العدد'));
+    await tester.pumpAndSettle();
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/admin_10_custom_notification.png'),
+    );
+  });
+
+  testWidgets('admin postpone reason', (tester) async {
+    _sizePhone(tester);
+    final order = AdminDemoData.orders().first;
+    await tester.pumpWidget(_app(
+      Builder(
+        builder: (context) => Scaffold(
+          body: Center(
+            child: FilledButton(
+              onPressed: () => showAdminOrderSheet(context, order),
+              child: const Text('افتح'),
+            ),
+          ),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('افتح'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('تأجيل الشحنة'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تأجيل الشحنة'));
+    await tester.pumpAndSettle();
+    // منتقي التاريخ والوقت بتوع النظام، وبعدهم دايلوج السبب بتاعنا.
+    Finder dialogOk() => find
+        .descendant(of: find.byType(Dialog), matching: find.byType(TextButton))
+        .last;
+    await tester.tap(dialogOk());
+    await tester.pumpAndSettle();
+    await tester.tap(dialogOk());
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField)),
+      'السواق مش متاح بكرة الصبح',
+    );
+    await tester.pumpAndSettle();
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/admin_11_postpone_reason.png'),
     );
   });
 

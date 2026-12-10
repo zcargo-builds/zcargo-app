@@ -5,6 +5,7 @@ import '../../../core/widgets/brand_header.dart';
 import '../../../core/widgets/section_header.dart';
 import '../data/admin_repository.dart';
 import '../model/broadcast.dart';
+import 'admin_scope.dart';
 
 /// إشعار مخصص من الأدمن: نص واحد لصندوق العملاء + بوش، بمعاينة عدد المستلمين
 /// قبل الإرسال وسجل بالإذاعات السابقة. الإرسال فعل لا رجعة فيه، فالمعاينة
@@ -42,8 +43,20 @@ class _AdminBroadcastsPageState extends State<AdminBroadcastsPage> {
     super.dispose();
   }
 
+  /// جمع «عميل» بالعربي: عميل واحد، عميلين، 3-10 عملاء، وبعدها عميل.
+  static String _clients(int n) {
+    if (n == 1) return 'عميل واحد';
+    if (n == 2) return 'عميلين';
+    if (n <= 10) return '$n عملاء';
+    return '$n عميل';
+  }
+
+  /// المستودع بييجي من اللي فتح الصفحة، ولو ماجاش بناخده من AdminScope
+  /// بدل ما الصفحة تقع على null.
+  AdminRepository get _repo => widget.repository ?? AdminScope.of(context);
+
   Future<void> _loadHistory() async {
-    final result = await widget.repository!.broadcasts();
+    final result = await _repo.broadcasts();
     if (!mounted) return;
     setState(() {
       _loadingHistory = false;
@@ -64,7 +77,7 @@ class _AdminBroadcastsPageState extends State<AdminBroadcastsPage> {
       _error = null;
       _notice = null;
     });
-    final result = await widget.repository!.previewBroadcast(
+    final result = await _repo.previewBroadcast(
       audience: _audience,
       title: title,
       body: body,
@@ -99,7 +112,7 @@ class _AdminBroadcastsPageState extends State<AdminBroadcastsPage> {
       _busy = true;
       _error = null;
     });
-    final result = await widget.repository!.sendBroadcast(
+    final result = await _repo.sendBroadcast(
       audience: _audience,
       title: _title.text.trim(),
       body: _body.text.trim(),
@@ -166,8 +179,8 @@ class _AdminBroadcastsPageState extends State<AdminBroadcastsPage> {
                     ),
                     child: Text(
                       _preview!.overLimit
-                          ? 'هيوصل لـ ${_preview!.count} من ${_preview!.total} عميل (الحد الأقصى للدُفعة).'
-                          : 'هيوصل لـ ${_preview!.count} عميل.',
+                          ? 'هيوصل لـ ${_clients(_preview!.count)} من ${_clients(_preview!.total)} (الحد الأقصى للدُفعة).'
+                          : 'هيوصل لـ ${_clients(_preview!.count)}.',
                       style: Tokens.body.copyWith(color: Tokens.brand),
                     ),
                   ),
