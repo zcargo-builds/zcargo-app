@@ -9,6 +9,7 @@ import '../../../core/api/api_exception.dart';
 import '../../../core/api/uploads_api.dart';
 import '../../../core/result/result.dart';
 import '../../../core/di/locator.dart';
+import '../../../core/format/order_number.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../core/widgets/icon_tile.dart';
@@ -19,7 +20,6 @@ import '../../../core/widgets/state_strip.dart';
 import '../../../core/api/api_client.dart';
 import '../../../core/api/endpoints.dart';
 import '../../../core/api/json_util.dart';
-import '../../../core/format/refs.dart';
 import '../../../core/device/battery_monitor.dart';
 import '../../../core/offline/offline_queue.dart';
 import '../../../core/offline/secure_queue_storage.dart';
@@ -242,7 +242,10 @@ class _DriverTripDetailPageState extends State<DriverTripDetailPage> {
                               mainAxisSize: MainAxisSize.min,
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(trip.orderReference ?? shortRef(trip.id),
+                                // نفس رقم الطلب اللي العميل شايفه (ZC-…) مش رقم الرحلة.
+                                Text(
+                                    orderNumber(trip.orderId ?? trip.id,
+                                        clientReference: trip.orderReference),
                                     style: Tokens.h1.copyWith(color: Colors.white),
                                     textDirection: TextDirection.ltr),
                                 if (trip.cargo != null)

@@ -131,7 +131,7 @@ class _PricingViewState extends State<_PricingView> {
               Text(
                 state.rules.hasRow
                     ? 'الشركة ليها أسعار محفوظة، والتعديل هنا بيسري على تسعير رحلاتها الجديدة.'
-                    : 'الشركة لسه على قيم المنصة (250 أساس، 120 للطن الزيادة، 400 تبريد، 75/ساعة انتظار، ضريبة 0%).',
+                    : 'الشركة لسه على قيم المنصة (250 أساس، 120 للطن من أول كيلو، 400 تبريد، 75/ساعة انتظار، ضريبة 0%).',
                 style: Tokens.caption.copyWith(color: Tokens.inkSoft),
               ),
               const SizedBox(height: Tokens.s4),
