@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "334989731370",
-    "project_id": "z-speed-test",
-    "storage_bucket": "z-speed-test.firebasestorage.app"
+    "project_number": "724235697346",
+    "project_id": "modular-visitor-419400",
+    "storage_bucket": "modular-visitor-419400.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:334989731370:android:0c3efa68fb32513b1d4553",
+        "mobilesdk_app_id": "1:724235697346:android:c23822571becd0bce6cf5b",
         "android_client_info": {
           "package_name": "com.zcargo.zcargo_app"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyBddC35S9xMh1rqRxs29mA-DtQeRAxJuP8"
+          "current_key": "AIzaSyBnFelDSy1-jOEwnRDJbJM9UzPF3qPCDqs"
         }
       ],
       "services": {
