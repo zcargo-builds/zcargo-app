@@ -1,4 +1,4 @@
-package com.zcargo.zcargo_app
+package com.zcargo.app
 
 import io.flutter.embedding.android.FlutterActivity
 

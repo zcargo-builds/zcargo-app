@@ -150,7 +150,7 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
                     if (widget.showTiles)
                       TileLayer(
                         urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                        userAgentPackageName: 'com.zcargo.zcargo_app',
+                        userAgentPackageName: 'com.zcargo.app',
                       ),
                   ],
                 ),

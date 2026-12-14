@@ -312,7 +312,7 @@ class _TrackingViewState extends State<_TrackingView> {
         if (widget.showTiles)
           TileLayer(
             urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-            userAgentPackageName: 'com.zcargo.zcargo_app',
+            userAgentPackageName: 'com.zcargo.app',
           ),
         if (!widget.showTiles)
           PolylineLayer(
