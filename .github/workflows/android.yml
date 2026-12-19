@@ -40,8 +40,9 @@ jobs:
         run: flutter build apk --release --build-number=$((20000 + GITHUB_RUN_NUMBER))
 
       # نفس المصدر ونفس التوقيع ونفس رقم البيلد، بس AAB لمتجر Play.
+      # معماريتين بس (arm 32-bit + arm64) عشان نطير مكتبات المحاكي x86_64 اللي مش محتاجينها في الرفع.
       - name: Build release AAB
-        run: flutter build appbundle --release --build-number=$((20000 + GITHUB_RUN_NUMBER))
+        run: flutter build appbundle --release --build-number=$((20000 + GITHUB_RUN_NUMBER)) --target-platform android-arm,android-arm64
 
       - name: Verify APK (package, version, SDK, signature)
         run: |
@@ -55,6 +56,27 @@ jobs:
 
       - name: Name the APK
         run: cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/zcargo.apk
+
+      # Play بيرفض أي AAB أكبر من 25 MiB في الرفع. الباندل بيطلع 69 MB، منهم ~32 MB
+      # BUNDLE-METADATA (رموز الديباج + proguard map) مش لازمين للرفع، فبنشيلهم ونعيد التوقيع بنفس المفتاح.
+      - name: Slim the AAB under the Play upload cap
+        run: |
+          set -euo pipefail
+          AAB=build/app/outputs/bundle/release/app-release.aab
+          BEFORE=$(stat -c%s "$AAB")
+          echo "size before: $BEFORE bytes"
+          echo "ABIs before: $(unzip -l "$AAB" | grep -oE 'base/lib/[^/]+/' | sort -u | tr '\n' ' ')"
+          zip -q -d "$AAB" 'BUNDLE-METADATA/*' 'META-INF/*'
+          zip -q -d "$AAB" 'base/lib/x86/*' 'base/lib/x86_64/*' || true
+          jarsigner -keystore android/app/zcargo-release.jks -storepass zcargo-sign-2026 \
+            -keypass zcargo-sign-2026 -sigalg SHA256withRSA -digestalg SHA-256 "$AAB" zcargo
+          jarsigner -verify "$AAB" | tail -1
+          SIZE=$(stat -c%s "$AAB")
+          echo "size after: $SIZE bytes"
+          if unzip -l "$AAB" | grep -q BUNDLE-METADATA; then echo "BUNDLE-METADATA: present (bad)"; exit 1; else echo "BUNDLE-METADATA: absent"; fi
+          echo "ABIs after: $(unzip -l "$AAB" | grep -oE 'base/lib/[^/]+/' | sort -u | tr '\n' ' ')"
+          test "$SIZE" -lt 26000000
+          keytool -printcert -jarfile "$AAB" | grep -E 'SHA1:|SHA256:'
 
       - name: Verify AAB (package, version, signing key)
         run: |
