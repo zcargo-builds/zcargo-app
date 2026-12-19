@@ -1358,7 +1358,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get guideStep5B =>
-      'عند التسليم تُحصَّل قيمة الشحنة نقدًا، والمحفظة هتتفتح بعدين.';
+      'عند التسليم تُخصم قيمة الشحنة من المحفظة أو تُحصَّل نقدًا.';
 
   @override
   String get guideScr1T => 'الطلبات';
@@ -1382,7 +1382,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get guideScr4T => 'المحفظة';
 
   @override
-  String get guideScr4B => 'قريبًا: الرصيد وحركة الحساب.';
+  String get guideScr4B => 'الرصيد المتاح والمحتجز وحركة الحساب.';
 
   @override
   String get guideScr5T => 'التحصيل';

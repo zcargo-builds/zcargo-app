@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/format/order_number.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/icon_tile.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../core/widgets/route_line.dart';
 import '../../../core/widgets/stat_strip.dart';
 import '../../../core/widgets/status_badge.dart';
-import '../../../core/format/refs.dart';
 import '../model/driver_stage.dart';
 import '../model/driver_trip.dart';
 
@@ -117,7 +117,8 @@ class TripCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          trip.orderReference ?? shortRef(trip.id),
+                          orderNumber(trip.orderId ?? trip.id,
+                              clientReference: trip.orderReference),
                           style: Tokens.h3,
                           textDirection: TextDirection.ltr,
                           maxLines: 1,
