@@ -1,10 +1,11 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- مشاركة موقع الشحنة أثناء الرحلة، والتطبيق في الخلفية -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- مشاركة موقع الشحنة أثناء الرحلة والتطبيق مفتوح.
+         إصدار الاختبار المغلق مافيهوش تتبع في الخلفية: ACCESS_BACKGROUND_LOCATION
+         وFOREGROUND_SERVICE_LOCATION مش موجودين، فـPlay مش بيطلب فيديو وdeclarations. -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
-    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION"/>
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <application
         android:label="ZCargo"
@@ -33,6 +34,11 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- خدمة الموقع الأمامية بتاعة geolocator: مش مستخدمة (مفيش تتبع في الخلفية)،
+             وشيلها من المانيفست المجمّع بيمنع Play من طلب declarations ليها. -->
+        <service
+            android:name="com.baseflow.geolocator.GeolocatorLocationService"
+            tools:node="remove"/>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

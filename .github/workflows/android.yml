@@ -54,6 +54,19 @@ jobs:
           echo "versionCode=$VC"
           test "$VC" -gt 4001
 
+      # إصدار الاختبار المغلق مافيهوش تتبع في الخلفية: لازم التصريحين دول يغيبوا من
+      # المانيفست المجمّع، وإلا Play بيرفض الإصدار ويطلب فيديو وdeclarations.
+      - name: Assert no background-location permissions in the merged manifest
+        run: |
+          set -euo pipefail
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          $BT/aapt2 dump badging "$APK" | grep -E "^uses-permission|^application-label" || true
+          if $BT/aapt2 dump badging "$APK" | grep -qE 'ACCESS_BACKGROUND_LOCATION|FOREGROUND_SERVICE_LOCATION'; then
+            echo "background-location permission still declared (bad)"; exit 1
+          fi
+          echo "no background-location permissions"
+
       - name: Name the APK
         run: cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/zcargo.apk
 

@@ -37,9 +37,9 @@ abstract class LocationSource {
   Future<LocationPermissionState> ensurePermission();
   Future<LocationFix?> current();
 
-  /// تدفق مواقع مستمر. على أندرويد بيعتمد على خدمة أمامية (foreground service)
-  /// فالمشاركة بتكمل والتطبيق في الخلفية، وعلى باقي المنصات بيقلل استهلاك البطارية
-  /// عبر distanceFilter.
+  /// تدفق مواقع مستمر أثناء ما التطبيق شغال في المقدمة.
+  /// الإصدار ده مافيهوش تتبع في الخلفية (مفيش ACCESS_BACKGROUND_LOCATION ولا خدمة
+  /// أمامية)، فالتدفق بيقف لما النظام يوقف التطبيق — من غير استثناءات.
   Stream<LocationFix> positions();
 
   /// يفتح إعدادات التطبيق عند الرفض الدائم؛ لا يفعل شيئاً في الاختبارات.
@@ -88,19 +88,14 @@ class GeolocatorSource implements LocationSource {
   @override
   Stream<LocationFix> positions() {
     const distanceFilter = 25;
+    // من غير foregroundNotificationConfig: مفيش خدمة أمامية ولا تصريح خلفية،
+    // فالتدفق بيشتغل والتطبيق مفتوح وبس.
     final stream = Platform.isAndroid
         ? Geolocator.getPositionStream(
             locationSettings: AndroidSettings(
               accuracy: LocationAccuracy.high,
               distanceFilter: distanceFilter,
               intervalDuration: const Duration(seconds: 20),
-              foregroundNotificationConfig: const ForegroundNotificationConfig(
-                notificationTitle: 'زد كارجو — مشاركة الموقع',
-                notificationText: 'جاري إرسال موقع الشحنة للعميل',
-                notificationChannelName: 'مشاركة الموقع',
-                enableWakeLock: true,
-                setOngoing: true,
-              ),
             ),
           )
         : Geolocator.getPositionStream(

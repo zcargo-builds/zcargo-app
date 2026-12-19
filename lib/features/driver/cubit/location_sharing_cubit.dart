@@ -22,8 +22,10 @@ class LocationSharingState {
 }
 
 /// مشاركة موقع السائق أثناء الرحلة النشطة.
-/// [startInBackground] بتعتمد على تدفق النظام مع خدمة أمامية على أندرويد،
-/// فالمشاركة بتكمل والتطبيق في الخلفية. [start] تفضل للمؤقت الداخلي (20 ثانية).
+/// [start] مؤقت داخلي كل 20 ثانية، و[startInBackground] تدفق من النظام —
+/// الاتنين بيشتغلوا والتطبيق مفتوح في المقدمة. الإصدار ده مافيهوش تصريح خلفية
+/// ولا خدمة أمامية، فلما النظام يوقف التطبيق المشاركة بتقف لوحدها من غير ما
+/// يحصل كراش أو لوب على إذن الموقع.
 class LocationSharingCubit extends Cubit<LocationSharingState> {
   LocationSharingCubit({required ApiClient api, required LocationSource source, OfflineQueue? queue})
       : _api = api,
