@@ -66,17 +66,35 @@ jobs:
           BEFORE=$(stat -c%s "$AAB")
           echo "size before: $BEFORE bytes"
           echo "ABIs before: $(unzip -l "$AAB" | grep -oE 'base/lib/[^/]+/' | sort -u | tr '\n' ' ')"
-          zip -q -d "$AAB" 'BUNDLE-METADATA/*' 'META-INF/*'
-          zip -q -d "$AAB" 'base/lib/x86/*' 'base/lib/x86_64/*' || true
+          python3 scripts/slim_aab.py "$AAB"
           jarsigner -keystore android/app/zcargo-release.jks -storepass zcargo-sign-2026 \
             -keypass zcargo-sign-2026 -sigalg SHA256withRSA -digestalg SHA-256 "$AAB" zcargo
           jarsigner -verify "$AAB" | tail -1
           SIZE=$(stat -c%s "$AAB")
           echo "size after: $SIZE bytes"
           if unzip -l "$AAB" | grep -q BUNDLE-METADATA; then echo "BUNDLE-METADATA: present (bad)"; exit 1; else echo "BUNDLE-METADATA: absent"; fi
+          python3 - "$AAB" <<'PY'
+          import sys, zipfile
+          z = zipfile.ZipFile(sys.argv[1])
+          pb = z.read('base/native.pb')
+          print('native.pb targets:', [a for a in ('arm64-v8a','armeabi-v7a','x86','x86_64') if a.encode() in pb])
+          if b'x86_64' in pb or b'lib/x86' in pb:
+              raise SystemExit('native.pb still targets an x86 ABI (bad)')
+          PY
           echo "ABIs after: $(unzip -l "$AAB" | grep -oE 'base/lib/[^/]+/' | sort -u | tr '\n' ' ')"
           test "$SIZE" -lt 26000000
           keytool -printcert -jarfile "$AAB" | grep -E 'SHA1:|SHA256:'
+
+      # نفس الفحص اللي Play بيعمله: bundletool build-apks. لو المجلدات والـtargeting مش متسقة، البناء بيفشل هنا مش عند الرفع.
+      - name: Validate the slimmed AAB with bundletool
+        run: |
+          set -euo pipefail
+          AAB=build/app/outputs/bundle/release/app-release.aab
+          curl -sSL -o /tmp/bundletool.jar https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar
+          java -jar /tmp/bundletool.jar validate --bundle="$AAB"
+          java -jar /tmp/bundletool.jar build-apks --bundle="$AAB" --output=/tmp/check.apks --mode=universal --overwrite \
+            --ks=android/app/zcargo-release.jks --ks-pass=pass:zcargo-sign-2026 --ks-key-alias=zcargo --key-pass=pass:zcargo-sign-2026
+          ls -l /tmp/check.apks
 
       - name: Verify AAB (package, version, signing key)
         run: |
