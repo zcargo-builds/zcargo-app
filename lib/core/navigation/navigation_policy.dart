@@ -25,10 +25,10 @@ class NavigationPolicy {
 
   static const Map<UserRole, List<PageIdentity>> _tabs = {
     UserRole.client: [PageIdentity.home, PageIdentity.orders, PageIdentity.tracking, PageIdentity.profile],
+    // Wallet tab hidden until the feature ships (App Store 2.1 — no “coming soon”).
     UserRole.companyAdmin: [
       PageIdentity.orders,
       PageIdentity.cod,
-      PageIdentity.wallet,
       PageIdentity.profile,
     ],
     UserRole.driver: [PageIdentity.driverTrips, PageIdentity.profile],

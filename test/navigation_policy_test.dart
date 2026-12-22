@@ -57,5 +57,9 @@ void main() {
       expect(NavigationPolicy.tabsFor(UserRole.companyAdmin), contains(PageIdentity.cod));
       expect(NavigationPolicy.canAccess(UserRole.companyAdmin, PageIdentity.cod), isTrue);
     });
+
+    test('company admin tabs do not include the unfinished wallet screen', () {
+      expect(NavigationPolicy.tabsFor(UserRole.companyAdmin), isNot(contains(PageIdentity.wallet)));
+    });
   });
 }
