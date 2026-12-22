@@ -4,6 +4,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 
+import '../../firebase_options.dart';
 import '../api/api_client.dart';
 import '../api/endpoints.dart';
 import '../auth/session_cubit.dart';
@@ -43,7 +44,11 @@ class PushService {
   Future<bool> _ensureFirebase() async {
     if (_failed) return false;
     try {
-      if (Firebase.apps.isEmpty) await Firebase.initializeApp();
+      if (Firebase.apps.isEmpty) {
+        await Firebase.initializeApp(
+          options: DefaultFirebaseOptions.currentPlatform,
+        );
+      }
       return true;
     } catch (_) {
       _failed = true;

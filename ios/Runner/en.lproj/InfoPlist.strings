@@ -1,0 +1,6 @@
+/* Privacy purpose strings — English */
+"NSCameraUsageDescription" = "ZCargo uses the camera to photograph shipment proof, partner documents, and delivery confirmation so your team can verify each step of the trip.";
+"NSLocationWhenInUseUsageDescription" = "ZCargo needs your location to set pickup and delivery points on the map and to show live shipment tracking while you use the app.";
+"NSPhotoLibraryUsageDescription" = "ZCargo needs photo library access so you can attach existing images of documents, cargo, and delivery proof to an order.";
+"NSMicrophoneUsageDescription" = "ZCargo uses the microphone only when you record a short pickup video so the shipment can be verified before it leaves.";
+"CFBundleDisplayName" = "ZCargo";
