@@ -192,9 +192,9 @@ class _ScreenList extends StatelessWidget {
     (Icons.receipt_long_outlined, l.guideScr1T, l.guideScr1B),
     (Icons.description_outlined, l.guideScr2T, l.guideScr2B),
     (Icons.my_location_outlined, l.guideScr3T, l.guideScr3B),
-    (Icons.account_balance_wallet_outlined, l.guideScr4T, l.guideScr4B),
-    (Icons.payments_outlined, l.guideScr5T, l.guideScr5B),
-    (Icons.person_outline, l.guideScr6T, l.guideScr6B),
+    (Icons.payments_outlined, l.guideScr4T, l.guideScr4B),
+    (Icons.person_outline, l.guideScr5T, l.guideScr5B),
+    (Icons.support_agent_outlined, l.guideScr6T, l.guideScr6B),
   ];
 
   @override

@@ -166,7 +166,7 @@ class _MoreRow extends StatelessWidget {
                   ],
                 ),
               ),
-              const Icon(Icons.arrow_back_ios_new_rounded, size: 14, color: Tokens.inkFaint),
+              const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: Tokens.inkFaint),
             ],
           ),
         ),

@@ -712,7 +712,7 @@ class _AddressTile extends StatelessWidget {
                 if (address != null) Text(address!.address, style: Tokens.caption, maxLines: 2, overflow: TextOverflow.ellipsis),
               ]),
             ),
-            const Icon(Icons.chevron_left_rounded, color: Tokens.inkFaint),
+            const Icon(Icons.chevron_right_rounded, color: Tokens.inkFaint),
           ]),
         ),
       );

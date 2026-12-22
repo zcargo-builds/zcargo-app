@@ -14,6 +14,7 @@ class AuthScaffold extends StatelessWidget {
     this.logoHeight = 56,
     this.centered = false,
     this.bottom,
+    this.trailing,
     super.key,
   });
 
@@ -28,6 +29,9 @@ class AuthScaffold extends StatelessWidget {
 
   /// شريط ثابت أسفل الشاشة (أزرار التالي/السابق).
   final Widget? bottom;
+
+  /// عنصر في أعلى اليمين/اليسار (مثل زر اللغة على شاشة الدخول).
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -51,6 +55,7 @@ class AuthScaffold extends StatelessWidget {
                         else
                           const SizedBox(width: 44),
                         const Spacer(),
+                        if (trailing != null) trailing! else const SizedBox(width: 44),
                       ],
                     ),
                   ),

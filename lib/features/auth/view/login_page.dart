@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/di/locator.dart';
+import '../../../core/l10n/locale_cubit.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/icon_tile.dart';
 import '../../../core/widgets/state_strip.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../profile/view/language_sheet.dart';
 import '../cubit/login_cubit.dart';
 import 'auth_widgets.dart';
 import 'forgot_password_page.dart';
@@ -52,12 +54,20 @@ class _LoginViewState extends State<_LoginView> {
     final l10n = AppLocalizations.of(context);
     return BlocBuilder<LoginCubit, LoginState>(
       builder: (context, state) {
+        final lang = context.watch<LocaleCubit>().state.languageCode;
         return AuthScaffold(
-          title: 'أهلاً بيك',
-          subtitle: 'سجّل دخولك لمتابعة شحناتك ورحلاتك.',
+          title: l10n.welcomeBack,
+          subtitle: l10n.loginHeroSubtitle,
           showBack: false,
           centered: true,
           logoHeight: 104,
+          trailing: TextButton(
+            onPressed: () => showLanguageSheet(context),
+            child: Text(
+              lang == 'en' ? 'EN' : 'ع',
+              style: Tokens.caption.copyWith(color: Tokens.brand, fontWeight: FontWeight.w800),
+            ),
+          ),
           child: Form(
             key: _formKey,
             child: Column(
@@ -82,7 +92,7 @@ class _LoginViewState extends State<_LoginView> {
                     labelText: l10n.password,
                     prefixIcon: const Icon(Icons.lock_outline, size: 20),
                     suffixIcon: IconButton(
-                      tooltip: _obscure ? 'إظهار كلمة المرور' : 'إخفاء كلمة المرور',
+                      tooltip: _obscure ? l10n.showPassword : l10n.hidePassword,
                       onPressed: () => setState(() => _obscure = !_obscure),
                       icon: Icon(
                         _obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined,
@@ -101,7 +111,7 @@ class _LoginViewState extends State<_LoginView> {
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
                     onPressed: () => _push(const ForgotPasswordPage()),
-                    child: Text('نسيت كلمة السر؟', style: Tokens.caption.copyWith(color: Tokens.brand, fontWeight: FontWeight.w700)),
+                    child: Text(l10n.forgotPassword, style: Tokens.caption.copyWith(color: Tokens.brand, fontWeight: FontWeight.w700)),
                   ),
                 ),
                 if (state.error != null) ...[
@@ -133,7 +143,7 @@ class _LoginViewState extends State<_LoginView> {
                     const Expanded(child: Divider()),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: Tokens.s3),
-                      child: Text('جديد على زد كارجو؟', style: Tokens.caption.copyWith(color: Tokens.inkSoft)),
+                      child: Text(l10n.newToZcargo, style: Tokens.caption.copyWith(color: Tokens.inkSoft)),
                     ),
                     const Expanded(child: Divider()),
                   ],
@@ -144,7 +154,7 @@ class _LoginViewState extends State<_LoginView> {
                     Expanded(
                       child: _AltAction(
                         icon: Icons.person_add_alt_outlined,
-                        label: 'حساب عميل',
+                        label: l10n.clientAccount,
                         onTap: () => _push(const SignupPage()),
                       ),
                     ),
@@ -152,7 +162,7 @@ class _LoginViewState extends State<_LoginView> {
                     Expanded(
                       child: _AltAction(
                         icon: Icons.local_shipping_outlined,
-                        label: 'انضم كسواق',
+                        label: l10n.joinAsDriver,
                         onTap: () => _push(const PartnerSignupPage()),
                       ),
                     ),

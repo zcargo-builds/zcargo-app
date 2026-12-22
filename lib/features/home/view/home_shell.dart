@@ -83,7 +83,7 @@ class _HomeShellState extends State<HomeShell> {
   ({IconData icon, IconData activeIcon, String label}) _itemFor(PageIdentity page) {
     final l10n = AppLocalizations.of(context);
     return switch (page) {
-      PageIdentity.home => (icon: Icons.home_outlined, activeIcon: Icons.home_rounded, label: 'الرئيسية'),
+      PageIdentity.home => (icon: Icons.home_outlined, activeIcon: Icons.home_rounded, label: l10n.homeTab),
       PageIdentity.orders => (icon: Icons.list_alt_outlined, activeIcon: Icons.list_alt_rounded, label: l10n.orders),
       PageIdentity.wallet => (icon: Icons.account_balance_wallet_outlined, activeIcon: Icons.account_balance_wallet_rounded, label: l10n.wallet),
       PageIdentity.profile => (icon: Icons.person_outline, activeIcon: Icons.person_rounded, label: l10n.profile),
@@ -91,7 +91,7 @@ class _HomeShellState extends State<HomeShell> {
       PageIdentity.cod => (icon: Icons.payments_outlined, activeIcon: Icons.payments_rounded, label: l10n.cod),
       PageIdentity.dispatcherBoard => (icon: Icons.dashboard_outlined, activeIcon: Icons.dashboard_rounded, label: l10n.dispatcherBoard),
       PageIdentity.adminDashboard => (icon: Icons.insights_outlined, activeIcon: Icons.insights_rounded, label: l10n.adminDashboard),
-      PageIdentity.tracking => (icon: Icons.map_outlined, activeIcon: Icons.map_rounded, label: 'تتبع الشحنة'),
+      PageIdentity.tracking => (icon: Icons.map_outlined, activeIcon: Icons.map_rounded, label: l10n.trackShipmentTab),
       PageIdentity.orderDetails => (icon: Icons.arrow_forward, activeIcon: Icons.arrow_forward, label: ''),
     };
   }

@@ -6,14 +6,17 @@ import '../../../core/auth/sign_out.dart';
 import '../../../core/auth/user_role.dart';
 import '../../uploads/view/upload_cards.dart';
 import '../../../core/di/locator.dart';
+import '../../../core/l10n/locale_cubit.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../client/data/client_repository.dart';
 import '../../client/model/client_models.dart';
 import '../../client/view/client_brand_header.dart';
 import '../../client/view/client_greeting.dart';
+import '../../client/view/notifications_page.dart';
 import 'app_guide_page.dart';
 import 'edit_profile_page.dart';
+import 'language_sheet.dart';
 import 'settings_page.dart';
 
 class ProfilePage extends StatefulWidget {
@@ -47,6 +50,7 @@ class _ProfilePageState extends State<ProfilePage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final lang = context.watch<LocaleCubit>().state.languageCode;
     final state = context.watch<SessionCubit>().state;
     final session = state is SessionActive ? state : null;
     final email = _profile?.email ?? session?.email ?? '';
@@ -54,6 +58,8 @@ class _ProfilePageState extends State<ProfilePage> {
     final initials = displayName.isNotEmpty
         ? String.fromCharCodes(displayName.runes.take(2))
         : (email.isEmpty ? 'ZC' : email.substring(0, 2).toUpperCase());
+    final roleLabel = session?.effectiveRole.labelForLang(lang) ?? '—';
+    final accessLabel = _accessLabel(session, l10n);
 
     return Scaffold(
       backgroundColor: Tokens.canvas,
@@ -63,7 +69,7 @@ class _ProfilePageState extends State<ProfilePage> {
           ClientBrandHeader(
               title: l10n.profile,
               subtitleWidget: ClientGreeting(
-                fallback: 'أهلاً بك',
+                fallback: l10n.welcomeFallback,
                 style: Tokens.caption.copyWith(color: const Color(0xFFB9C7DA)),
               ),
             ),
@@ -101,20 +107,20 @@ class _ProfilePageState extends State<ProfilePage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        displayName.isNotEmpty ? displayName : (session?.effectiveRole.labelAr ?? '—'),
+                        displayName.isNotEmpty ? displayName : roleLabel,
                         style: Tokens.h2,
                       ),
                       const SizedBox(height: 2),
                       Text(
                         displayName.isNotEmpty
                             ? (session?.effectiveRole == UserRole.client
-                                ? 'عميل'
-                                : '${session?.effectiveRole.labelAr ?? ''} · ${_profile?.phone ?? email}')
+                                ? l10n.roleClient
+                                : '$roleLabel · ${_profile?.phone ?? email}')
                             : email,
                         style: Tokens.caption.copyWith(color: Tokens.inkSoft),
-                        textDirection: displayName.isNotEmpty && session?.effectiveRole == UserRole.client
-                            ? TextDirection.rtl
-                            : TextDirection.ltr,
+                        textDirection: email.contains('@') && displayName.isEmpty
+                            ? TextDirection.ltr
+                            : null,
                       ),
                     ],
                   ),
@@ -129,11 +135,11 @@ class _ProfilePageState extends State<ProfilePage> {
               title: l10n.company,
               subtitle: session!.companyName ?? '—',
             ),
-          if (_accessLabelAr(session) != null)
+          if (accessLabel != null)
             _tile(
               icon: Icons.verified_user_outlined,
-              title: 'نوع الحساب',
-              subtitle: _accessLabelAr(session)!,
+              title: l10n.accountType,
+              subtitle: accessLabel,
             ),
           if (session?.effectiveRole == UserRole.driver) ...[
             const SizedBox(height: Tokens.s2),
@@ -148,7 +154,7 @@ class _ProfilePageState extends State<ProfilePage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('مستنداتي', style: Tokens.h3),
+                  Text(l10n.myDocuments, style: Tokens.h3),
                   const SizedBox(height: Tokens.s3),
                   const DriverDocumentsCard(),
                 ],
@@ -157,8 +163,8 @@ class _ProfilePageState extends State<ProfilePage> {
           ],
           _tile(
             icon: Icons.edit_outlined,
-            title: 'تعديل الملف الشخصي',
-            subtitle: 'الاسم ورقم الهاتف',
+            title: l10n.editProfile,
+            subtitle: l10n.editProfileSubtitle,
             onTap: () async {
               await Navigator.of(context)
                   .push(MaterialPageRoute<void>(builder: (_) => const EditProfilePage()));
@@ -167,20 +173,32 @@ class _ProfilePageState extends State<ProfilePage> {
           ),
           _tile(
             icon: Icons.settings_outlined,
-            title: 'الإعدادات',
-            subtitle: 'الحساب، العناوين، الإشعارات، الدعم',
+            title: l10n.settingsTitle,
+            subtitle: l10n.settingsSubtitle,
             onTap: () async {
               await Navigator.of(context)
                   .push(MaterialPageRoute<void>(builder: (_) => const SettingsPage()));
               _load();
             },
           ),
-          _tile(icon: Icons.language_outlined, title: l10n.language, subtitle: l10n.arabic),
-          _tile(icon: Icons.notifications_none_rounded, title: l10n.notifications, subtitle: l10n.notificationsOn),
+          _tile(
+            icon: Icons.language_outlined,
+            title: l10n.language,
+            subtitle: lang == 'en' ? l10n.english : l10n.arabic,
+            onTap: () => showLanguageSheet(context),
+          ),
+          _tile(
+            icon: Icons.notifications_none_rounded,
+            title: l10n.notifications,
+            subtitle: l10n.notificationsOn,
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const NotificationsPage()),
+            ),
+          ),
           _tile(
             icon: Icons.menu_book_outlined,
-            title: 'دليل التطبيق',
-            subtitle: 'كيف يعمل، والصور وتراخيصها',
+            title: l10n.appGuide,
+            subtitle: l10n.appGuideSubtitle,
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const AppGuidePage()),
             ),
@@ -203,19 +221,18 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
-  /// وصف عربي مقروء لنوع الحساب بدل أكواد الصلاحيات الخام.
-  /// العميل العادي مالوش صف أصلاً؛ بيظهر لمدير الشركة أو موظفها أو الأدمن أو السواق.
-  static String? _accessLabelAr(SessionActive? session) {
+  /// وصف مقروء لنوع الحساب بدل أكواد الصلاحيات الخام.
+  static String? _accessLabel(SessionActive? session, AppLocalizations l10n) {
     if (session == null) return null;
     switch (session.effectiveRole) {
       case UserRole.platformAdmin:
-        return 'مشغّل المنصة';
+        return l10n.rolePlatformOperator;
       case UserRole.driver:
-        return 'سائق شريك';
+        return l10n.rolePartnerDriver;
       case UserRole.client:
         const elevated = <String>{'drivers.manage', 'pricing.manage', 'users.manage', 'orders.assign'};
         final has = session.permissions.any(elevated.contains);
-        return has ? 'مدير شركة' : null;
+        return has ? l10n.roleCompanyManager : null;
       default:
         return null;
     }
@@ -228,10 +245,18 @@ class _ProfilePageState extends State<ProfilePage> {
     bool ltr = false,
     VoidCallback? onTap,
   }) {
+    final body = _tileBody(
+      icon: icon,
+      title: title,
+      subtitle: subtitle,
+      ltr: ltr,
+      showChevron: onTap != null,
+    );
+    if (onTap == null) return body;
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
-      child: _tileBody(icon: icon, title: title, subtitle: subtitle, ltr: ltr),
+      child: body,
     );
   }
 
@@ -240,6 +265,7 @@ class _ProfilePageState extends State<ProfilePage> {
     required String title,
     required String subtitle,
     bool ltr = false,
+    bool showChevron = false,
   }) {
     return Container(
       margin: const EdgeInsets.only(bottom: Tokens.s3),
@@ -271,7 +297,8 @@ class _ProfilePageState extends State<ProfilePage> {
               ],
             ),
           ),
-          const Icon(Icons.chevron_left, size: 18, color: Tokens.inkFaint),
+          // chevron_right + matchTextDirection → points left in RTL (forward).
+          if (showChevron) const Icon(Icons.chevron_right, size: 18, color: Tokens.inkFaint),
         ],
       ),
     );

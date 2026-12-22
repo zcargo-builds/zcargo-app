@@ -536,7 +536,7 @@ class _InternationalTile extends StatelessWidget {
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_left, color: Tokens.brand),
+              const Icon(Icons.chevron_right, color: Tokens.brand),
             ],
           ),
         ),

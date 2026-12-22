@@ -7,6 +7,7 @@ import '../auth/auth_repository.dart';
 import '../auth/session_cubit.dart';
 import '../auth/token_store.dart';
 import '../config/env.dart';
+import '../l10n/locale_cubit.dart';
 import '../../features/orders/cubit/order_detail_cubit.dart';
 import '../../features/orders/cubit/orders_cubit.dart';
 import '../../features/orders/data/orders_repository.dart';
@@ -31,6 +32,7 @@ final GetIt locator = GetIt.instance;
 Future<void> setupLocator() async {
   locator
     ..registerLazySingleton<TokenStore>(TokenStore.new)
+    ..registerLazySingleton<LocaleCubit>(LocaleCubit.new)
     ..registerLazySingleton<AuthRepository>(
       () => AuthRepository(tokens: locator<TokenStore>()),
     )
@@ -91,5 +93,8 @@ Future<void> setupLocator() async {
       ),
     );
 
-  await locator<SessionCubit>().bootstrap();
+  await Future.wait<void>([
+    locator<LocaleCubit>().load(),
+    locator<SessionCubit>().bootstrap(),
+  ]);
 }

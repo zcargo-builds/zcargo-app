@@ -175,7 +175,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get price => 'Price';
 
   @override
-  String get loginSubtitle => 'Sign in to follow your shipments and wallet';
+  String get loginSubtitle => 'Sign in to follow your shipments';
 
   @override
   String get invalidEmail => 'Enter a valid email';
@@ -252,6 +252,92 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get arabic => 'Arabic';
+
+  @override
+  String get english => 'English';
+
+  @override
+  String get languageSheetHint =>
+      'Choose the language for menus and screens that support translation.';
+
+  @override
+  String get languageEnglishSoon => 'Coming soon';
+
+  @override
+  String get welcomeBack => 'Welcome';
+
+  @override
+  String get loginHeroSubtitle => 'Sign in to follow your shipments and trips.';
+
+  @override
+  String get forgotPassword => 'Forgot password?';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
+
+  @override
+  String get newToZcargo => 'New to ZCargo?';
+
+  @override
+  String get clientAccount => 'Client account';
+
+  @override
+  String get joinAsDriver => 'Join as driver';
+
+  @override
+  String get homeTab => 'Home';
+
+  @override
+  String get trackShipmentTab => 'Track shipment';
+
+  @override
+  String get editProfile => 'Edit profile';
+
+  @override
+  String get editProfileSubtitle => 'Name and phone number';
+
+  @override
+  String get settingsSubtitle => 'Account, addresses, notifications, support';
+
+  @override
+  String get appGuide => 'App guide';
+
+  @override
+  String get appGuideSubtitle => 'How it works, photos and licences';
+
+  @override
+  String get myDocuments => 'My documents';
+
+  @override
+  String get accountType => 'Account type';
+
+  @override
+  String get roleClient => 'Client';
+
+  @override
+  String get roleCompanyManager => 'Company manager';
+
+  @override
+  String get rolePlatformOperator => 'Platform operator';
+
+  @override
+  String get rolePartnerDriver => 'Partner driver';
+
+  @override
+  String get welcomeFallback => 'Welcome';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get signOutTitle => 'Sign out?';
+
+  @override
+  String get signOutBody =>
+      'You will need to sign in again to see your shipments.';
 
   @override
   String get notifications => 'Notifications';
@@ -348,7 +434,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noCompanyBody =>
-      'You are signed in, but your account is not linked to a company on ZCargo. Orders, shipments and the wallet all need one.';
+      'You are signed in, but your account is not linked to a company on ZCargo. Orders and shipments need a linked company.';
 
   @override
   String get noCompanyHint =>
@@ -491,13 +577,57 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsLanguageValue => 'Arabic';
 
   @override
+  String get settingsLanguageValueEn => 'English';
+
+  @override
+  String get settingsPrivacy => 'Privacy Policy';
+
+  @override
+  String get settingsPrivacySubtitle => 'How we use your data';
+
+  @override
+  String get settingsTerms => 'Terms of Use';
+
+  @override
+  String get settingsTermsSubtitle => 'Service terms for ZCargo';
+
+  @override
   String get settingsAbout => 'About ZCargo';
 
   @override
   String get settingsAboutSubtitle => 'Version 1.1.0';
 
   @override
+  String get settingsDeleteAccount => 'Delete account';
+
+  @override
+  String get settingsDeleteAccountSubtitle =>
+      'Permanently remove your account and data';
+
+  @override
+  String get settingsDeleteAccountTitle => 'Delete your account?';
+
+  @override
+  String get settingsDeleteAccountBody =>
+      'This permanently deletes your ZCargo account, profile, and related app data. You will not be able to sign in again with this email. Active shipments may still be kept for legal or accounting records as described in the Privacy Policy.';
+
+  @override
+  String get settingsDeleteAccountConfirm => 'Delete account';
+
+  @override
+  String settingsDeleteAccountFailed(String code) {
+    return 'Could not delete the account ($code). Try again or contact support.';
+  }
+
+  @override
   String get settingsSignOut => 'Sign out';
+
+  @override
+  String get settingsOpenLinkFailed => 'Could not open the link';
+
+  @override
+  String get legalTermsBody =>
+      'ZCargo provides freight and logistics services for businesses and individuals in Egypt.\n\nBy using the app you agree to request and track shipments in good faith, provide accurate pickup and delivery details, and settle amounts due by cash on delivery or company settlement as arranged with ZCargo.\n\nDrivers and partners must upload only truthful verification documents. Shipment proof photos and videos are used to confirm pickup and delivery.\n\nZCargo may suspend accounts that abuse the service, submit false documents, or violate applicable law. Service availability, quotes, and transit times may vary by route and conditions.\n\nFor privacy details see the Privacy Policy. Contact support in the app for account or billing questions.';
 
   @override
   String get clientHomeGreeting => 'Welcome';
@@ -1318,7 +1448,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guideIntro =>
-      'A freight app for companies: request a shipment, follow it on the map, and settle from the wallet or by collection on delivery.';
+      'A freight app for companies: request a shipment, follow it on the map, and settle by cash collection on delivery or company settlement.';
 
   @override
   String get guideHowTitle => 'How the app works';
@@ -1327,7 +1457,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get guideScreensTitle => 'Screens';
 
   @override
-  String get guideMoneyTitle => 'Wallet and collection';
+  String get guideMoneyTitle => 'Collection and settlement';
 
   @override
   String get guidePhotosTitle => 'Photos and licences';
@@ -1365,7 +1495,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guideStep5B =>
-      'On delivery the shipment amount is deducted from the wallet or collected in cash.';
+      'On delivery the shipment amount is collected in cash or settled on the company account.';
 
   @override
   String get guideScr1T => 'Orders';
@@ -1388,43 +1518,44 @@ class AppLocalizationsEn extends AppLocalizations {
       'A live map of the truck, stops, and remaining distance.';
 
   @override
-  String get guideScr4T => 'Wallet';
+  String get guideScr4T => 'Collection';
 
   @override
-  String get guideScr4B => 'Available and held balance and account activity.';
-
-  @override
-  String get guideScr5T => 'Collection';
-
-  @override
-  String get guideScr5B =>
+  String get guideScr4B =>
       'Cash-on-delivery amounts and their settlement status.';
 
   @override
-  String get guideScr6T => 'Account';
+  String get guideScr5T => 'Account';
 
   @override
-  String get guideScr6B => 'Company details, permissions, and this page.';
+  String get guideScr5B => 'Company details, permissions, and this page.';
 
   @override
-  String get guideMoney1T => 'Available balance';
+  String get guideScr6T => 'Support';
 
   @override
-  String get guideMoney1B => 'What can be used to pay for shipments now.';
+  String get guideScr6B => 'Open a ticket and follow up with ZCargo.';
 
   @override
-  String get guideMoney2T => 'Held';
+  String get guideMoney1T => 'Cash on delivery';
+
+  @override
+  String get guideMoney1B =>
+      'The driver collects the agreed amount when the shipment is delivered.';
+
+  @override
+  String get guideMoney2T => 'Company settlement';
 
   @override
   String get guideMoney2B =>
-      'Amounts held for shipments in progress and not yet settled.';
+      'Company admins record and settle collections for their shipper account.';
 
   @override
-  String get guideMoney3T => 'Collection';
+  String get guideMoney3T => 'Records';
 
   @override
   String get guideMoney3B =>
-      'If the deal is collection on delivery, the amount shows on the collection screen until settlement is recorded.';
+      'Collection status stays visible until settlement is recorded in the app.';
 
   @override
   String get guideLicenceNote =>

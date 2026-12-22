@@ -176,7 +176,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get price => 'السعر';
 
   @override
-  String get loginSubtitle => 'سجّل دخولك لمتابعة شحناتك ومحفظتك';
+  String get loginSubtitle => 'سجّل دخولك لمتابعة شحناتك';
 
   @override
   String get invalidEmail => 'أدخل بريدًا صحيحًا';
@@ -252,6 +252,90 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get arabic => 'العربية';
+
+  @override
+  String get english => 'English';
+
+  @override
+  String get languageSheetHint => 'اختار لغة القوائم والشاشات المترجمة.';
+
+  @override
+  String get languageEnglishSoon => 'قريبًا';
+
+  @override
+  String get welcomeBack => 'أهلاً بيك';
+
+  @override
+  String get loginHeroSubtitle => 'سجّل دخولك لمتابعة شحناتك ورحلاتك.';
+
+  @override
+  String get forgotPassword => 'نسيت كلمة السر؟';
+
+  @override
+  String get showPassword => 'إظهار كلمة المرور';
+
+  @override
+  String get hidePassword => 'إخفاء كلمة المرور';
+
+  @override
+  String get newToZcargo => 'جديد على زد كارجو؟';
+
+  @override
+  String get clientAccount => 'حساب عميل';
+
+  @override
+  String get joinAsDriver => 'انضم كسواق';
+
+  @override
+  String get homeTab => 'الرئيسية';
+
+  @override
+  String get trackShipmentTab => 'تتبع الشحنة';
+
+  @override
+  String get editProfile => 'تعديل الملف الشخصي';
+
+  @override
+  String get editProfileSubtitle => 'الاسم ورقم الهاتف';
+
+  @override
+  String get settingsSubtitle => 'الحساب، العناوين، الإشعارات، الدعم';
+
+  @override
+  String get appGuide => 'دليل التطبيق';
+
+  @override
+  String get appGuideSubtitle => 'كيف يعمل، والصور وتراخيصها';
+
+  @override
+  String get myDocuments => 'مستنداتي';
+
+  @override
+  String get accountType => 'نوع الحساب';
+
+  @override
+  String get roleClient => 'عميل';
+
+  @override
+  String get roleCompanyManager => 'مدير شركة';
+
+  @override
+  String get rolePlatformOperator => 'مشغّل المنصة';
+
+  @override
+  String get rolePartnerDriver => 'سائق شريك';
+
+  @override
+  String get welcomeFallback => 'أهلاً بك';
+
+  @override
+  String get cancel => 'إلغاء';
+
+  @override
+  String get signOutTitle => 'تسجيل الخروج؟';
+
+  @override
+  String get signOutBody => 'هتحتاج تسجل دخول تاني عشان تشوف شحناتك.';
 
   @override
   String get notifications => 'الإشعارات';
@@ -348,7 +432,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noCompanyBody =>
-      'دخلت بنجاح، لكن حسابك لسه مش مربوط بشركة على زد كارجو. الطلبات والشحنات والمحفظة كلها بتحتاج شركة.';
+      'دخلت بنجاح، لكن حسابك لسه مش مربوط بشركة على زد كارجو. الطلبات والشحنات بتحتاج شركة مربوطة.';
 
   @override
   String get noCompanyHint =>
@@ -491,13 +575,56 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsLanguageValue => 'العربية';
 
   @override
+  String get settingsLanguageValueEn => 'English';
+
+  @override
+  String get settingsPrivacy => 'سياسة الخصوصية';
+
+  @override
+  String get settingsPrivacySubtitle => 'كيف نستخدم بياناتك';
+
+  @override
+  String get settingsTerms => 'شروط الاستخدام';
+
+  @override
+  String get settingsTermsSubtitle => 'شروط خدمة زد كارجو';
+
+  @override
   String get settingsAbout => 'عن زد كارجو';
 
   @override
   String get settingsAboutSubtitle => 'الإصدار 1.1.0';
 
   @override
+  String get settingsDeleteAccount => 'حذف الحساب';
+
+  @override
+  String get settingsDeleteAccountSubtitle => 'حذف نهائي للحساب والبيانات';
+
+  @override
+  String get settingsDeleteAccountTitle => 'حذف الحساب؟';
+
+  @override
+  String get settingsDeleteAccountBody =>
+      'هيتحذف حسابك على زد كارجو نهائيًا مع الملف والبيانات المرتبطة بالتطبيق، ومش هتقدر تسجّل دخول بنفس البريد. الشحنات الجارية أو السجلات المحاسبية قد تُحفظ للمدة اللي يطلبها القانون زي ما موضّح في سياسة الخصوصية.';
+
+  @override
+  String get settingsDeleteAccountConfirm => 'حذف الحساب';
+
+  @override
+  String settingsDeleteAccountFailed(String code) {
+    return 'تعذّر حذف الحساب ($code). جرّب تاني أو كلّم الدعم.';
+  }
+
+  @override
   String get settingsSignOut => 'تسجيل الخروج';
+
+  @override
+  String get settingsOpenLinkFailed => 'تعذّر فتح الرابط';
+
+  @override
+  String get legalTermsBody =>
+      'زد كارجو خدمة شحن ولوجستيات للشركات والأفراد داخل مصر.\n\nباستخدامك للتطبيق توافق على طلب ومتابعة الشحنات بحسن نية، وإدخال بيانات استلام وتسليم صحيحة، وتسوية المستحقات بالتحصيل عند التسليم أو تسوية الشركة حسب الاتفاق مع زد كارجو.\n\nعلى السائقين والشركاء رفع مستندات تحقق صحيحة فقط. صور وفيديوهات إثبات الشحنة تُستخدم لتأكيد الاستلام والتسليم.\n\nيحق لزد كارجو إيقاف الحسابات اللي بتسيء استخدام الخدمة أو بتقدّم مستندات مزوّرة أو بتخالف القانون. التوفر والأسعار وأوقات النقل قد تختلف حسب المسار والظروف.\n\nلتفاصيل الخصوصية راجع سياسة الخصوصية. لأي سؤال عن الحساب أو الفوترة استخدم الدعم من التطبيق.';
 
   @override
   String get clientHomeGreeting => 'أهلاً بك';
@@ -1311,7 +1438,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get guideIntro =>
-      'تطبيق شحن للشركات: تطلب الشحنة، تتابعها على الخريطة، وتُسوّى من المحفظة أو بالتحصيل عند التسليم.';
+      'تطبيق شحن للشركات: تطلب الشحنة، تتابعها على الخريطة، وتُسوّى بالتحصيل النقدي عند التسليم أو تسوية الشركة.';
 
   @override
   String get guideHowTitle => 'كيف يعمل التطبيق';
@@ -1320,7 +1447,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get guideScreensTitle => 'الشاشات';
 
   @override
-  String get guideMoneyTitle => 'المحفظة والتحصيل';
+  String get guideMoneyTitle => 'التحصيل والتسوية';
 
   @override
   String get guidePhotosTitle => 'الصور وتراخيصها';
@@ -1358,7 +1485,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get guideStep5B =>
-      'عند التسليم تُخصم قيمة الشحنة من المحفظة أو تُحصَّل نقدًا.';
+      'عند التسليم تُحصَّل قيمة الشحنة نقدًا أو تُسوَّى على حساب الشركة.';
 
   @override
   String get guideScr1T => 'الطلبات';
@@ -1379,41 +1506,43 @@ class AppLocalizationsAr extends AppLocalizations {
   String get guideScr3B => 'خريطة حيّة للشاحنة، المحطات، والمسافة المتبقية.';
 
   @override
-  String get guideScr4T => 'المحفظة';
+  String get guideScr4T => 'التحصيل';
 
   @override
-  String get guideScr4B => 'الرصيد المتاح والمحتجز وحركة الحساب.';
+  String get guideScr4B => 'مبالغ التحصيل عند التسليم وحالة تسويتها.';
 
   @override
-  String get guideScr5T => 'التحصيل';
+  String get guideScr5T => 'الحساب';
 
   @override
-  String get guideScr5B => 'مبالغ التحصيل عند التسليم وحالة تسويتها.';
+  String get guideScr5B => 'بيانات الشركة، الصلاحيات، وهذه الصفحة.';
 
   @override
-  String get guideScr6T => 'الحساب';
+  String get guideScr6T => 'الدعم';
 
   @override
-  String get guideScr6B => 'بيانات الشركة، الصلاحيات، وهذه الصفحة.';
+  String get guideScr6B => 'افتح تذكرة وتابع مع زد كارجو.';
 
   @override
-  String get guideMoney1T => 'الرصيد المتاح';
+  String get guideMoney1T => 'التحصيل عند التسليم';
 
   @override
-  String get guideMoney1B => 'ما يمكن استخدامه لدفع الشحنات الآن.';
+  String get guideMoney1B =>
+      'السائق يحصّل المبلغ المتفق عليه عند تسليم الشحنة.';
 
   @override
-  String get guideMoney2T => 'المحتجز';
+  String get guideMoney2T => 'تسوية الشركة';
 
   @override
-  String get guideMoney2B => 'مبالغ محجوزة لشحنات جارية ولم تُسوَّ بعد.';
+  String get guideMoney2B =>
+      'مديرو الشركة يسجّلون ويُسوّون التحصيلات لحساب الشاحن.';
 
   @override
-  String get guideMoney3T => 'التحصيل';
+  String get guideMoney3T => 'السجلات';
 
   @override
   String get guideMoney3B =>
-      'إذا كان الاتفاق تحصيلًا عند التسليم، يظهر المبلغ في شاشة التحصيل حتى تُسجَّل التسوية.';
+      'حالة التحصيل تظل ظاهرة حتى تُسجَّل التسوية في التطبيق.';
 
   @override
   String get guideLicenceNote =>

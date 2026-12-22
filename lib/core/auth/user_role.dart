@@ -20,12 +20,16 @@ enum UserRole {
   }
 
   /// الدور المعروض في الواجهة، مع ترقية الشاشات حسب الصلاحيات.
-  String get labelAr => switch (this) {
-        UserRole.client => 'عميل شحن',
-        UserRole.driver => 'سائق',
-        UserRole.dispatcher => 'منسّق حركة',
-        UserRole.companyAdmin => 'مدير شركة',
-        UserRole.platformAdmin => 'أدمن المنصة',
+  String get labelAr => labelForLang('ar');
+
+  String get labelEn => labelForLang('en');
+
+  String labelForLang(String languageCode) => switch (this) {
+        UserRole.client => languageCode == 'en' ? 'Shipper' : 'عميل شحن',
+        UserRole.driver => languageCode == 'en' ? 'Driver' : 'سائق',
+        UserRole.dispatcher => languageCode == 'en' ? 'Dispatcher' : 'منسّق حركة',
+        UserRole.companyAdmin => languageCode == 'en' ? 'Company admin' : 'مدير شركة',
+        UserRole.platformAdmin => languageCode == 'en' ? 'Platform admin' : 'أدمن المنصة',
       };
 
   /// أكواد صلاحيات الباك إند اللي بتفرّق مدير الشركة عن المنسّق.

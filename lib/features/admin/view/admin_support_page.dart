@@ -144,7 +144,7 @@ class _SupportView extends StatelessWidget {
                                       ],
                                     ),
                                   ),
-                                  const Icon(Icons.chevron_left, color: Tokens.inkFaint),
+                                  const Icon(Icons.chevron_right, color: Tokens.inkFaint),
                                 ],
                               ),
                             ),

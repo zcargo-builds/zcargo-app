@@ -79,7 +79,7 @@ class _DraftsStripState extends State<DraftsStrip> {
                   Text('${_drafts.length} شحنة محفوظة تكمّلها في أي وقت', style: Tokens.caption),
                 ]),
               ),
-              const Icon(Icons.chevron_left_rounded, color: Tokens.inkFaint),
+              const Icon(Icons.chevron_right_rounded, color: Tokens.inkFaint),
             ]),
           ),
         ),

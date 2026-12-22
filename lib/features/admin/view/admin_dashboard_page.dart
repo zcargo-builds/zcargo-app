@@ -117,7 +117,7 @@ class _FirstRunStep extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(Icons.chevron_left_rounded, color: Tokens.inkFaint),
+            const Icon(Icons.chevron_right_rounded, color: Tokens.inkFaint),
           ],
         ),
       ),

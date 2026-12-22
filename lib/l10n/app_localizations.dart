@@ -431,7 +431,7 @@ abstract class AppLocalizations {
   /// No description provided for @loginSubtitle.
   ///
   /// In ar, this message translates to:
-  /// **'سجّل دخولك لمتابعة شحناتك ومحفظتك'**
+  /// **'سجّل دخولك لمتابعة شحناتك'**
   String get loginSubtitle;
 
   /// No description provided for @invalidEmail.
@@ -583,6 +583,174 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'العربية'**
   String get arabic;
+
+  /// No description provided for @english.
+  ///
+  /// In ar, this message translates to:
+  /// **'English'**
+  String get english;
+
+  /// No description provided for @languageSheetHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار لغة القوائم والشاشات المترجمة.'**
+  String get languageSheetHint;
+
+  /// No description provided for @languageEnglishSoon.
+  ///
+  /// In ar, this message translates to:
+  /// **'قريبًا'**
+  String get languageEnglishSoon;
+
+  /// No description provided for @welcomeBack.
+  ///
+  /// In ar, this message translates to:
+  /// **'أهلاً بيك'**
+  String get welcomeBack;
+
+  /// No description provided for @loginHeroSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل دخولك لمتابعة شحناتك ورحلاتك.'**
+  String get loginHeroSubtitle;
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسيت كلمة السر؟'**
+  String get forgotPassword;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار كلمة المرور'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء كلمة المرور'**
+  String get hidePassword;
+
+  /// No description provided for @newToZcargo.
+  ///
+  /// In ar, this message translates to:
+  /// **'جديد على زد كارجو؟'**
+  String get newToZcargo;
+
+  /// No description provided for @clientAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'حساب عميل'**
+  String get clientAccount;
+
+  /// No description provided for @joinAsDriver.
+  ///
+  /// In ar, this message translates to:
+  /// **'انضم كسواق'**
+  String get joinAsDriver;
+
+  /// No description provided for @homeTab.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرئيسية'**
+  String get homeTab;
+
+  /// No description provided for @trackShipmentTab.
+  ///
+  /// In ar, this message translates to:
+  /// **'تتبع الشحنة'**
+  String get trackShipmentTab;
+
+  /// No description provided for @editProfile.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الملف الشخصي'**
+  String get editProfile;
+
+  /// No description provided for @editProfileSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم ورقم الهاتف'**
+  String get editProfileSubtitle;
+
+  /// No description provided for @settingsSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحساب، العناوين، الإشعارات، الدعم'**
+  String get settingsSubtitle;
+
+  /// No description provided for @appGuide.
+  ///
+  /// In ar, this message translates to:
+  /// **'دليل التطبيق'**
+  String get appGuide;
+
+  /// No description provided for @appGuideSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف يعمل، والصور وتراخيصها'**
+  String get appGuideSubtitle;
+
+  /// No description provided for @myDocuments.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستنداتي'**
+  String get myDocuments;
+
+  /// No description provided for @accountType.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع الحساب'**
+  String get accountType;
+
+  /// No description provided for @roleClient.
+  ///
+  /// In ar, this message translates to:
+  /// **'عميل'**
+  String get roleClient;
+
+  /// No description provided for @roleCompanyManager.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدير شركة'**
+  String get roleCompanyManager;
+
+  /// No description provided for @rolePlatformOperator.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشغّل المنصة'**
+  String get rolePlatformOperator;
+
+  /// No description provided for @rolePartnerDriver.
+  ///
+  /// In ar, this message translates to:
+  /// **'سائق شريك'**
+  String get rolePartnerDriver;
+
+  /// No description provided for @welcomeFallback.
+  ///
+  /// In ar, this message translates to:
+  /// **'أهلاً بك'**
+  String get welcomeFallback;
+
+  /// No description provided for @cancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء'**
+  String get cancel;
+
+  /// No description provided for @signOutTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الخروج؟'**
+  String get signOutTitle;
+
+  /// No description provided for @signOutBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'هتحتاج تسجل دخول تاني عشان تشوف شحناتك.'**
+  String get signOutBody;
 
   /// No description provided for @notifications.
   ///
@@ -773,7 +941,7 @@ abstract class AppLocalizations {
   /// No description provided for @noCompanyBody.
   ///
   /// In ar, this message translates to:
-  /// **'دخلت بنجاح، لكن حسابك لسه مش مربوط بشركة على زد كارجو. الطلبات والشحنات والمحفظة كلها بتحتاج شركة.'**
+  /// **'دخلت بنجاح، لكن حسابك لسه مش مربوط بشركة على زد كارجو. الطلبات والشحنات بتحتاج شركة مربوطة.'**
   String get noCompanyBody;
 
   /// No description provided for @noCompanyHint.
@@ -1046,6 +1214,36 @@ abstract class AppLocalizations {
   /// **'العربية'**
   String get settingsLanguageValue;
 
+  /// No description provided for @settingsLanguageValueEn.
+  ///
+  /// In ar, this message translates to:
+  /// **'English'**
+  String get settingsLanguageValueEn;
+
+  /// No description provided for @settingsPrivacy.
+  ///
+  /// In ar, this message translates to:
+  /// **'سياسة الخصوصية'**
+  String get settingsPrivacy;
+
+  /// No description provided for @settingsPrivacySubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف نستخدم بياناتك'**
+  String get settingsPrivacySubtitle;
+
+  /// No description provided for @settingsTerms.
+  ///
+  /// In ar, this message translates to:
+  /// **'شروط الاستخدام'**
+  String get settingsTerms;
+
+  /// No description provided for @settingsTermsSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'شروط خدمة زد كارجو'**
+  String get settingsTermsSubtitle;
+
   /// No description provided for @settingsAbout.
   ///
   /// In ar, this message translates to:
@@ -1058,11 +1256,59 @@ abstract class AppLocalizations {
   /// **'الإصدار 1.1.0'**
   String get settingsAboutSubtitle;
 
+  /// No description provided for @settingsDeleteAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الحساب'**
+  String get settingsDeleteAccount;
+
+  /// No description provided for @settingsDeleteAccountSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف نهائي للحساب والبيانات'**
+  String get settingsDeleteAccountSubtitle;
+
+  /// No description provided for @settingsDeleteAccountTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الحساب؟'**
+  String get settingsDeleteAccountTitle;
+
+  /// No description provided for @settingsDeleteAccountBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'هيتحذف حسابك على زد كارجو نهائيًا مع الملف والبيانات المرتبطة بالتطبيق، ومش هتقدر تسجّل دخول بنفس البريد. الشحنات الجارية أو السجلات المحاسبية قد تُحفظ للمدة اللي يطلبها القانون زي ما موضّح في سياسة الخصوصية.'**
+  String get settingsDeleteAccountBody;
+
+  /// No description provided for @settingsDeleteAccountConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الحساب'**
+  String get settingsDeleteAccountConfirm;
+
+  /// No description provided for @settingsDeleteAccountFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر حذف الحساب ({code}). جرّب تاني أو كلّم الدعم.'**
+  String settingsDeleteAccountFailed(String code);
+
   /// No description provided for @settingsSignOut.
   ///
   /// In ar, this message translates to:
   /// **'تسجيل الخروج'**
   String get settingsSignOut;
+
+  /// No description provided for @settingsOpenLinkFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر فتح الرابط'**
+  String get settingsOpenLinkFailed;
+
+  /// No description provided for @legalTermsBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'زد كارجو خدمة شحن ولوجستيات للشركات والأفراد داخل مصر.\n\nباستخدامك للتطبيق توافق على طلب ومتابعة الشحنات بحسن نية، وإدخال بيانات استلام وتسليم صحيحة، وتسوية المستحقات بالتحصيل عند التسليم أو تسوية الشركة حسب الاتفاق مع زد كارجو.\n\nعلى السائقين والشركاء رفع مستندات تحقق صحيحة فقط. صور وفيديوهات إثبات الشحنة تُستخدم لتأكيد الاستلام والتسليم.\n\nيحق لزد كارجو إيقاف الحسابات اللي بتسيء استخدام الخدمة أو بتقدّم مستندات مزوّرة أو بتخالف القانون. التوفر والأسعار وأوقات النقل قد تختلف حسب المسار والظروف.\n\nلتفاصيل الخصوصية راجع سياسة الخصوصية. لأي سؤال عن الحساب أو الفوترة استخدم الدعم من التطبيق.'**
+  String get legalTermsBody;
 
   /// No description provided for @clientHomeGreeting.
   ///
@@ -2585,7 +2831,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideIntro.
   ///
   /// In ar, this message translates to:
-  /// **'تطبيق شحن للشركات: تطلب الشحنة، تتابعها على الخريطة، وتُسوّى من المحفظة أو بالتحصيل عند التسليم.'**
+  /// **'تطبيق شحن للشركات: تطلب الشحنة، تتابعها على الخريطة، وتُسوّى بالتحصيل النقدي عند التسليم أو تسوية الشركة.'**
   String get guideIntro;
 
   /// No description provided for @guideHowTitle.
@@ -2603,7 +2849,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideMoneyTitle.
   ///
   /// In ar, this message translates to:
-  /// **'المحفظة والتحصيل'**
+  /// **'التحصيل والتسوية'**
   String get guideMoneyTitle;
 
   /// No description provided for @guidePhotosTitle.
@@ -2669,7 +2915,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideStep5B.
   ///
   /// In ar, this message translates to:
-  /// **'عند التسليم تُخصم قيمة الشحنة من المحفظة أو تُحصَّل نقدًا.'**
+  /// **'عند التسليم تُحصَّل قيمة الشحنة نقدًا أو تُسوَّى على حساب الشركة.'**
   String get guideStep5B;
 
   /// No description provided for @guideScr1T.
@@ -2711,73 +2957,73 @@ abstract class AppLocalizations {
   /// No description provided for @guideScr4T.
   ///
   /// In ar, this message translates to:
-  /// **'المحفظة'**
+  /// **'التحصيل'**
   String get guideScr4T;
 
   /// No description provided for @guideScr4B.
   ///
   /// In ar, this message translates to:
-  /// **'الرصيد المتاح والمحتجز وحركة الحساب.'**
+  /// **'مبالغ التحصيل عند التسليم وحالة تسويتها.'**
   String get guideScr4B;
 
   /// No description provided for @guideScr5T.
   ///
   /// In ar, this message translates to:
-  /// **'التحصيل'**
+  /// **'الحساب'**
   String get guideScr5T;
 
   /// No description provided for @guideScr5B.
   ///
   /// In ar, this message translates to:
-  /// **'مبالغ التحصيل عند التسليم وحالة تسويتها.'**
+  /// **'بيانات الشركة، الصلاحيات، وهذه الصفحة.'**
   String get guideScr5B;
 
   /// No description provided for @guideScr6T.
   ///
   /// In ar, this message translates to:
-  /// **'الحساب'**
+  /// **'الدعم'**
   String get guideScr6T;
 
   /// No description provided for @guideScr6B.
   ///
   /// In ar, this message translates to:
-  /// **'بيانات الشركة، الصلاحيات، وهذه الصفحة.'**
+  /// **'افتح تذكرة وتابع مع زد كارجو.'**
   String get guideScr6B;
 
   /// No description provided for @guideMoney1T.
   ///
   /// In ar, this message translates to:
-  /// **'الرصيد المتاح'**
+  /// **'التحصيل عند التسليم'**
   String get guideMoney1T;
 
   /// No description provided for @guideMoney1B.
   ///
   /// In ar, this message translates to:
-  /// **'ما يمكن استخدامه لدفع الشحنات الآن.'**
+  /// **'السائق يحصّل المبلغ المتفق عليه عند تسليم الشحنة.'**
   String get guideMoney1B;
 
   /// No description provided for @guideMoney2T.
   ///
   /// In ar, this message translates to:
-  /// **'المحتجز'**
+  /// **'تسوية الشركة'**
   String get guideMoney2T;
 
   /// No description provided for @guideMoney2B.
   ///
   /// In ar, this message translates to:
-  /// **'مبالغ محجوزة لشحنات جارية ولم تُسوَّ بعد.'**
+  /// **'مديرو الشركة يسجّلون ويُسوّون التحصيلات لحساب الشاحن.'**
   String get guideMoney2B;
 
   /// No description provided for @guideMoney3T.
   ///
   /// In ar, this message translates to:
-  /// **'التحصيل'**
+  /// **'السجلات'**
   String get guideMoney3T;
 
   /// No description provided for @guideMoney3B.
   ///
   /// In ar, this message translates to:
-  /// **'إذا كان الاتفاق تحصيلًا عند التسليم، يظهر المبلغ في شاشة التحصيل حتى تُسجَّل التسوية.'**
+  /// **'حالة التحصيل تظل ظاهرة حتى تُسجَّل التسوية في التطبيق.'**
   String get guideMoney3B;
 
   /// No description provided for @guideLicenceNote.
