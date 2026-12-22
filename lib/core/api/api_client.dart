@@ -115,6 +115,8 @@ class ApiClient {
       try {
         final res = await run();
         final data = res.data;
+        // DELETE/204 غالباً بدون جسم — نعدّه نجاحاً فاضيًا.
+        if (data == null || data == '') return Success(<String, dynamic>{});
         if (data is Map<String, dynamic>) return Success(data);
         if (data is Map) return Success(Map<String, dynamic>.from(data));
         return Success(<String, dynamic>{'data': data});

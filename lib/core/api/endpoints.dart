@@ -71,6 +71,8 @@ class Endpoints {
   static String notificationRead(String id) => '/v1/notifications/$id/read';
   static const String supportTickets = '/v1/support/tickets';
   static const String profile = '/v1/profile';
+  /// حذف الحساب وبياناته المرتبطة — DELETE /v1/profile.
+  static const String deleteAccount = profile;
 
   static const String analyticsSummary = '/v1/analytics/summary';
   static const String financeOverview = '/v1/finance/overview';

@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/auth/session_cubit.dart';
 import '../../../core/auth/sign_out.dart';
 import '../../../core/auth/user_role.dart';
 import '../../../core/di/locator.dart';
+import '../../../core/l10n/locale_cubit.dart';
+import '../../../core/navigation/app_navigator.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/brand_header.dart';
 import '../../../l10n/app_localizations.dart';
@@ -14,11 +17,15 @@ import '../../client/view/addresses_page.dart';
 import '../../client/view/notifications_page.dart';
 import '../../client/view/support_page.dart';
 import 'app_guide_page.dart';
+import 'language_sheet.dart';
+import 'legal_page.dart';
 import 'notification_preferences_page.dart';
 import 'edit_profile_page.dart';
 
-/// الإعدادات: الحساب، العناوين، الإشعارات، الدعم، عن التطبيق، والخروج.
-/// كل بند هنا مربوط بشيء حقيقي في الخادم أو التطبيق — لا مفاتيح صورية.
+/// رابط سياسة الخصوصية المنشور — نفس المستخدم في App Store Connect.
+const String kPrivacyPolicyUrl = 'https://umar-essayed.github.io/zcargo-privacy/';
+
+/// الإعدادات: الحساب، العناوين، الإشعارات، الدعم، الخصوصية، حذف الحساب، والخروج.
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
 
@@ -30,6 +37,7 @@ class _SettingsPageState extends State<SettingsPage> {
   ClientProfile? _profile;
   int _unread = 0;
   bool _loading = true;
+  bool _deleting = false;
 
   @override
   void initState() {
@@ -50,9 +58,80 @@ class _SettingsPageState extends State<SettingsPage> {
     });
   }
 
+  Future<void> _openPrivacy() async {
+    final l10n = AppLocalizations.of(context);
+    final ok = await launchUrl(
+      Uri.parse(kPrivacyPolicyUrl),
+      mode: LaunchMode.externalApplication,
+    );
+    if (!ok && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.settingsOpenLinkFailed)),
+      );
+    }
+  }
+
+  Future<void> _confirmDeleteAccount() async {
+    final l10n = AppLocalizations.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(l10n.settingsDeleteAccountTitle),
+        content: Text(l10n.settingsDeleteAccountBody),
+        actionsOverflowButtonSpacing: Tokens.s2,
+        actions: [
+          // إلغاء أولاً وبلون محايد — مش برتقالي العلامة عشان ما يتلخبطش مع الحذف.
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              OutlinedButton(
+                onPressed: () => Navigator.of(c).pop(false),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Tokens.ink,
+                  side: const BorderSide(color: Tokens.line),
+                  padding: const EdgeInsets.symmetric(vertical: Tokens.s3),
+                ),
+                child: Text(l10n.cancel),
+              ),
+              const SizedBox(height: Tokens.s2),
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: Tokens.danger,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: Tokens.s3),
+                ),
+                onPressed: () => Navigator.of(c).pop(true),
+                child: Text(l10n.settingsDeleteAccountConfirm),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+
+    setState(() => _deleting = true);
+    final result = await context.read<SessionCubit>().deleteAccount(
+          deleteAppData: () => locator<ClientRepository>().deleteAccount(),
+        );
+    if (!mounted) return;
+    setState(() => _deleting = false);
+
+    final err = result.errorOrNull;
+    if (err != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.settingsDeleteAccountFailed(err.code))),
+      );
+      return;
+    }
+    // نفس مشكلة الخروج: شاشة الإعدادات فوق بوابة الجلسة لازم تتقفل.
+    AppNavigator.key.currentState?.popUntil((route) => route.isFirst);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final lang = context.watch<LocaleCubit>().state.languageCode;
     final session = context.watch<SessionCubit>().state;
     final email = session is SessionActive ? (session.email ?? '') : '';
     final role = session is SessionActive ? session.effectiveRole : null;
@@ -95,8 +174,8 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           _row(
             icon: Icons.badge_outlined,
-            title: 'نوع الحساب',
-            subtitle: role?.labelAr ?? '—',
+            title: l10n.accountType,
+            subtitle: role?.labelForLang(lang) ?? '—',
           ),
           const SizedBox(height: Tokens.s4),
           _section(l10n.settingsSectionService),
@@ -141,22 +220,60 @@ class _SettingsPageState extends State<SettingsPage> {
           _row(
             icon: Icons.language_outlined,
             title: l10n.settingsLanguage,
-            subtitle: l10n.settingsLanguageValue,
+            subtitle: lang == 'en' ? l10n.english : l10n.arabic,
+            onTap: () => showLanguageSheet(context),
+          ),
+          _row(
+            icon: Icons.privacy_tip_outlined,
+            title: l10n.settingsPrivacy,
+            subtitle: l10n.settingsPrivacySubtitle,
+            onTap: _openPrivacy,
+          ),
+          _row(
+            icon: Icons.gavel_outlined,
+            title: l10n.settingsTerms,
+            subtitle: l10n.settingsTermsSubtitle,
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const LegalTermsPage()),
+            ),
           ),
           _row(
             icon: Icons.info_outline,
             title: l10n.settingsAbout,
             subtitle: l10n.settingsAboutSubtitle,
+            onTap: _openPrivacy,
           ),
           const SizedBox(height: Tokens.s5),
           SizedBox(
             width: double.infinity,
             child: OutlinedButton.icon(
-              onPressed: () => confirmSignOut(context, actionLabel: l10n.settingsSignOut),
+              onPressed: _deleting ? null : () => confirmSignOut(context, actionLabel: l10n.settingsSignOut),
               icon: const Icon(Icons.logout_rounded, size: 18, color: Tokens.danger),
               label: Text(l10n.settingsSignOut, style: Tokens.h3.copyWith(color: Tokens.danger)),
               style: OutlinedButton.styleFrom(side: const BorderSide(color: Tokens.line)),
             ),
+          ),
+          const SizedBox(height: Tokens.s3),
+          SizedBox(
+            width: double.infinity,
+            child: TextButton(
+              onPressed: _deleting ? null : _confirmDeleteAccount,
+              child: _deleting
+                  ? const SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : Text(
+                      l10n.settingsDeleteAccount,
+                      style: Tokens.caption.copyWith(color: Tokens.danger, fontWeight: FontWeight.w600),
+                    ),
+            ),
+          ),
+          Text(
+            l10n.settingsDeleteAccountSubtitle,
+            textAlign: TextAlign.center,
+            style: Tokens.caption.copyWith(color: Tokens.inkFaint),
           ),
           const SizedBox(height: Tokens.s4),
         ],
@@ -211,7 +328,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 ],
               ),
             ),
-            if (onTap != null) const Icon(Icons.chevron_left, size: 18, color: Tokens.inkFaint),
+            if (onTap != null) const Icon(Icons.chevron_right, size: 18, color: Tokens.inkFaint),
           ],
         ),
       ),

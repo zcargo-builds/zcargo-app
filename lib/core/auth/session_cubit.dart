@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../api/api_client.dart';
 import '../api/api_exception.dart';
 import '../api/endpoints.dart';
+import '../result/result.dart';
 import 'auth_repository.dart';
 import 'token_store.dart';
 import 'user_role.dart';
@@ -346,9 +347,35 @@ class SessionCubit extends Cubit<SessionState> {
   }
 
   Future<void> signOut() async {
-    await _auth.signOut();
-    await _tokens.clear();
-    emit(const SessionSignedOut());
+    // امسح الكاش أولًا عشان أي restore متزامن ما يرجعش الجلسة،
+    // وبعدين امسح التخزين الآمن — لو فشل التخزين ما نعلّقش واجهة الخروج.
+    try {
+      await _auth.signOut();
+    } catch (_) {}
+    try {
+      await _tokens.clear();
+    } catch (_) {}
+    if (!isClosed) emit(const SessionSignedOut());
+  }
+
+  /// حذف الحساب: بيانات التطبيق على الـAPI ثم مستخدم Supabase ثم الجلسة المحلية.
+  /// 404/405 من الـAPI يعني المسار غير منشور بعد — نكمل بحذف Auth.
+  Future<Result<void>> deleteAccount({
+    required Future<Result<void>> Function() deleteAppData,
+  }) async {
+    final app = await deleteAppData();
+    final appErr = app.errorOrNull;
+    final missingOnServer = appErr != null &&
+        (appErr.statusCode == 404 ||
+            appErr.statusCode == 405 ||
+            appErr.code == 'not_found');
+    if (appErr != null && !missingOnServer) return Err(appErr);
+
+    final auth = await _auth.deleteAuthUser();
+    if (auth.errorOrNull != null) return Err(auth.errorOrNull!);
+
+    await signOut();
+    return const Success(null);
   }
 
   void applyPermissions(Set<String> permissions) {

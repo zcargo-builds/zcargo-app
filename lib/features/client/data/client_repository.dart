@@ -171,6 +171,12 @@ class ClientRepository {
     );
   }
 
+  /// يطلب حذف حساب التطبيق على الخادم (بيانات الملف/العناوين المرتبطة).
+  Future<Result<void>> deleteAccount() async {
+    final r = await _api.deleteJson(Endpoints.deleteAccount);
+    return r.fold((_) => const Success(null), (e) => Err<void>(e));
+  }
+
   static List<T> _list<T>(dynamic raw, T Function(Map<String, dynamic>) parse) {
     final list = raw is List ? raw : const <dynamic>[];
     return list.whereType<Map>().map((e) => parse(Map<String, dynamic>.from(e))).toList(growable: false);

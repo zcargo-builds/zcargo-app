@@ -229,6 +229,34 @@ class AuthRepository {
 
   Future<void> signOut() => _tokens.clear();
 
+  /// حذف مستخدم Supabase الحالي (يتطلب تفعيل «Allow users to delete their
+  /// accounts» في لوحة Supabase Auth). يُستدعى بعد تنظيف بيانات الـAPI.
+  Future<Result<void>> deleteAuthUser() async {
+    if (!isConfigured) {
+      return const Err(ApiException(
+        code: 'auth_not_configured',
+        message: 'SUPABASE_URL / SUPABASE_ANON_KEY غير مضبوطين',
+      ));
+    }
+    final access = await _tokens.readAccessToken();
+    if (access == null || access.isEmpty) {
+      return const Err(ApiException(code: 'not_signed_in', message: 'not_signed_in'));
+    }
+    try {
+      await _dio.delete<dynamic>(
+        '${Env.supabaseUrl}/auth/v1/user',
+        options: Options(headers: {
+          'apikey': Env.supabaseAnonKey,
+          'authorization': 'Bearer $access',
+          'content-type': 'application/json',
+        }),
+      );
+      return const Success(null);
+    } on DioException catch (e) {
+      return Err(ApiException.fromBody(e.response?.data, e.response?.statusCode));
+    }
+  }
+
   Future<AuthSession?> restore() async {
     final access = await _tokens.readAccessToken();
     if (access == null || access.isEmpty) return null;
