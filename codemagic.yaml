@@ -101,11 +101,13 @@ workflows:
           certs = load("certs.json", "certificates")
           profiles = load("profiles.json", "profiles")
           for c in certs:
-              print("cert:", c.get("serialNumber"), "|", c.get("name"), "|", c.get("certificateType"), "|", c.get("expirationDate"), "|", c.get("id"))
+              print("cert:", json.dumps(c))
           for p in profiles:
-              print("profile:", p.get("name"), "|", p.get("profileType"), "|", p.get("id"))
+              print("profile:", json.dumps(p)[:600])
           target_serial = os.environ["STALE_CERT_SERIAL"].upper()
-          target = next((c for c in certs if str(c.get("serialNumber", "")).upper() == target_serial), None)
+          def matches(c):
+              return target_serial in {str(c.get("id", "")).upper(), str(c.get("serialNumber", "")).upper()}
+          target = next((c for c in certs if matches(c)), None)
           if target is None:
               sys.exit("certificate " + target_serial + " not found - refusing to continue")
           used = set()
