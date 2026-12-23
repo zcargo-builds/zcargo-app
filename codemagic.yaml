@@ -1,0 +1,107 @@
+workflows:
+  ios-appstore:
+    name: ZCargo iOS 1.1.0 -> App Store Connect
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: ZSpeed App Store Connect
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.zcargo.app.mobile
+      vars:
+        PINNED_COMMIT: "770f23463ace42b1e5f198bbf06bd386b6b10afa"
+    triggering:
+      events: []
+    scripts:
+      - name: Pin the exact source revision
+        script: |
+          set -e
+          git fetch --depth=1 origin "$PINNED_COMMIT"
+          git checkout -q "$PINNED_COMMIT"
+          echo "HEAD is now $(git rev-parse HEAD)"
+
+      - name: Point the iOS client config at com.zcargo.app.mobile
+        script: |
+          set -e
+          python3 - <<'PY'
+          import re, pathlib
+          bundle = "com.zcargo.app.mobile"
+          app_id = "1:724235697346:ios:5ba626f202b8648be6cf5b"
+          api_key = "AIzaSyCCSVbkr8RETW8vYBiIq8m2vPraVI1hIO8"
+          p = pathlib.Path("lib/firebase_options.dart")
+          s = p.read_text(encoding="utf-8")
+          m = re.search(r"static const FirebaseOptions ios = FirebaseOptions\((?:.|\n)*?\n  \);", s)
+          if not m:
+              raise SystemExit("firebase_options.dart: ios block not found")
+          block = m.group(0)
+          new = re.sub(r"appId: '[^']*'", f"appId: '{app_id}'", block)
+          new = re.sub(r"apiKey: '[^']*'", f"apiKey: '{api_key}'", new)
+          new = re.sub(r"iosBundleId: '[^']*'", f"iosBundleId: '{bundle}'", new)
+          if "iosBundleId:" not in new:
+              new = new.replace("\n  );", f"\n    iosBundleId: '{bundle}',\n  );")
+          p.write_text(s[:m.start()] + new + s[m.end():], encoding="utf-8")
+          print("patched lib/firebase_options.dart")
+          PY
+          cat > ios/Runner/GoogleService-Info.plist <<'PLIST'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+          	<key>API_KEY</key>
+          	<string>AIzaSyCCSVbkr8RETW8vYBiIq8m2vPraVI1hIO8</string>
+          	<key>GCM_SENDER_ID</key>
+          	<string>724235697346</string>
+          	<key>PLIST_VERSION</key>
+          	<string>1</string>
+          	<key>BUNDLE_ID</key>
+          	<string>com.zcargo.app.mobile</string>
+          	<key>PROJECT_ID</key>
+          	<string>modular-visitor-419400</string>
+          	<key>STORAGE_BUCKET</key>
+          	<string>modular-visitor-419400.firebasestorage.app</string>
+          	<key>IS_ADS_ENABLED</key>
+          	<false></false>
+          	<key>IS_ANALYTICS_ENABLED</key>
+          	<false></false>
+          	<key>IS_APPINVITE_ENABLED</key>
+          	<true></true>
+          	<key>IS_GCM_ENABLED</key>
+          	<true></true>
+          	<key>IS_SIGNIN_ENABLED</key>
+          	<true></true>
+          	<key>GOOGLE_APP_ID</key>
+          	<string>1:724235697346:ios:5ba626f202b8648be6cf5b</string>
+          </dict>
+          </plist>
+          PLIST
+          echo "--- identifiers in the build tree ---"
+          grep -n "PRODUCT_BUNDLE_IDENTIFIER\|DEVELOPMENT_TEAM" ios/Runner.xcodeproj/project.pbxproj
+          grep -n "iosBundleId\|appId" lib/firebase_options.dart
+          grep -A1 "BUNDLE_ID\|GOOGLE_APP_ID" ios/Runner/GoogleService-Info.plist
+
+      - name: Flutter packages
+        script: flutter pub get
+
+      - name: Set up code signing
+        script: xcode-project use-profiles
+
+      - name: Build signed IPA
+        script: |
+          flutter build ipa --release \
+            --build-name=1.1.0 \
+            --build-number=1 \
+            --export-options-plist=$HOME/export_options.plist
+
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - build/ios/ipa/*.xcdistributionarchives
+      - /tmp/xcodebuild_logs/*.log
+
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
