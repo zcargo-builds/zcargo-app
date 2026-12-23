@@ -84,51 +84,28 @@ workflows:
       - name: Flutter packages
         script: flutter pub get
 
-      - name: Rebuild the App Store profile with push enabled
+      - name: Save the ZCargo App Store profile
         script: |
           set -e
           python3 - <<'PY'
           import json, subprocess, base64, glob, os
-          def run(*a, check=True):
+          ZSPEED = {"F46KA349UP", "PFHN38MAD7"}
+          def run(*a):
               r = subprocess.run(["app-store-connect", *a], capture_output=True, text=True)
               print("cmd", " ".join(a[:3]), "rc", r.returncode)
               if r.returncode != 0:
-                  print((r.stdout or "")[:600]); print((r.stderr or "")[:600])
-                  if check:
-                      raise SystemExit("command failed")
+                  print((r.stdout or "")[:400]); print((r.stderr or "")[:400])
               return r
-          def items(res, key):
-              data = json.loads(res.stdout or "[]")
-              if isinstance(data, dict):
-                  for k in (key, key.lower(), "data"):
-                      if isinstance(data.get(k), list):
-                          return data[k]
-                  for v in data.values():
-                      if isinstance(v, list):
-                          return v
-                  return []
-              return data
-          bids = items(run("bundle-ids", "list", "--json"), "bundleIds")
-          bid = next((b for b in bids if "com.zcargo.app.mobile" in json.dumps(b)), None)
-          if bid is None:
-              raise SystemExit("bundle id resource not found")
-          print("BUNDLE_RES", bid["id"])
-          run("bundle-ids", "enable-capabilities", bid["id"], "--capability", "Push Notifications", check=False)
-          # only our own profile may be replaced; ZSpeed's profiles must stay untouched
-          run("profiles", "delete", "637CZVQ3PH", check=False)
-          certs = items(run("certificates", "list", "--json"), "certificates")
-          ids = [c["id"] for c in certs if c.get("id")]
-          print("CERT_IDS", ids)
-          args = ["profiles", "create", bid["id"], "--type", "IOS_APP_STORE", "--name", "ZCargo App Store"]
-          for i in ids:
-              args += ["--certificate-ids", i]
-          res = run(*args)
-          data = json.loads(res.stdout or "{}")
-          prof = data.get("profile") if isinstance(data, dict) else None
-          pid = (prof or {}).get("id") or (data.get("id") if isinstance(data, dict) else None)
-          print("NEW_PROFILE", pid)
-          if not pid:
-              raise SystemExit("profile id missing")
+          res = run("profiles", "list", "--json")
+          data = json.loads(res.stdout or "[]")
+          profs = data if isinstance(data, list) else (data.get("profiles") or [])
+          ids = [p.get("id") for p in profs if p.get("id")]
+          print("ALL_PROFILE_IDS", ids)
+          ours = [i for i in ids if i not in ZSPEED]
+          print("OURS", ours)
+          if not ours:
+              raise SystemExit("no ZCargo profile found")
+          pid = ours[0]
           run("profiles", "get", pid, "--save")
           files = glob.glob(os.path.expanduser("~/Library/Developer/Xcode/UserData/Provisioning Profiles/*.mobileprovision"))
           files += glob.glob(os.path.expanduser("~/Library/MobileDevice/Provisioning Profiles/*.mobileprovision"))
