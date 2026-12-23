@@ -9,6 +9,9 @@ workflows:
       flutter: stable
       xcode: latest
       cocoapods: default
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.zcargo.app.mobile
       vars:
         PINNED_COMMIT: "770f23463ace42b1e5f198bbf06bd386b6b10afa"
     triggering:
@@ -84,14 +87,7 @@ workflows:
         script: flutter pub get
 
       - name: Set up code signing
-        script: |
-          set -e
-          keychain initialize
-          app-store-connect fetch-signing-files "com.zcargo.app.mobile" \
-            --type IOS_APP_STORE \
-            --create
-          keychain add-certificates
-          xcode-project use-profiles
+        script: xcode-project use-profiles
 
       - name: Build signed IPA
         script: |
