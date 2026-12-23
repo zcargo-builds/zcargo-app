@@ -11,6 +11,7 @@ workflows:
       cocoapods: default
       vars:
         PINNED_COMMIT: "770f23463ace42b1e5f198bbf06bd386b6b10afa"
+        STALE_CERT_SERIAL: "85AW38P57Y"
     triggering:
       events: []
     scripts:
@@ -83,17 +84,47 @@ workflows:
       - name: Flutter packages
         script: flutter pub get
 
+      - name: Free the unused distribution certificate
+        script: |
+          set -e
+          app-store-connect certificates list --json > "$CM_BUILD_DIR/certs.json" || true
+          app-store-connect profiles list --json > "$CM_BUILD_DIR/profiles.json" || true
+          python3 - <<'PY'
+          import json, os, subprocess, sys
+          base = os.environ["CM_BUILD_DIR"]
+          def load(name, key):
+              with open(os.path.join(base, name)) as fh:
+                  data = json.load(fh)
+              if isinstance(data, dict):
+                  return data.get(key) or []
+              return data
+          certs = load("certs.json", "certificates")
+          profiles = load("profiles.json", "profiles")
+          for c in certs:
+              print("cert:", c.get("serialNumber"), "|", c.get("name"), "|", c.get("certificateType"), "|", c.get("expirationDate"), "|", c.get("id"))
+          for p in profiles:
+              print("profile:", p.get("name"), "|", p.get("profileType"), "|", p.get("id"))
+          target_serial = os.environ["STALE_CERT_SERIAL"].upper()
+          target = next((c for c in certs if str(c.get("serialNumber", "")).upper() == target_serial), None)
+          if target is None:
+              sys.exit("certificate " + target_serial + " not found - refusing to continue")
+          used = set()
+          for p in profiles:
+              for c in (p.get("certificates") or []):
+                  used.add(c.get("id") if isinstance(c, dict) else c)
+          if target.get("id") in used:
+              sys.exit("certificate " + target_serial + " is used by a profile - refusing to revoke")
+          print("revoking unused certificate", target_serial, target.get("id"))
+          subprocess.check_call(["app-store-connect", "certificates", "delete", target["id"]])
+          print("revoked")
+          PY
+
       - name: Set up code signing
         script: |
           set -e
-          # App ID com.zcargo.app.mobile already exists in the team.
-          # Codemagic cannot reuse its stored certificate without CERTIFICATE_PRIVATE_KEY,
-          # so this build signs with a key generated here and discarded with the machine.
-          openssl genrsa -out "$CM_BUILD_DIR/ios_dist_key.pem" 2048
           keychain initialize
           app-store-connect fetch-signing-files "com.zcargo.app.mobile" \
             --type IOS_APP_STORE \
-            --certificate-key="@file:$CM_BUILD_DIR/ios_dist_key.pem" \
             --create
           keychain add-certificates
           xcode-project use-profiles
