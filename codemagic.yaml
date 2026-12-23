@@ -109,8 +109,16 @@ workflows:
           if target is None and profs:
               target = profs[0]
           if target:
-              print("CHOSEN", target.get("id"), target.get("name"))
-              content = target.get("profileContent") or ""
+              print("CHOSEN", target.get("id"))
+              r2 = run("get-profile", target["id"], "--json")
+              print("GET_RC", r2.returncode)
+              try:
+                  detail = json.loads(r2.stdout or "{}")
+              except Exception:
+                  detail = {}
+              if isinstance(detail, dict) and isinstance(detail.get("profile"), dict):
+                  detail = detail["profile"]
+              content = (detail or {}).get("profileContent") or ""
               print("CONTENT_LEN", len(content))
               print("CONTENT_START")
               print(content)
