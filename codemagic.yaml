@@ -84,52 +84,47 @@ workflows:
       - name: Flutter packages
         script: flutter pub get
 
-      - name: Free the unused distribution certificate
+      - name: Create the App Store profile for com.zcargo.app.mobile
         script: |
           set -e
-          app-store-connect certificates list --json > "$CM_BUILD_DIR/certs.json" || true
-          app-store-connect profiles list --json > "$CM_BUILD_DIR/profiles.json" || true
           python3 - <<'PY'
-          import json, os, subprocess, sys
-          base = os.environ["CM_BUILD_DIR"]
-          def load(name, key):
-              with open(os.path.join(base, name)) as fh:
-                  data = json.load(fh)
+          import json, subprocess
+          def run(*a):
+              r = subprocess.run(["app-store-connect", *a], capture_output=True, text=True)
+              print("$", " ".join(a), "->", r.returncode)
+              return r
+          def items(res, key):
+              if res.returncode != 0:
+                  print(res.stderr[:800]); raise SystemExit("command failed: " + key)
+              data = json.loads(res.stdout)
               if isinstance(data, dict):
-                  return data.get(key) or []
+                  for k in (key, key.lower(), "data"):
+                      if isinstance(data.get(k), list):
+                          return data[k]
+                  for v in data.values():
+                      if isinstance(v, list):
+                          return v
+                  return []
               return data
-          certs = load("certs.json", "certificates")
-          profiles = load("profiles.json", "profiles")
-          for c in certs:
-              print("cert:", json.dumps(c))
-          for p in profiles:
-              print("profile:", json.dumps(p)[:600])
-          target_serial = os.environ["STALE_CERT_SERIAL"].upper()
-          def matches(c):
-              return target_serial in {str(c.get("id", "")).upper(), str(c.get("serialNumber", "")).upper()}
-          target = next((c for c in certs if matches(c)), None)
-          if target is None:
-              sys.exit("certificate " + target_serial + " not found - refusing to continue")
-          used = set()
-          for p in profiles:
-              for c in (p.get("certificates") or []):
-                  used.add(c.get("id") if isinstance(c, dict) else c)
-          if target.get("id") in used:
-              sys.exit("certificate " + target_serial + " is used by a profile - refusing to revoke")
-          print("revoking unused certificate", target_serial, target.get("id"))
-          subprocess.check_call(["app-store-connect", "certificates", "delete", target["id"]])
-          print("revoked")
+          certs = items(run("certificates", "list", "--json"), "certificates")
+          bids = items(run("bundle-ids", "list", "--json"), "bundleIds")
+          print("CERTS", json.dumps(certs)[:1200])
+          print("BUNDLES", json.dumps(bids)[:1200])
+          bid = next((b for b in bids if "com.zcargo.app.mobile" in json.dumps(b)), None)
+          if bid is None:
+              raise SystemExit("bundle id com.zcargo.app.mobile not found in the team")
+          ids = [c["id"] for c in certs if c.get("id")]
+          if not ids:
+              raise SystemExit("no certificates available")
+          args = ["profiles", "create", bid["id"], "--type", "IOS_APP_STORE", "--name", "ZCargo App Store"]
+          for i in ids:
+              args += ["--certificate-ids", i]
+          res = run(*args)
+          print(res.stdout[:1200]); print(res.stderr[:1200])
+          if res.returncode != 0:
+              raise SystemExit("profile creation failed")
+          print("profile created")
           PY
-
-      - name: Set up code signing
-        script: |
-          set -e
-          keychain initialize
-          app-store-connect fetch-signing-files "com.zcargo.app.mobile" \
-            --type IOS_APP_STORE \
-            --create
-          keychain add-certificates
-          xcode-project use-profiles
 
       - name: Build signed IPA
         script: |
