@@ -9,6 +9,9 @@ workflows:
       flutter: stable
       xcode: latest
       cocoapods: default
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.zcargo.app.mobile
       vars:
         PINNED_COMMIT: "770f23463ace42b1e5f198bbf06bd386b6b10afa"
         STALE_CERT_SERIAL: "85AW38P57Y"
@@ -84,44 +87,12 @@ workflows:
       - name: Flutter packages
         script: flutter pub get
 
-      - name: Save the ZCargo App Store profile
-        script: |
-          set -e
-          python3 - <<'PY'
-          import json, subprocess, base64, glob, os
-          ZSPEED = {"F46KA349UP", "PFHN38MAD7"}
-          def run(*a):
-              r = subprocess.run(["app-store-connect", *a], capture_output=True, text=True)
-              print("cmd", " ".join(a[:3]), "rc", r.returncode)
-              if r.returncode != 0:
-                  print((r.stdout or "")[:400]); print((r.stderr or "")[:400])
-              return r
-          res = run("profiles", "list", "--json")
-          data = json.loads(res.stdout or "[]")
-          profs = data if isinstance(data, list) else (data.get("profiles") or [])
-          ids = [p.get("id") for p in profs if p.get("id")]
-          print("ALL_PROFILE_IDS", ids)
-          ours = [i for i in ids if i not in ZSPEED]
-          print("OURS", ours)
-          if not ours:
-              raise SystemExit("no ZCargo profile found")
-          pid = ours[0]
-          run("profiles", "get", pid, "--save")
-          files = glob.glob(os.path.expanduser("~/Library/Developer/Xcode/UserData/Provisioning Profiles/*.mobileprovision"))
-          files += glob.glob(os.path.expanduser("~/Library/MobileDevice/Provisioning Profiles/*.mobileprovision"))
-          print("FILES", files)
-          target = max(files, key=os.path.getmtime)
-          print("CHOSEN_FILE", target)
-          print("B64_START")
-          print(base64.b64encode(open(target, "rb").read()).decode())
-          print("B64_END")
-          PY
-
       - name: Set up code signing
         script: |
           set -e
           keychain initialize
-          xcode-project use-profiles || true
+          keychain add-certificates
+          xcode-project use-profiles
 
       - name: Build signed IPA
         script: |
