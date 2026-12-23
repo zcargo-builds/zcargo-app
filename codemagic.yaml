@@ -86,11 +86,15 @@ workflows:
       - name: Set up code signing
         script: |
           set -e
+          # App ID com.zcargo.app.mobile already exists in the team.
+          # Codemagic cannot reuse its stored certificate without CERTIFICATE_PRIVATE_KEY,
+          # so this build signs with a key generated here and discarded with the machine.
+          openssl genrsa -out "$CM_BUILD_DIR/ios_dist_key.pem" 2048
           keychain initialize
-          app-store-connect create-bundle-id "com.zcargo.app.mobile" || true
-          app-store-connect create-provisioning-profile \
-            --bundle-id "com.zcargo.app.mobile" \
-            --type IOS_APP_STORE
+          app-store-connect fetch-signing-files "com.zcargo.app.mobile" \
+            --type IOS_APP_STORE \
+            --certificate-key="@file:$CM_BUILD_DIR/ios_dist_key.pem" \
+            --create
           keychain add-certificates
           xcode-project use-profiles
 
