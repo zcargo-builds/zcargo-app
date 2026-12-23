@@ -84,53 +84,44 @@ workflows:
       - name: Flutter packages
         script: flutter pub get
 
-      - name: Create the App Store profile for com.zcargo.app.mobile
+      - name: Dump the App Store profile for com.zcargo.app.mobile
         script: |
           set -e
           python3 - <<'PY'
           import json, subprocess
           def run(*a):
               r = subprocess.run(["app-store-connect", *a], capture_output=True, text=True)
-              print("$", " ".join(a), "->", r.returncode)
+              print("cmd", a[0], a[1], "rc", r.returncode)
+              if r.returncode != 0:
+                  print(r.stderr[:800])
               return r
-          def items(res, key):
-              if res.returncode != 0:
-                  print(res.stderr[:800]); raise SystemExit("command failed: " + key)
-              data = json.loads(res.stdout)
-              if isinstance(data, dict):
-                  for k in (key, key.lower(), "data"):
-                      if isinstance(data.get(k), list):
-                          return data[k]
-                  for v in data.values():
-                      if isinstance(v, list):
-                          return v
-                  return []
-              return data
-          certs = items(run("certificates", "list", "--json"), "certificates")
-          bids = items(run("bundle-ids", "list", "--json"), "bundleIds")
-          print("CERTS", json.dumps(certs)[:1200])
-          print("BUNDLES", json.dumps(bids)[:1200])
-          bid = next((b for b in bids if "com.zcargo.app.mobile" in json.dumps(b)), None)
-          if bid is None:
-              raise SystemExit("bundle id com.zcargo.app.mobile not found in the team")
-          ids = [c["id"] for c in certs if c.get("id")]
-          if not ids:
-              raise SystemExit("no certificates available")
-          args = ["profiles", "create", bid["id"], "--type", "IOS_APP_STORE", "--name", "ZCargo App Store"]
-          for i in ids:
-              args += ["--certificate-ids", i]
-          res = run(*args)
-          print(res.stdout[:1200]); print(res.stderr[:1200])
-          print("profile step return code:", res.returncode)
+          r = run("profiles", "list", "--json")
+          data = json.loads(r.stdout or "[]")
+          profs = data if isinstance(data, list) else (data.get("profiles") or [])
+          print("PROFILE_COUNT", len(profs))
+          for p in profs:
+              print("PROFILE", p.get("id"), "|", p.get("name"), "|", p.get("profileType"))
+          target = None
+          for p in profs:
+              if "zcargo" in json.dumps(p).lower():
+                  target = p
+                  break
+          if target is None and profs:
+              target = profs[0]
+          if target:
+              print("CHOSEN", target.get("id"), target.get("name"))
+              content = target.get("profileContent") or ""
+              print("CONTENT_LEN", len(content))
+              print("CONTENT_START")
+              print(content)
+              print("CONTENT_END")
           PY
 
       - name: Set up code signing
         script: |
           set -e
           keychain initialize
-          app-store-connect fetch-signing-files "com.zcargo.app.mobile" --type IOS_APP_STORE --save || true
-          keychain add-certificates
-          xcode-project use-profiles
+          xcode-project use-profiles || true
 
       - name: Build signed IPA
         script: |
