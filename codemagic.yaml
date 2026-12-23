@@ -87,9 +87,10 @@ workflows:
         script: |
           set -e
           keychain initialize
-          app-store-connect fetch-signing-files "com.zcargo.app.mobile" \
-            --type IOS_APP_STORE \
-            --create
+          app-store-connect create-bundle-id "com.zcargo.app.mobile" || true
+          app-store-connect create-provisioning-profile \
+            --bundle-id "com.zcargo.app.mobile" \
+            --type IOS_APP_STORE
           keychain add-certificates
           xcode-project use-profiles
 
