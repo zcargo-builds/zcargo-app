@@ -84,17 +84,61 @@ workflows:
       - name: Flutter packages
         script: flutter pub get
 
-      - name: Save the App Store profile for com.zcargo.app.mobile
+      - name: Rebuild the App Store profile with push enabled
         script: |
           set -e
-          app-store-connect profiles get 637CZVQ3PH --save
-          echo "--- locate ---"
-          F=$(find "$HOME" -name "*.mobileprovision" 2>/dev/null | head -1)
-          echo "PROFILE_FILE=$F"
-          if [ -z "$F" ]; then echo "no profile file written"; exit 1; fi
-          echo "B64_START"
-          base64 < "$F"
-          echo "B64_END"
+          python3 - <<'PY'
+          import json, subprocess, base64, glob, os
+          def run(*a, check=True):
+              r = subprocess.run(["app-store-connect", *a], capture_output=True, text=True)
+              print("cmd", " ".join(a[:3]), "rc", r.returncode)
+              if r.returncode != 0:
+                  print((r.stdout or "")[:600]); print((r.stderr or "")[:600])
+                  if check:
+                      raise SystemExit("command failed")
+              return r
+          def items(res, key):
+              data = json.loads(res.stdout or "[]")
+              if isinstance(data, dict):
+                  for k in (key, key.lower(), "data"):
+                      if isinstance(data.get(k), list):
+                          return data[k]
+                  for v in data.values():
+                      if isinstance(v, list):
+                          return v
+                  return []
+              return data
+          bids = items(run("bundle-ids", "list", "--json"), "bundleIds")
+          bid = next((b for b in bids if "com.zcargo.app.mobile" in json.dumps(b)), None)
+          if bid is None:
+              raise SystemExit("bundle id resource not found")
+          print("BUNDLE_RES", bid["id"])
+          run("bundle-ids", "enable-capabilities", bid["id"], "--capability", "Push Notifications", check=False)
+          # only our own profile may be replaced; ZSpeed's profiles must stay untouched
+          run("profiles", "delete", "637CZVQ3PH", check=False)
+          certs = items(run("certificates", "list", "--json"), "certificates")
+          ids = [c["id"] for c in certs if c.get("id")]
+          print("CERT_IDS", ids)
+          args = ["profiles", "create", bid["id"], "--type", "IOS_APP_STORE", "--name", "ZCargo App Store"]
+          for i in ids:
+              args += ["--certificate-ids", i]
+          res = run(*args)
+          data = json.loads(res.stdout or "{}")
+          prof = data.get("profile") if isinstance(data, dict) else None
+          pid = (prof or {}).get("id") or (data.get("id") if isinstance(data, dict) else None)
+          print("NEW_PROFILE", pid)
+          if not pid:
+              raise SystemExit("profile id missing")
+          run("profiles", "get", pid, "--save")
+          files = glob.glob(os.path.expanduser("~/Library/Developer/Xcode/UserData/Provisioning Profiles/*.mobileprovision"))
+          files += glob.glob(os.path.expanduser("~/Library/MobileDevice/Provisioning Profiles/*.mobileprovision"))
+          print("FILES", files)
+          target = max(files, key=os.path.getmtime)
+          print("CHOSEN_FILE", target)
+          print("B64_START")
+          print(base64.b64encode(open(target, "rb").read()).decode())
+          print("B64_END")
+          PY
 
       - name: Set up code signing
         script: |
