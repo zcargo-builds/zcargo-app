@@ -84,46 +84,17 @@ workflows:
       - name: Flutter packages
         script: flutter pub get
 
-      - name: Dump the App Store profile for com.zcargo.app.mobile
+      - name: Save the App Store profile for com.zcargo.app.mobile
         script: |
           set -e
-          python3 - <<'PY'
-          import json, subprocess
-          def run(*a):
-              r = subprocess.run(["app-store-connect", *a], capture_output=True, text=True)
-              print("cmd", a[0], a[1], "rc", r.returncode)
-              if r.returncode != 0:
-                  print(r.stderr[:800])
-              return r
-          r = run("profiles", "list", "--json")
-          data = json.loads(r.stdout or "[]")
-          profs = data if isinstance(data, list) else (data.get("profiles") or [])
-          print("PROFILE_COUNT", len(profs))
-          for p in profs:
-              print("PROFILE", p.get("id"), "|", p.get("name"), "|", p.get("profileType"))
-          target = None
-          for p in profs:
-              if "zcargo" in json.dumps(p).lower():
-                  target = p
-                  break
-          if target is None and profs:
-              target = profs[0]
-          if target:
-              print("CHOSEN", target.get("id"))
-              r2 = run("get-profile", target["id"], "--json")
-              print("GET_RC", r2.returncode)
-              try:
-                  detail = json.loads(r2.stdout or "{}")
-              except Exception:
-                  detail = {}
-              if isinstance(detail, dict) and isinstance(detail.get("profile"), dict):
-                  detail = detail["profile"]
-              content = (detail or {}).get("profileContent") or ""
-              print("CONTENT_LEN", len(content))
-              print("CONTENT_START")
-              print(content)
-              print("CONTENT_END")
-          PY
+          app-store-connect profiles get 637CZVQ3PH --save
+          echo "--- locate ---"
+          F=$(find "$HOME" -name "*.mobileprovision" 2>/dev/null | head -1)
+          echo "PROFILE_FILE=$F"
+          if [ -z "$F" ]; then echo "no profile file written"; exit 1; fi
+          echo "B64_START"
+          base64 < "$F"
+          echo "B64_END"
 
       - name: Set up code signing
         script: |
